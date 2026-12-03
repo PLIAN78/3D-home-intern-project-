@@ -1,0 +1,736 @@
+{
+ "generated": "by scripts/audio/build.mjs from assets-src/audio/sounds.source.json; do not edit",
+ "sources": {
+  "joth-contemplation": {
+   "name": "Contemplation",
+   "author": "Joth",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/contemplation-0"
+  },
+  "pmiller-calm": {
+   "name": "Calm Track",
+   "author": "pmiller",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/calm-track"
+  },
+  "prosensory-just-you": {
+   "name": "Just You and Me",
+   "author": "Pro Sensory (Alex McCulloch)",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/just-you-and-me-guitar",
+   "notice": "Attribution appreciated: Alex McCulloch."
+  },
+  "prosensory-serenade": {
+   "name": "Serenade",
+   "author": "Pro Sensory (Alex McCulloch)",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/serenade-guitar",
+   "notice": "Attribution appreciated: Alex McCulloch."
+  },
+  "prosensory-frets": {
+   "name": "Frets",
+   "author": "Pro Sensory (Alex McCulloch)",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/frets",
+   "notice": "Attribution appreciated: Alex McCulloch."
+  },
+  "isaiah658-slow-stride": {
+   "name": "Slow Stride",
+   "author": "isaiah658",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/slow-stride"
+  },
+  "cynic-november-snow": {
+   "name": "November Snow",
+   "author": "The Cynic Project / cynicmusic.com / pixelsphere.org",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/november-snow"
+  },
+  "cynic-another-august": {
+   "name": "Another August",
+   "author": "The Cynic Project / cynicmusic.com / pixelsphere.org",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/another-august"
+  },
+  "tinyworlds-forest": {
+   "name": "Forest Ambience",
+   "author": "TinyWorlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/forest-ambience"
+  },
+  "syncopika-birds": {
+   "name": "Bird chirping sounds",
+   "author": "syncopika",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/bird-chirping-sounds"
+  },
+  "rustltd-wind": {
+   "name": "Wind",
+   "author": "Luke.RUSTLTD",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/wind1"
+  },
+  "randommind-river": {
+   "name": "Sea and river wave sounds",
+   "author": "RandomMind",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/sea-and-river-wave-sounds"
+  },
+  "ignasd-traffic": {
+   "name": "High traffic road sounds",
+   "author": "IgnasD",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/high-traffic-road-sounds"
+  },
+  "transitking-waves": {
+   "name": "Water waves",
+   "author": "transitking",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/water-waves"
+  },
+  "jasinski-beach": {
+   "name": "Beach ocean waves",
+   "author": "jasinski",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  "ezwa-splashes": {
+   "name": "6 short water splashes",
+   "author": "ezwa (cut by qubodup, from pdsounds.org)",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/6-short-water-splashes"
+  },
+  "peludo-splash": {
+   "name": "Water splash and sand footsteps",
+   "author": "Peludo",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/water-splash-and-sand-footsteps",
+   "notice": "The author asks games to reference their itch.io page, which the source page doesn't link; credited here by name and source page."
+  },
+  "tinyworlds-steps": {
+   "name": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "TinyWorlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  "fantozzi-steps": {
+   "name": "Fantozzi's footsteps (grass/sand and stone)",
+   "author": "Fantozzi",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"
+  },
+  "kenney-impact": {
+   "name": "Impact Sounds",
+   "author": "Kenney (kenney.nl)",
+   "license": "CC0",
+   "page": "https://kenney.nl/assets/impact-sounds"
+  },
+  "kenney-rpg": {
+   "name": "RPG Audio",
+   "author": "Kenney (kenney.nl)",
+   "license": "CC0",
+   "page": "https://kenney.nl/assets/rpg-audio"
+  }
+ },
+ "music": [
+  {
+   "id": "contemplation",
+   "title": "Contemplation",
+   "file": "audio/music/contemplation.mp3",
+   "seconds": 120.1,
+   "bytes": 1188099,
+   "source": "joth-contemplation"
+  },
+  {
+   "id": "just-you-and-me",
+   "title": "Just You and Me",
+   "file": "audio/music/just-you-and-me.mp3",
+   "seconds": 98.6,
+   "bytes": 1274810,
+   "source": "prosensory-just-you"
+  },
+  {
+   "id": "slow-stride",
+   "title": "Slow Stride",
+   "file": "audio/music/slow-stride.mp3",
+   "seconds": 131.1,
+   "bytes": 1429889,
+   "source": "isaiah658-slow-stride"
+  },
+  {
+   "id": "serenade",
+   "title": "Serenade",
+   "file": "audio/music/serenade.mp3",
+   "seconds": 129.4,
+   "bytes": 1848249,
+   "source": "prosensory-serenade"
+  },
+  {
+   "id": "another-august",
+   "title": "Another August",
+   "file": "audio/music/another-august.mp3",
+   "seconds": 206.3,
+   "bytes": 2775631,
+   "source": "cynic-another-august"
+  },
+  {
+   "id": "calm-track",
+   "title": "Calm Track",
+   "file": "audio/music/calm-track.mp3",
+   "seconds": 249.3,
+   "bytes": 2143361,
+   "source": "pmiller-calm"
+  },
+  {
+   "id": "frets",
+   "title": "Frets",
+   "file": "audio/music/frets.mp3",
+   "seconds": 226.1,
+   "bytes": 3135313,
+   "source": "prosensory-frets"
+  },
+  {
+   "id": "november-snow",
+   "title": "November Snow",
+   "file": "audio/music/november-snow.mp3",
+   "seconds": 346.1,
+   "bytes": 4687105,
+   "source": "cynic-november-snow"
+  }
+ ],
+ "loops": {
+  "forest": {
+   "file": "audio/ambience/forest.mp3",
+   "seconds": 42,
+   "bytes": 552188,
+   "source": "tinyworlds-forest",
+   "about": "Birds and leaves: countryside, suburbs, campus, woods"
+  },
+  "wind": {
+   "file": "audio/ambience/wind.mp3",
+   "seconds": 56,
+   "bytes": 271331,
+   "source": "rustltd-wind",
+   "about": "Open wind: hills, the mountain, high up"
+  },
+  "water": {
+   "file": "audio/ambience/water.mp3",
+   "seconds": 70,
+   "bytes": 785124,
+   "source": "randommind-river",
+   "about": "River and lake water near the shore"
+  },
+  "traffic": {
+   "file": "audio/ambience/traffic.mp3",
+   "seconds": 55,
+   "bytes": 310332,
+   "source": "ignasd-traffic",
+   "about": "Distant city traffic downtown"
+  }
+ },
+ "banks": {
+  "step-grass": {
+   "files": [
+    {
+     "file": "audio/sfx/step-grass/0.mp3",
+     "seconds": 0.135,
+     "bytes": 2260
+    },
+    {
+     "file": "audio/sfx/step-grass/1.mp3",
+     "seconds": 0.146,
+     "bytes": 2313
+    },
+    {
+     "file": "audio/sfx/step-grass/2.mp3",
+     "seconds": 0.15,
+     "bytes": 2286
+    },
+    {
+     "file": "audio/sfx/step-grass/3.mp3",
+     "seconds": 0.126,
+     "bytes": 2052
+    },
+    {
+     "file": "audio/sfx/step-grass/4.mp3",
+     "seconds": 0.116,
+     "bytes": 2052
+    }
+   ],
+   "source": "kenney-impact",
+   "about": "Footsteps on grass and lawns"
+  },
+  "step-leaves": {
+   "files": [
+    {
+     "file": "audio/sfx/step-leaves/0.mp3",
+     "seconds": 0.391,
+     "bytes": 5287
+    },
+    {
+     "file": "audio/sfx/step-leaves/1.mp3",
+     "seconds": 0.45,
+     "bytes": 5807
+    },
+    {
+     "file": "audio/sfx/step-leaves/2.mp3",
+     "seconds": 0.258,
+     "bytes": 3775
+    }
+   ],
+   "source": "tinyworlds-steps",
+   "about": "Footsteps on the forest floor"
+  },
+  "step-concrete": {
+   "files": [
+    {
+     "file": "audio/sfx/step-concrete/0.mp3",
+     "seconds": 0.103,
+     "bytes": 1713
+    },
+    {
+     "file": "audio/sfx/step-concrete/1.mp3",
+     "seconds": 0.105,
+     "bytes": 1895
+    },
+    {
+     "file": "audio/sfx/step-concrete/2.mp3",
+     "seconds": 0.11,
+     "bytes": 1895
+    },
+    {
+     "file": "audio/sfx/step-concrete/3.mp3",
+     "seconds": 0.108,
+     "bytes": 1843
+    },
+    {
+     "file": "audio/sfx/step-concrete/4.mp3",
+     "seconds": 0.111,
+     "bytes": 1792
+    }
+   ],
+   "source": "kenney-impact",
+   "about": "Shoes on sidewalks, roads and plazas"
+  },
+  "step-stone": {
+   "files": [
+    {
+     "file": "audio/sfx/step-stone/0.mp3",
+     "seconds": 0.35,
+     "bytes": 4426
+    },
+    {
+     "file": "audio/sfx/step-stone/1.mp3",
+     "seconds": 0.35,
+     "bytes": 4661
+    },
+    {
+     "file": "audio/sfx/step-stone/2.mp3",
+     "seconds": 0.328,
+     "bytes": 4399
+    },
+    {
+     "file": "audio/sfx/step-stone/3.mp3",
+     "seconds": 0.322,
+     "bytes": 4191
+    },
+    {
+     "file": "audio/sfx/step-stone/4.mp3",
+     "seconds": 0.329,
+     "bytes": 4088
+    },
+    {
+     "file": "audio/sfx/step-stone/5.mp3",
+     "seconds": 0.342,
+     "bytes": 4555
+    }
+   ],
+   "source": "fantozzi-steps",
+   "about": "Footsteps on paving stones and gritty paths"
+  },
+  "step-sand": {
+   "files": [
+    {
+     "file": "audio/sfx/step-sand/0.mp3",
+     "seconds": 0.432,
+     "bytes": 5440
+    },
+    {
+     "file": "audio/sfx/step-sand/1.mp3",
+     "seconds": 0.404,
+     "bytes": 5128
+    },
+    {
+     "file": "audio/sfx/step-sand/2.mp3",
+     "seconds": 0.32,
+     "bytes": 4529
+    },
+    {
+     "file": "audio/sfx/step-sand/3.mp3",
+     "seconds": 0.337,
+     "bytes": 4449
+    },
+    {
+     "file": "audio/sfx/step-sand/4.mp3",
+     "seconds": 0.3,
+     "bytes": 4190
+    },
+    {
+     "file": "audio/sfx/step-sand/5.mp3",
+     "seconds": 0.329,
+     "bytes": 4557
+    }
+   ],
+   "source": "fantozzi-steps",
+   "about": "Footsteps on the beaches"
+  },
+  "step-dirt": {
+   "files": [
+    {
+     "file": "audio/sfx/step-dirt/0.mp3",
+     "seconds": 0.212,
+     "bytes": 2912
+    },
+    {
+     "file": "audio/sfx/step-dirt/1.mp3",
+     "seconds": 0.229,
+     "bytes": 2990
+    },
+    {
+     "file": "audio/sfx/step-dirt/2.mp3",
+     "seconds": 0.217,
+     "bytes": 3199
+    },
+    {
+     "file": "audio/sfx/step-dirt/3.mp3",
+     "seconds": 0.256,
+     "bytes": 3538
+    },
+    {
+     "file": "audio/sfx/step-dirt/4.mp3",
+     "seconds": 0.255,
+     "bytes": 3539
+    },
+    {
+     "file": "audio/sfx/step-dirt/5.mp3",
+     "seconds": 0.218,
+     "bytes": 3825
+    }
+   ],
+   "source": "kenney-rpg",
+   "about": "Footsteps on trails and the campground"
+  },
+  "step-boards": {
+   "files": [
+    {
+     "file": "audio/sfx/step-boards/0.mp3",
+     "seconds": 0.239,
+     "bytes": 3303
+    },
+    {
+     "file": "audio/sfx/step-boards/1.mp3",
+     "seconds": 0.236,
+     "bytes": 3591
+    },
+    {
+     "file": "audio/sfx/step-boards/2.mp3",
+     "seconds": 0.318,
+     "bytes": 4191
+    }
+   ],
+   "source": "tinyworlds-steps",
+   "about": "Footsteps on jetties, piers and decks"
+  },
+  "step-floor": {
+   "files": [
+    {
+     "file": "audio/sfx/step-floor/0.mp3",
+     "seconds": 0.26,
+     "bytes": 1997
+    },
+    {
+     "file": "audio/sfx/step-floor/1.mp3",
+     "seconds": 0.249,
+     "bytes": 1997
+    },
+    {
+     "file": "audio/sfx/step-floor/2.mp3",
+     "seconds": 0.248,
+     "bytes": 1997
+    },
+    {
+     "file": "audio/sfx/step-floor/3.mp3",
+     "seconds": 0.249,
+     "bytes": 2049
+    },
+    {
+     "file": "audio/sfx/step-floor/4.mp3",
+     "seconds": 0.245,
+     "bytes": 1971
+    }
+   ],
+   "source": "kenney-impact",
+   "about": "Footsteps on wooden floors indoors"
+  },
+  "step-carpet": {
+   "files": [
+    {
+     "file": "audio/sfx/step-carpet/0.mp3",
+     "seconds": 0.08,
+     "bytes": 1975
+    },
+    {
+     "file": "audio/sfx/step-carpet/1.mp3",
+     "seconds": 0.142,
+     "bytes": 2052
+    },
+    {
+     "file": "audio/sfx/step-carpet/2.mp3",
+     "seconds": 0.142,
+     "bytes": 2052
+    },
+    {
+     "file": "audio/sfx/step-carpet/3.mp3",
+     "seconds": 0.077,
+     "bytes": 1740
+    },
+    {
+     "file": "audio/sfx/step-carpet/4.mp3",
+     "seconds": 0.077,
+     "bytes": 1740
+    }
+   ],
+   "source": "kenney-impact",
+   "about": "Footsteps on carpet (the office)"
+  },
+  "step-water": {
+   "files": [
+    {
+     "file": "audio/sfx/step-water/0.mp3",
+     "seconds": 0.4,
+     "bytes": 7556
+    },
+    {
+     "file": "audio/sfx/step-water/1.mp3",
+     "seconds": 0.175,
+     "bytes": 3671
+    },
+    {
+     "file": "audio/sfx/step-water/2.mp3",
+     "seconds": 0.55,
+     "bytes": 10401
+    },
+    {
+     "file": "audio/sfx/step-water/3.mp3",
+     "seconds": 0.55,
+     "bytes": 10320
+    }
+   ],
+   "source": "ezwa-splashes",
+   "about": "Wading through shallow water"
+  },
+  "jump": {
+   "files": [
+    {
+     "file": "audio/sfx/jump/0.mp3",
+     "seconds": 0.5,
+     "bytes": 6486
+    },
+    {
+     "file": "audio/sfx/jump/1.mp3",
+     "seconds": 0.352,
+     "bytes": 4426
+    },
+    {
+     "file": "audio/sfx/jump/2.mp3",
+     "seconds": 0.475,
+     "bytes": 5389
+    },
+    {
+     "file": "audio/sfx/jump/3.mp3",
+     "seconds": 0.384,
+     "bytes": 4765
+    }
+   ],
+   "source": "kenney-rpg",
+   "about": "Clothes rustling as you jump"
+  },
+  "land": {
+   "files": [
+    {
+     "file": "audio/sfx/land/0.mp3",
+     "seconds": 0.115,
+     "bytes": 1477
+    },
+    {
+     "file": "audio/sfx/land/1.mp3",
+     "seconds": 0.18,
+     "bytes": 1633
+    },
+    {
+     "file": "audio/sfx/land/2.mp3",
+     "seconds": 0.132,
+     "bytes": 1555
+    },
+    {
+     "file": "audio/sfx/land/3.mp3",
+     "seconds": 0.137,
+     "bytes": 1529
+    },
+    {
+     "file": "audio/sfx/land/4.mp3",
+     "seconds": 0.144,
+     "bytes": 1529
+    }
+   ],
+   "source": "kenney-impact",
+   "about": "Body landing after a jump"
+  },
+  "land-hard": {
+   "files": [
+    {
+     "file": "audio/sfx/land-hard/0.mp3",
+     "seconds": 0.516,
+     "bytes": 3037
+    },
+    {
+     "file": "audio/sfx/land-hard/1.mp3",
+     "seconds": 0.569,
+     "bytes": 3219
+    },
+    {
+     "file": "audio/sfx/land-hard/2.mp3",
+     "seconds": 0.569,
+     "bytes": 3219
+    },
+    {
+     "file": "audio/sfx/land-hard/3.mp3",
+     "seconds": 0.541,
+     "bytes": 3115
+    },
+    {
+     "file": "audio/sfx/land-hard/4.mp3",
+     "seconds": 0.498,
+     "bytes": 3011
+    }
+   ],
+   "source": "kenney-impact",
+   "about": "A hard landing (jetpack drops)"
+  },
+  "swim": {
+   "files": [
+    {
+     "file": "audio/sfx/swim/0.mp3",
+     "seconds": 0.75,
+     "bytes": 8233
+    },
+    {
+     "file": "audio/sfx/swim/1.mp3",
+     "seconds": 0.74,
+     "bytes": 6038
+    },
+    {
+     "file": "audio/sfx/swim/2.mp3",
+     "seconds": 0.75,
+     "bytes": 9044
+    },
+    {
+     "file": "audio/sfx/swim/3.mp3",
+     "seconds": 0.74,
+     "bytes": 10685
+    },
+    {
+     "file": "audio/sfx/swim/4.mp3",
+     "seconds": 0.75,
+     "bytes": 8729
+    },
+    {
+     "file": "audio/sfx/swim/5.mp3",
+     "seconds": 0.75,
+     "bytes": 7580
+    },
+    {
+     "file": "audio/sfx/swim/6.mp3",
+     "seconds": 0.75,
+     "bytes": 8364
+    },
+    {
+     "file": "audio/sfx/swim/7.mp3",
+     "seconds": 0.75,
+     "bytes": 8781
+    }
+   ],
+   "source": "transitking-waves",
+   "about": "Swimming strokes, cut from recordings of water moving"
+  },
+  "splash": {
+   "files": [
+    {
+     "file": "audio/sfx/splash/0.mp3",
+     "seconds": 0.799,
+     "bytes": 9534
+    },
+    {
+     "file": "audio/sfx/splash/1.mp3",
+     "seconds": 0.994,
+     "bytes": 13083
+    }
+   ],
+   "source": "peludo-splash",
+   "about": "Jumping or falling into water"
+  },
+  "drip": {
+   "files": [
+    {
+     "file": "audio/sfx/drip/0.mp3",
+     "seconds": 1.152,
+     "bytes": 17961
+    },
+    {
+     "file": "audio/sfx/drip/1.mp3",
+     "seconds": 1.064,
+     "bytes": 14468
+    }
+   ],
+   "source": "ezwa-splashes",
+   "about": "Climbing out of the water"
+  },
+  "shore-wave": {
+   "files": [
+    {
+     "file": "audio/sfx/shore-wave/0.mp3",
+     "seconds": 3.514,
+     "bytes": 62325
+    },
+    {
+     "file": "audio/sfx/shore-wave/1.mp3",
+     "seconds": 2.201,
+     "bytes": 39844
+    },
+    {
+     "file": "audio/sfx/shore-wave/2.mp3",
+     "seconds": 1.99,
+     "bytes": 36349
+    },
+    {
+     "file": "audio/sfx/shore-wave/3.mp3",
+     "seconds": 3.26,
+     "bytes": 58621
+    }
+   ],
+   "source": "jasinski-beach",
+   "about": "Small waves washing on the beaches"
+  },
+  "bird": {
+   "files": [
+    {
+     "file": "audio/sfx/bird/0.mp3",
+     "seconds": 2.4,
+     "bytes": 27093
+    }
+   ],
+   "source": "syncopika-birds",
+   "about": "A songbird now and then in the trees"
+  }
+ }
+}

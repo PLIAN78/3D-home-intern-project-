@@ -1,0 +1,62 @@
+{
+  "_doc": "What scripts/audio/build.mjs makes from the recordings in game/assets-raw/audio (not in git; see scripts/audio/README.md for where each came from). Every source is CC0. Paths in `src`/`files` are relative to game/assets-raw/audio.",
+  "sources": {
+    "joth-contemplation": { "name": "Contemplation", "author": "Joth", "license": "CC0", "page": "https://opengameart.org/content/contemplation-0" },
+    "pmiller-calm": { "name": "Calm Track", "author": "pmiller", "license": "CC0", "page": "https://opengameart.org/content/calm-track" },
+    "prosensory-just-you": { "name": "Just You and Me", "author": "Pro Sensory (Alex McCulloch)", "license": "CC0", "page": "https://opengameart.org/content/just-you-and-me-guitar", "notice": "Attribution appreciated: Alex McCulloch." },
+    "prosensory-serenade": { "name": "Serenade", "author": "Pro Sensory (Alex McCulloch)", "license": "CC0", "page": "https://opengameart.org/content/serenade-guitar", "notice": "Attribution appreciated: Alex McCulloch." },
+    "prosensory-frets": { "name": "Frets", "author": "Pro Sensory (Alex McCulloch)", "license": "CC0", "page": "https://opengameart.org/content/frets", "notice": "Attribution appreciated: Alex McCulloch." },
+    "isaiah658-slow-stride": { "name": "Slow Stride", "author": "isaiah658", "license": "CC0", "page": "https://opengameart.org/content/slow-stride" },
+    "cynic-november-snow": { "name": "November Snow", "author": "The Cynic Project / cynicmusic.com / pixelsphere.org", "license": "CC0", "page": "https://opengameart.org/content/november-snow" },
+    "cynic-another-august": { "name": "Another August", "author": "The Cynic Project / cynicmusic.com / pixelsphere.org", "license": "CC0", "page": "https://opengameart.org/content/another-august" },
+    "tinyworlds-forest": { "name": "Forest Ambience", "author": "TinyWorlds", "license": "CC0", "page": "https://opengameart.org/content/forest-ambience" },
+    "syncopika-birds": { "name": "Bird chirping sounds", "author": "syncopika", "license": "CC0", "page": "https://opengameart.org/content/bird-chirping-sounds" },
+    "rustltd-wind": { "name": "Wind", "author": "Luke.RUSTLTD", "license": "CC0", "page": "https://opengameart.org/content/wind1" },
+    "randommind-river": { "name": "Sea and river wave sounds", "author": "RandomMind", "license": "CC0", "page": "https://opengameart.org/content/sea-and-river-wave-sounds" },
+    "ignasd-traffic": { "name": "High traffic road sounds", "author": "IgnasD", "license": "CC0", "page": "https://opengameart.org/content/high-traffic-road-sounds" },
+    "transitking-waves": { "name": "Water waves", "author": "transitking", "license": "CC0", "page": "https://opengameart.org/content/water-waves" },
+    "jasinski-beach": { "name": "Beach ocean waves", "author": "jasinski", "license": "CC0", "page": "https://opengameart.org/content/beach-ocean-waves" },
+    "ezwa-splashes": { "name": "6 short water splashes", "author": "ezwa (cut by qubodup, from pdsounds.org)", "license": "CC0", "page": "https://opengameart.org/content/6-short-water-splashes" },
+    "peludo-splash": { "name": "Water splash and sand footsteps", "author": "Peludo", "license": "CC0", "page": "https://opengameart.org/content/water-splash-and-sand-footsteps", "notice": "The author asks games to reference their itch.io page, which the source page doesn't link; credited here by name and source page." },
+    "tinyworlds-steps": { "name": "Different steps on wood, stone, leaves, gravel and mud", "author": "TinyWorlds", "license": "CC0", "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud" },
+    "fantozzi-steps": { "name": "Fantozzi's footsteps (grass/sand and stone)", "author": "Fantozzi", "license": "CC0", "page": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone" },
+    "kenney-impact": { "name": "Impact Sounds", "author": "Kenney (kenney.nl)", "license": "CC0", "page": "https://kenney.nl/assets/impact-sounds" },
+    "kenney-rpg": { "name": "RPG Audio", "author": "Kenney (kenney.nl)", "license": "CC0", "page": "https://kenney.nl/assets/rpg-audio" }
+  },
+  "music": [
+    { "id": "contemplation", "title": "Contemplation", "source": "joth-contemplation", "src": "oga/music/Contemplation.mp3" },
+    { "id": "just-you-and-me", "title": "Just You and Me", "source": "prosensory-just-you", "src": "oga/music/Just you and me_2.mp3" },
+    { "id": "slow-stride", "title": "Slow Stride", "source": "isaiah658-slow-stride", "src": "oga/music/Slow Stride Loop_0.ogg" },
+    { "id": "serenade", "title": "Serenade", "source": "prosensory-serenade", "src": "oga/music/Serenade.wav" },
+    { "id": "another-august", "title": "Another August", "source": "cynic-another-august", "src": "oga/music/013_Another_August_0.mp3" },
+    { "id": "calm-track", "title": "Calm Track", "source": "pmiller-calm", "src": "oga/music/calm_track-loop.ogg" },
+    { "id": "frets", "title": "Frets", "source": "prosensory-frets", "src": "oga/music/Frets.mp3" },
+    { "id": "november-snow", "title": "November Snow", "source": "cynic-november-snow", "src": "oga/music/155 November_snow-33_tape_leveled.mp3" }
+  ],
+  "loops": [
+    { "id": "forest", "about": "Birds and leaves: countryside, suburbs, campus, woods", "source": "tinyworlds-forest", "src": "oga/ambience/Forest_Ambience.mp3", "start": 0, "seconds": 42, "crossfade": 2.5 },
+    { "id": "wind", "about": "Open wind: hills, the mountain, high up", "source": "rustltd-wind", "src": "oga/ambience/wind1.wav", "start": 0, "seconds": 56, "crossfade": 3.5, "mono": true },
+    { "id": "water", "about": "River and lake water near the shore", "source": "randommind-river", "src": "oga/ambience/VistulaShort_0.mp3", "start": 30, "seconds": 70, "crossfade": 4 },
+    { "id": "traffic", "about": "Distant city traffic downtown", "source": "ignasd-traffic", "src": "oga/ambience/gatve Varniu_2.ogg", "start": 0, "seconds": 55, "crossfade": 4, "mono": true }
+  ],
+  "banks": [
+    { "id": "step-grass", "about": "Footsteps on grass and lawns", "source": "kenney-impact", "files": ["kenney-impact/footstep_grass_000.ogg", "kenney-impact/footstep_grass_001.ogg", "kenney-impact/footstep_grass_002.ogg", "kenney-impact/footstep_grass_003.ogg", "kenney-impact/footstep_grass_004.ogg"], "max": 0.45 },
+    { "id": "step-leaves", "about": "Footsteps on the forest floor", "source": "tinyworlds-steps", "files": ["oga/kdd/leaves01.ogg", "oga/kdd/leaves02.ogg", "oga/kdd/mud02.ogg"], "max": 0.45 },
+    { "id": "step-concrete", "about": "Shoes on sidewalks, roads and plazas", "source": "kenney-impact", "files": ["kenney-impact/footstep_concrete_000.ogg", "kenney-impact/footstep_concrete_001.ogg", "kenney-impact/footstep_concrete_002.ogg", "kenney-impact/footstep_concrete_003.ogg", "kenney-impact/footstep_concrete_004.ogg"], "max": 0.3 },
+    { "id": "step-stone", "about": "Footsteps on paving stones and gritty paths", "source": "fantozzi-steps", "files": ["oga/fantozzi/Fantozzi-StoneL1.flac", "oga/fantozzi/Fantozzi-StoneR1.flac", "oga/fantozzi/Fantozzi-StoneL2.flac", "oga/fantozzi/Fantozzi-StoneR2.flac", "oga/fantozzi/Fantozzi-StoneL3.flac", "oga/fantozzi/Fantozzi-StoneR3.flac"], "max": 0.35 },
+    { "id": "step-sand", "about": "Footsteps on the beaches", "source": "fantozzi-steps", "files": ["oga/fantozzi/Fantozzi-SandL1.flac", "oga/fantozzi/Fantozzi-SandR1.flac", "oga/fantozzi/Fantozzi-SandL2.flac", "oga/fantozzi/Fantozzi-SandR2.flac", "oga/fantozzi/Fantozzi-SandL3.flac", "oga/fantozzi/Fantozzi-SandR3.flac"], "max": 0.45 },
+    { "id": "step-dirt", "about": "Footsteps on trails and the campground", "source": "kenney-rpg", "files": ["kenney-rpg/footstep00.ogg", "kenney-rpg/footstep01.ogg", "kenney-rpg/footstep02.ogg", "kenney-rpg/footstep03.ogg", "kenney-rpg/footstep04.ogg", "kenney-rpg/footstep06.ogg"], "max": 0.35 },
+    { "id": "step-boards", "about": "Footsteps on jetties, piers and decks", "source": "tinyworlds-steps", "files": ["oga/kdd/wood01.ogg", "oga/kdd/wood02.ogg", "oga/kdd/wood03.ogg"], "max": 0.35 },
+    { "id": "step-floor", "about": "Footsteps on wooden floors indoors", "source": "kenney-impact", "files": ["kenney-impact/footstep_wood_000.ogg", "kenney-impact/footstep_wood_001.ogg", "kenney-impact/footstep_wood_002.ogg", "kenney-impact/footstep_wood_003.ogg", "kenney-impact/footstep_wood_004.ogg"], "max": 0.35 },
+    { "id": "step-carpet", "about": "Footsteps on carpet (the office)", "source": "kenney-impact", "files": ["kenney-impact/footstep_carpet_000.ogg", "kenney-impact/footstep_carpet_001.ogg", "kenney-impact/footstep_carpet_002.ogg", "kenney-impact/footstep_carpet_003.ogg", "kenney-impact/footstep_carpet_004.ogg"], "max": 0.3 },
+    { "id": "step-water", "about": "Wading through shallow water", "source": "ezwa-splashes", "files": ["oga/ezwa/water_splash-02.flac", "oga/ezwa/water_splash-05.flac", "oga/ezwa/water_splash-03.flac", "oga/ezwa/water_splash-01.flac"], "max": 0.55 },
+    { "id": "jump", "about": "Clothes rustling as you jump", "source": "kenney-rpg", "files": ["kenney-rpg/cloth1.ogg", "kenney-rpg/cloth2.ogg", "kenney-rpg/cloth3.ogg", "kenney-rpg/cloth4.ogg"], "max": 0.5 },
+    { "id": "land", "about": "Body landing after a jump", "source": "kenney-impact", "files": ["kenney-impact/impactSoft_medium_000.ogg", "kenney-impact/impactSoft_medium_001.ogg", "kenney-impact/impactSoft_medium_002.ogg", "kenney-impact/impactSoft_medium_003.ogg", "kenney-impact/impactSoft_medium_004.ogg"], "max": 0.3 },
+    { "id": "land-hard", "about": "A hard landing (jetpack drops)", "source": "kenney-impact", "files": ["kenney-impact/impactSoft_heavy_000.ogg", "kenney-impact/impactSoft_heavy_001.ogg", "kenney-impact/impactSoft_heavy_002.ogg", "kenney-impact/impactSoft_heavy_003.ogg", "kenney-impact/impactSoft_heavy_004.ogg"], "max": 0.6 },
+    { "id": "swim", "about": "Swimming strokes, cut from recordings of water moving", "source": "transitking-waves", "files": ["oga/ambience/wave_01_cc0-11505__transitking__wavesound.flac", "oga/ambience/wave_02_cc0-11505__transitking__wavesound.flac", "oga/ambience/wave_03_cc0-11505__transitking__wavesound.flac", "oga/ambience/wave_04_cc0-11505__transitking__wavesound.flac"], "slice": { "count": 8, "seconds": 0.75 }, "max": 0.75 },
+    { "id": "splash", "about": "Jumping or falling into water", "source": "peludo-splash", "files": ["oga/peludo/splash1_0.wav", "oga/peludo/splash2_0.wav"], "max": 1.6 },
+    { "id": "drip", "about": "Climbing out of the water", "source": "ezwa-splashes", "files": ["oga/ezwa/water_splash-06.flac", "oga/ezwa/water_splash-04.flac"], "max": 1.3 },
+    { "id": "shore-wave", "about": "Small waves washing on the beaches", "source": "jasinski-beach", "files": ["oga/ambience/wave_01_cc0-18363__jasinski__alkaibeach.flac", "oga/ambience/wave_02_cc0-18363__jasinski__alkaibeach.flac", "oga/ambience/wave_03_cc0-18363__jasinski__alkaibeach.flac", "oga/ambience/wave_04_cc0-18363__jasinski__alkaibeach.flac"], "max": 4, "stereo": true, "fadeIn": 0.15 },
+    { "id": "bird", "about": "A songbird now and then in the trees", "source": "syncopika-birds", "files": ["oga/ambience/birdchirping071414_0.mp3"], "max": 2.4, "stereo": true }
+  ]
+}

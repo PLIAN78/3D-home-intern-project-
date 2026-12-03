@@ -112,8 +112,7 @@ export function Player() {
         useSimVersion.getState().setFrame(e.lotId, true);
       } else if (e.kind === "frame-back") useSimVersion.getState().setFrame(e.lotId, false);
       else if (e.kind === "landed-hard") {
-        runtime.shake = Math.min(1, e.speed / 25);
-        sfx("thud");
+        runtime.shake = Math.min(1, e.speed / 25); // the thud is in PlayerSounds
       } else if (e.kind === "crash") runtime.shake = Math.min(0.7, e.speed / 30);
       else if (e.kind === "police") g.toast(e.phase === "chase" ? "You hit a police cruiser! It's on your tail." : "The police gave up the chase.");
       else if (e.kind === "sunk") {

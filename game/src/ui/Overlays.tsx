@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { soundCredits } from "../audio/catalog";
 import { attributions } from "../assets/catalog";
 import { BLUEPRINTS } from "../story/collectibles";
 import { DIALOGS } from "../story/dialogs";
@@ -278,7 +279,7 @@ export function Shop() {
   );
 }
 
-/** Who made the 3D models: everything whose licence asks for credit, plus the sources of the rest. */
+/** Who made the 3D models (everything whose licence asks for credit, plus the sources of the rest) and the music and sounds. */
 function Credits({ onClose }: { onClose: () => void }) {
   const credits = attributions();
   return (
@@ -297,6 +298,18 @@ function Credits({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       )}
+      <div className="eyebrow">Music and sounds</div>
+      <p className="muted small">Every recording is CC0 (public domain). With thanks to:</p>
+      <ul>
+        {soundCredits().map((c) => (
+          <li key={c.page}>
+            <a href={c.page} target="_blank" rel="noreferrer">
+              {c.name}
+            </a>{" "}
+            by {c.author} · {c.uses.join(", ")}
+          </li>
+        ))}
+      </ul>
       <p className="muted small">Full list with licences: CREDITS.md and ASSETS.md in the game&apos;s source.</p>
       <button className="secondary" onClick={onClose}>
         Back

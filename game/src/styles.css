@@ -1358,13 +1358,22 @@ svg.crane-game {
 .v6-panel .v6-done{display:block;margin:25px 0 0 auto;background:#d2a44c;color:#202a30;font-weight:700}.v6-feedback{padding:14px;background:#e5ebdc;border-radius:8px}
 .v6-route{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}.v6-route span{font-size:11px;padding:6px 10px;border-radius:20px;border:1px solid #bacbce}.v6-route .active{background:#368e9e;color:white}
 
-/* Master volume, under the map. */
+/* Master volume and music, under the map. */
 .volume {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 9px 4px 5px;
+  pointer-events: auto;
+}
+.volume-row {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 9px 4px 5px;
-  pointer-events: auto;
+}
+.volume button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 .volume button {
   display: grid;

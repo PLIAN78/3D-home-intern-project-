@@ -60,3 +60,42 @@ CC BY assets are credited in the game (Credits, on the title screen) and in `CRE
 | `person-town8` | [Townsperson 8](https://github.com/olatunde85/3d-gen) | [Generated with Ara 3D Gen from MakeHuman assets](https://github.com/makehumancommunity) | CC0-1.0 | 1.09 × 1.67 × 0.49 | 0: 12,595 tris, 269 KB<br>1: 2,217 tris, 49 KB, from 18 m | capsule (the character controller's capsule (sim/character.ts); the model is visual only) | shared library |
 | `person-town9` | [Townsperson 9](https://github.com/olatunde85/3d-gen) | [Generated with Ara 3D Gen from MakeHuman assets](https://github.com/makehumancommunity) | CC0-1.0 | 0.75 × 1.26 × 0.35 | 0: 14,874 tris, 261 KB<br>1: 3,044 tris, 56 KB, from 18 m | capsule (the character controller's capsule (sim/character.ts); the model is visual only) | shared library |
 | `person-tran` | [Ms Tran](https://github.com/olatunde85/3d-gen) | [Generated with Ara 3D Gen from MakeHuman assets](https://github.com/makehumancommunity) | CC0-1.0 | 1.01 × 1.71 × 0.41 | 0: 13,761 tris, 263 KB<br>1: 2,862 tris, 59 KB, from 18 m | capsule (the character controller's capsule (sim/character.ts); the model is visual only) | shared library |
+
+<!-- audio:start -->
+## Audio
+
+8 music tracks, 4 ambience loops and 79 effect clips in 18 banks; 21.0 MB in `public/audio`.
+
+| Id | Kind | Clips / length | Size | Source |
+| --- | --- | --- | --- | --- |
+| contemplation | music: Contemplation | 2:00 | 1188 kB | Joth |
+| just-you-and-me | music: Just You and Me | 1:39 | 1275 kB | Pro Sensory (Alex McCulloch) |
+| slow-stride | music: Slow Stride | 2:11 | 1430 kB | isaiah658 |
+| serenade | music: Serenade | 2:09 | 1848 kB | Pro Sensory (Alex McCulloch) |
+| another-august | music: Another August | 3:26 | 2776 kB | The Cynic Project / cynicmusic.com / pixelsphere.org |
+| calm-track | music: Calm Track | 4:09 | 2143 kB | pmiller |
+| frets | music: Frets | 3:46 | 3135 kB | Pro Sensory (Alex McCulloch) |
+| november-snow | music: November Snow | 5:46 | 4687 kB | The Cynic Project / cynicmusic.com / pixelsphere.org |
+| forest | ambience loop | 42 s | 552 kB | TinyWorlds |
+| wind | ambience loop | 56 s | 271 kB | Luke.RUSTLTD |
+| water | ambience loop | 70 s | 785 kB | RandomMind |
+| traffic | ambience loop | 55 s | 310 kB | IgnasD |
+| step-grass | effects: footsteps on grass and lawns | 5 | 11 kB | Kenney (kenney.nl) |
+| step-leaves | effects: footsteps on the forest floor | 3 | 15 kB | TinyWorlds |
+| step-concrete | effects: shoes on sidewalks, roads and plazas | 5 | 9 kB | Kenney (kenney.nl) |
+| step-stone | effects: footsteps on paving stones and gritty paths | 6 | 26 kB | Fantozzi |
+| step-sand | effects: footsteps on the beaches | 6 | 28 kB | Fantozzi |
+| step-dirt | effects: footsteps on trails and the campground | 6 | 20 kB | Kenney (kenney.nl) |
+| step-boards | effects: footsteps on jetties, piers and decks | 3 | 11 kB | TinyWorlds |
+| step-floor | effects: footsteps on wooden floors indoors | 5 | 10 kB | Kenney (kenney.nl) |
+| step-carpet | effects: footsteps on carpet (the office) | 5 | 10 kB | Kenney (kenney.nl) |
+| step-water | effects: wading through shallow water | 4 | 32 kB | ezwa (cut by qubodup, from pdsounds.org) |
+| jump | effects: clothes rustling as you jump | 4 | 21 kB | Kenney (kenney.nl) |
+| land | effects: body landing after a jump | 5 | 8 kB | Kenney (kenney.nl) |
+| land-hard | effects: a hard landing (jetpack drops) | 5 | 16 kB | Kenney (kenney.nl) |
+| swim | effects: swimming strokes, cut from recordings of water moving | 8 | 67 kB | transitking |
+| splash | effects: jumping or falling into water | 2 | 23 kB | Peludo |
+| drip | effects: climbing out of the water | 2 | 32 kB | ezwa (cut by qubodup, from pdsounds.org) |
+| shore-wave | effects: small waves washing on the beaches | 4 | 197 kB | jasinski |
+| bird | effects: a songbird now and then in the trees | 1 | 27 kB | syncopika |
+<!-- audio:end -->

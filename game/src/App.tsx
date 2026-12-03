@@ -9,6 +9,8 @@ import { Blueprints, Goats, Npcs, ObjectiveMarker } from "./entities/Npcs";
 import { Player } from "./entities/Player";
 import { Vehicles } from "./entities/Vehicles";
 import { EngineAudio } from "./entities/EngineAudio";
+import { Ambience, PlayerSounds, SoundDirector } from "./audio/WorldSounds";
+import { music } from "./audio/music";
 import { useAudio } from "./core/audio";
 import { Town } from "./entities/Town";
 import { FollowCamera } from "./render/FollowCamera";
@@ -53,6 +55,14 @@ export function App() {
         useAudio.getState().toggleMute();
         useGame.getState().toast(useAudio.getState().muted ? "Sound off (V to turn it back on)" : "Sound on");
       }
+      if (e.code === "KeyB") {
+        useAudio.getState().toggleMusic();
+        useGame.getState().toast(useAudio.getState().music ? "Music on" : "Music off (B to turn it back on)");
+      }
+      if (e.code === "KeyN" && useAudio.getState().music) {
+        music.next();
+        useGame.getState().toast("Next track");
+      }
       if (e.code === "KeyG") {
         useQuality.getState().toggle();
         useGame.getState().toast(`Graphics: ${useQuality.getState().level === "high" ? "high" : "fast"}`);
@@ -94,11 +104,14 @@ export function App() {
             <FollowCamera />
             <Director />
             <EngineAudio />
+            <PlayerSounds />
+            <Ambience />
             </>}
             <PostFX />
           </Suspense>
         </Canvas>
       </div>
+      <SoundDirector />
       {phase !== "title" && <Hud />}
       <DialogBox />
       <MiniGame />

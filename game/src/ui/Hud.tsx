@@ -7,8 +7,10 @@ import { currentStep, stepTarget } from "../story/missions";
 import { DEPOT } from "../story/sidequests";
 import { activeQuests } from "../story/quests";
 import { objective, useGame } from "../story/store";
-import { GearIcon, LockIcon, MapIcon, SpeakerIcon } from "./icons";
+import { GearIcon, LockIcon, MapIcon, MusicIcon, NextIcon, SpeakerIcon } from "./icons";
 import { useAudio } from "../core/audio";
+import { music, useMusic } from "../audio/music";
+import { trackAuthor } from "../audio/catalog";
 import { useV6 } from "../story/v6Store";
 import { gigById } from "../story/gigs";
 import { Minimap } from "./MapView";
@@ -149,20 +151,42 @@ function SideGig() {
   );
 }
 
-/** Master volume for engines and effects: slider, plus a mute button (or V). Remembered between visits. */
+/**
+ * Sound, under the map: the master volume (slider, plus a mute button or V)
+ * and the music (on/off, its own volume, skip to the next track). Remembered
+ * between visits.
+ */
 function Volume() {
   const volume = useAudio((s) => s.volume);
   const muted = useAudio((s) => s.muted);
   const setVolume = useAudio((s) => s.setVolume);
   const toggleMute = useAudio((s) => s.toggleMute);
+  const musicOn = useAudio((s) => s.music);
+  const musicVolume = useAudio((s) => s.musicVolume);
+  const setMusicVolume = useAudio((s) => s.setMusicVolume);
+  const toggleMusic = useAudio((s) => s.toggleMusic);
+  const track = useMusic((s) => s.track);
   const shown = muted ? 0 : Math.round(volume * 100);
+  const musicShown = musicOn ? Math.round(musicVolume * 100) : 0;
+  const nowPlaying = track ? `Now playing: ${track.title} by ${trackAuthor(track)}` : musicOn ? "Music: a quiet spell between tracks" : "Music off";
   return (
     <div className="volume panel">
-      <button type="button" onClick={(e) => { toggleMute(); e.currentTarget.blur(); }} title={muted ? "Sound on (V)" : "Mute (V)"} aria-label={muted ? "Sound on" : "Mute"}>
-        <SpeakerIcon size={15} off={shown === 0} />
-      </button>
-      <input type="range" min={0} max={100} step={5} value={shown} aria-label="Volume" onChange={(e) => setVolume(Number(e.target.value) / 100)} onPointerUp={(e) => e.currentTarget.blur()} />
-      <span className="volume-value">{shown}</span>
+      <div className="volume-row">
+        <button type="button" onClick={(e) => { toggleMute(); e.currentTarget.blur(); }} title={muted ? "Sound on (V)" : "Mute (V)"} aria-label={muted ? "Sound on" : "Mute"}>
+          <SpeakerIcon size={15} off={shown === 0} />
+        </button>
+        <input type="range" min={0} max={100} step={5} value={shown} aria-label="Volume" onChange={(e) => setVolume(Number(e.target.value) / 100)} onPointerUp={(e) => e.currentTarget.blur()} />
+        <span className="volume-value">{shown}</span>
+      </div>
+      <div className="volume-row" title={nowPlaying}>
+        <button type="button" onClick={(e) => { toggleMusic(); e.currentTarget.blur(); }} title={musicOn ? "Music off (B)" : "Music on (B)"} aria-label={musicOn ? "Music off" : "Music on"}>
+          <MusicIcon size={15} off={!musicOn} />
+        </button>
+        <input type="range" min={0} max={100} step={5} value={musicShown} aria-label="Music volume" onChange={(e) => setMusicVolume(Number(e.target.value) / 100)} onPointerUp={(e) => e.currentTarget.blur()} />
+        <button type="button" disabled={!musicOn} onClick={(e) => { music.next(); e.currentTarget.blur(); }} title="Next track (N)" aria-label="Next track">
+          <NextIcon size={13} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -317,6 +341,10 @@ export function Hud() {
               <kbd>V</kbd>
             </dt>
             <dd>Sound on or off (volume under the map)</dd>
+            <dt>
+              <kbd>B</kbd> <kbd>N</kbd>
+            </dt>
+            <dd>Music on or off, next track</dd>
           </dl>
         </div>
       )}

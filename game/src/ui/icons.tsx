@@ -209,6 +209,26 @@ export function SpeakerIcon({ size = 16, off = false }: { size?: number; off?: b
   );
 }
 
+export function MusicIcon({ size = 16, off = false }: { size?: number; off?: boolean }) {
+  return (
+    <Svg size={size}>
+      <path d="M9 17.5V6l10-2v11.5" />
+      <circle cx="6.5" cy="17.5" r="2.5" />
+      <circle cx="16.5" cy="15.5" r="2.5" />
+      {off && <path d="m4 4 16 16" />}
+    </Svg>
+  );
+}
+
+export function NextIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="M6 6.5v11l8-5.5Z" />
+      <path d="M17.5 6.5v11" />
+    </Svg>
+  );
+}
+
 export function MapIcon({ size = 16 }: { size?: number }) {
   return (
     <Svg size={size}>
