@@ -1,0 +1,21 @@
+{
+  "_doc": "Tiling surface textures for houses and streets, built by scripts/assets/textures.mjs from Poly Haven originals in game/assets-raw/textures/polyhaven/<src>/ (2K JPG: diff, nor_gl, arm). `metres` is the real-world width one tile covers. `tint`: the colour map is neutralised to mid grey so a per-house colour can be multiplied in (siding, painted boards, roofs, buff brick); otherwise it keeps its photographed colour. All Poly Haven assets are CC0.",
+  "textures": [
+    { "id": "brick-red", "src": "exterior_wall_cladding_02", "metres": 1.99, "about": "Red clay brick (Wray B, Copperstone B, Stonehaven A, Newbury B)" },
+    { "id": "brick-dark", "src": "brick_wall_10", "metres": 1.9, "about": "Charcoal-brown brick (Wray A, Chesley A plinths)" },
+    { "id": "brick-buff", "src": "brick_wall_11", "metres": 2.6, "tint": true, "about": "Modern long brick, tinted grey, buff or white (Wray D, Copperstone D, Ironridge D)" },
+    { "id": "stone-light", "src": "white_sandstone_bricks", "metres": 2.0, "tint": true, "about": "Light ashlar stone veneer (Ironridge C, Paisley C, Copperstone D)" },
+    { "id": "stone-dark", "src": "rock_wall_08", "metres": 1.8, "tint": true, "about": "Grey ledgestone veneer (Paisley D, Chesley C, Stonehaven D)" },
+    { "id": "siding-lap", "src": "exterior_wall_cladding_03", "metres": 1.96, "tint": true, "about": "Horizontal lap siding" },
+    { "id": "siding-vertical", "src": "white_planks_clean", "metres": 1.8, "tint": true, "about": "Vertical siding / board and batten" },
+    { "id": "roof-shingle", "src": "grey_roof_01", "metres": 8.0, "size": 2048, "tint": true, "about": "Architectural asphalt shingles" },
+    { "id": "sheathing", "src": "plywood", "metres": 1.2, "about": "Plywood sheathing and subfloor on homes being framed" },
+    { "id": "asphalt", "src": "asphalt_02", "metres": 3.0, "about": "Road asphalt" },
+    { "id": "concrete", "src": "concrete_floor_02", "metres": 2.0, "tint": true, "about": "Broom-finished concrete: driveways, walks, steps" },
+    { "id": "sidewalk", "src": "concrete_pavement", "metres": 1.8, "about": "Sidewalk slabs" },
+    { "id": "pavers", "src": "concrete_pavers", "metres": 1.92, "about": "Interlocking pavers" },
+    { "id": "dirt", "src": "brown_mud_dry", "metres": 1.3, "about": "Graded soil on construction lots" },
+    { "id": "lawn", "src": "leafy_grass", "metres": 2.0, "tint": true, "about": "Lawn" },
+    { "id": "gravel", "src": "gravel_floor_02", "metres": 2.0, "about": "Gravel" }
+  ]
+}

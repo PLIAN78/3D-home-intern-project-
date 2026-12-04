@@ -21,7 +21,7 @@ export function WorldWater() {
     normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
     normal.repeat.set((PLAY_HALF * 2) / 9, (PLAY_HALF * 2) / 9);
     normal.needsUpdate = true;
-    return new THREE.MeshPhysicalMaterial({ color: "#265865", roughness: 0.08, metalness: 0.05, normalMap: normal, normalScale: new THREE.Vector2(0.32, 0.32), clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.4, transparent: true, opacity: 0.88 });
+    return new THREE.MeshPhysicalMaterial({ color: "#265865", roughness: 0.08, metalness: 0.05, normalMap: normal, normalScale: new THREE.Vector2(0.32, 0.32), clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 3.8, transparent: true, opacity: 0.88 });
   }, []);
   useEffect(() => () => material.dispose(), [material]);
   useFrame((_, dt) => {

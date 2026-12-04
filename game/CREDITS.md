@@ -26,6 +26,35 @@ Everything in *Caivan: Build It!* is free to use, modify and ship.
 The people are generated with [Ara 3D Gen](https://github.com/olatunde85/3d-gen) (MIT) from MakeHuman's CC0 assets; their animations are from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) (free to use, not to be resold on its own; created with funding from NSF EIA-0196217).
 <!-- assets:end -->
 
+## Caivan home designs
+
+The finished homes on the Caivan Ridge streets are modelled on Caivan's published elevations for The Conservancy (Barrhaven, Ottawa): The Chesley, The Newbury, The Paisley, The Copperstone, The Ironridge, The Stonehaven and The Perfect Townhome (caivan.com). Caivan's renderings and floor plans were used as visual references only; none of them ship with the game.
+
+<!-- textures:start -->
+## Surface textures
+
+Photo-scanned tiling textures from Poly Haven, all CC0, processed by `scripts/assets/textures.mjs` (resized, colour-neutralised where tinted, KTX2).
+
+| Texture | Author | Licence | Used for | Source |
+| --- | --- | --- | --- | --- |
+| Exterior Wall Cladding 02 | Charlotte Baglioni | CC0 | brick-red: Red clay brick (Wray B, Copperstone B, Stonehaven A, Newbury B) | https://polyhaven.com/a/exterior_wall_cladding_02 |
+| Brick Wall 10 | Dimitrios Savva | CC0 | brick-dark: Charcoal-brown brick (Wray A, Chesley A plinths) | https://polyhaven.com/a/brick_wall_10 |
+| Brick Wall 11 | Rob Tuytel | CC0 | brick-buff: Modern long brick, tinted grey, buff or white (Wray D, Copperstone D, Ironridge D) | https://polyhaven.com/a/brick_wall_11 |
+| White Sandstone Bricks | Rob Tuytel | CC0 | stone-light: Light ashlar stone veneer (Ironridge C, Paisley C, Copperstone D) | https://polyhaven.com/a/white_sandstone_bricks |
+| Rock Wall 08 | Amal Kumar | CC0 | stone-dark: Grey ledgestone veneer (Paisley D, Chesley C, Stonehaven D) | https://polyhaven.com/a/rock_wall_08 |
+| Exterior Wall Cladding 03 | Charlotte Baglioni | CC0 | siding-lap: Horizontal lap siding | https://polyhaven.com/a/exterior_wall_cladding_03 |
+| White Planks Clean | Rob Tuytel | CC0 | siding-vertical: Vertical siding / board and batten | https://polyhaven.com/a/white_planks_clean |
+| Grey Roof 01 | Rob Tuytel | CC0 | roof-shingle: Architectural asphalt shingles | https://polyhaven.com/a/grey_roof_01 |
+| Plywood | Rob Tuytel | CC0 | sheathing: Plywood sheathing and subfloor on homes being framed | https://polyhaven.com/a/plywood |
+| Asphalt 02 | Rob Tuytel | CC0 | asphalt: Road asphalt | https://polyhaven.com/a/asphalt_02 |
+| Concrete Floor 02 | Rob Tuytel | CC0 | concrete: Broom-finished concrete: driveways, walks, steps | https://polyhaven.com/a/concrete_floor_02 |
+| Concrete Pavement | Charlotte Baglioni | CC0 | sidewalk: Sidewalk slabs | https://polyhaven.com/a/concrete_pavement |
+| Concrete Pavers | Amal Kumar | CC0 | pavers: Interlocking pavers | https://polyhaven.com/a/concrete_pavers |
+| Brown Mud Dry | Rob Tuytel | CC0 | dirt: Graded soil on construction lots | https://polyhaven.com/a/brown_mud_dry |
+| Leafy Grass | Charlotte Baglioni | CC0 | lawn: Lawn | https://polyhaven.com/a/leafy_grass |
+| Gravel Floor 02 | Jenelle van Heerden, Dimitrios Savva | CC0 | gravel: Gravel | https://polyhaven.com/a/gravel_floor_02 |
+<!-- textures:end -->
+
 <!-- audio:start -->
 ## Music and sounds
 

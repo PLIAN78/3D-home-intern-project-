@@ -50,3 +50,7 @@ Raw downloads go in `game/assets-raw/`, which git ignores. Each entry's `source.
 7. **Catalog**: records dimensions, triangles, bytes, animations, the rig's hip height (used to share clips between bodies) and tint regions.
 
 The game decodes KTX2 with three.js's Basis transcoder (copied to `game/public/basis`) and Meshopt with three's bundled decoder. Nothing is fetched from a third party at play time.
+
+## Surface textures
+
+`node textures.mjs [--only id,id]` builds the tiling house and street textures listed in `game/assets-src/textures.source.json` from Poly Haven 2K originals in `game/assets-raw/textures/polyhaven/<asset>/` (`<asset>_{diff,nor_gl,arm}_2k.jpg`, plus Poly Haven's `meta.json` with the authors). Output: `game/public/textures/<id>/{color,normal,arm}.ktx2`, `game/src/render/textures.json`, and the textures section of `CREDITS.md`. Tinted textures are colour-neutralised to mid grey so the game can multiply in each house's colours.

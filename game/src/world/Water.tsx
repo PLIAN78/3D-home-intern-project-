@@ -22,7 +22,7 @@ export function Pond({ position, radius }: { position: [number, number, number];
       normalScale: new THREE.Vector2(0.35, 0.35),
       clearcoat: 1,
       clearcoatRoughness: 0.04,
-      envMapIntensity: 1.4,
+      envMapIntensity: 3.8,
       transparent: true,
       opacity: 0.92,
     });

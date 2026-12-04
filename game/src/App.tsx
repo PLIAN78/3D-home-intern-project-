@@ -27,6 +27,7 @@ import { JobOverlay } from "./ui/WorkGames";
 import { GameEnvironment } from "./world/Environment";
 import { V6Panel } from "./ui/V6Panel";
 import { World } from "./world/World";
+import { GALLERY, HouseGallery } from "./houses/Gallery";
 
 export function App() {
   const phase = useGame((s) => s.phase);
@@ -91,7 +92,8 @@ export function App() {
           {BENCH && <Benchmark onDone={finishBench} />}
           <Suspense fallback={null}>
             <GameEnvironment />
-            {phase !== "title" && <>
+            {GALLERY && <HouseGallery />}
+            {phase !== "title" && !GALLERY && <>
             <World />
             <Npcs />
             <Goats />
@@ -121,7 +123,7 @@ export function App() {
       <JobOverlay />
       <V6Panel />
       <Ending />
-      {phase === "title" && !BENCH && <Title />}
+      {phase === "title" && !BENCH && !GALLERY && <Title />}
       <BenchResults />
     </div>
   );

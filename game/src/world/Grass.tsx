@@ -37,6 +37,15 @@ function paintMask(stages: Record<string, string>) {
   const Z = (z: number) => (z + PLAY_HALF) * k;
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, MASK_SIZE, MASK_SIZE);
+  // Green channel: how wild the grass is. Front and back yards are mowed lawn (short, fine blades).
+  ctx.fillStyle = "rgb(255, 0, 255)";
+  for (const lot of CAIVAN_RIDGE.lots) {
+    ctx.save();
+    ctx.translate(X(lot.position[0]), Z(lot.position[2]));
+    ctx.rotate(-lot.rotation[1]);
+    ctx.fillRect((-lot.width / 2 - 0.5) * k, (-lot.depth / 2 - 4) * k, (lot.width + 1) * k, (lot.depth + 8) * k);
+    ctx.restore();
+  }
   ctx.fillStyle = "#000";
   ctx.strokeStyle = "#000";
   ctx.lineCap = "butt";
@@ -256,10 +265,14 @@ export function Grass() {
           float edge = max(abs(wp.x - uCentre.x), abs(wp.y - uCentre.y)) / (uField * 0.5);
           float fade = 1.0 - smoothstep(0.7, 1.0, edge);
           vec2 muv = (wp + uWorldHalf) / (uWorldHalf * 2.0);
-          float lawn = texture2D(uMask, muv).r;
-          float h = aParams.x * fade * smoothstep(0.35, 0.8, lawn);
+          vec4 mask = texture2D(uMask, muv);
+          float lawn = mask.r;
+          // Mowed lawns (green channel 0) are short and fine; fields and verges grow long.
+          float wild = smoothstep(0.2, 0.8, mask.g);
+          float h = aParams.x * fade * smoothstep(0.35, 0.8, lawn) * mix(0.3, 1.0, wild);
           float c = cos(aParams.y), s = sin(aParams.y);
-          vec3 p = vec3(position.x * c, position.y * h, position.x * s);
+          float bw = mix(0.5, 1.0, wild);
+          vec3 p = vec3(position.x * c * bw, position.y * h, position.x * s * bw);
           // Wind gusts roll across the field; the tip moves most.
           float gust = sin(uTime * 1.6 + wp.x * 0.15 + wp.y * 0.09) * 0.5 + sin(uTime * 2.7 + wp.x * 0.4) * 0.25;
           float bend = (aParams.w + gust) * position.y * position.y * h;

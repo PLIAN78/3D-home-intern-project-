@@ -92,7 +92,7 @@ function treeGeometry(variant: Variant) {
 }
 
 /** Leaf material with wind sway; colours vary per instance. */
-function leafMaterial(kind: "broadleaf" | "needle", windUniform: { value: number }) {
+export function leafMaterial(kind: "broadleaf" | "needle", windUniform: { value: number }) {
   const map = leafCardTexture(kind);
   const m = new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.82, color: "#ffffff" });
   m.onBeforeCompile = (shader) => {
@@ -130,7 +130,7 @@ const LEAF_TINTS = [
 ];
 
 /** Shared wind clock for every leaf material (module-level: one world, one wind). */
-const WIND = { value: 0 };
+export const WIND = { value: 0 };
 
 export function Vegetation() {
   const trees = TREES;

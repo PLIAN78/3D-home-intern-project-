@@ -1,5 +1,7 @@
 import { FRONT_POINTS, FRONT_RESERVE, ISLE } from "../world/paving";
 import * as THREE from "three";
+import scannedCatalog from "./textures.json";
+import { loadKtx2 } from "../assets/loader";
 import { asphaltMaps, barkMaps, concreteMaps, dirtMaps, grassMaps, lumberMaps, macroVariationTexture, osbMaps, shingleMaps, sidingMaps, type PbrMaps } from "./textures";
 
 /**
@@ -33,7 +35,7 @@ const physical = new Map<string, THREE.MeshPhysicalMaterial>();
 export function carPaint(color: string) {
   let m = physical.get(`paint:${color}`);
   if (!m) {
-    m = new THREE.MeshPhysicalMaterial({ color, metalness: 0.45, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.06 });
+    m = new THREE.MeshPhysicalMaterial({ color, metalness: 0.45, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 2.6 });
     physical.set(`paint:${color}`, m);
   }
   return m;
@@ -46,7 +48,7 @@ export function carPaint(color: string) {
 export function glass(tint = "#0d141a") {
   let m = physical.get(`glass:${tint}`);
   if (!m) {
-    m = new THREE.MeshPhysicalMaterial({ color: tint, metalness: 0.2, roughness: 0.03, envMapIntensity: 2, clearcoat: 1, clearcoatRoughness: 0 });
+    m = new THREE.MeshPhysicalMaterial({ color: tint, metalness: 0.2, roughness: 0.03, envMapIntensity: 5, clearcoat: 1, clearcoatRoughness: 0 });
     physical.set(`glass:${tint}`, m);
   }
   return m;
@@ -146,10 +148,39 @@ function surface(key: string, maps: PbrMaps, tile: number, opts: { color?: strin
   return m;
 }
 
-export const groundGrass = () => surface("grass", grassMaps(), 3.2, { normalScale: 0.8, macro: 0.3 });
-export const groundAsphalt = () => surface("asphalt", asphaltMaps(), 4, { normalScale: 0.6, macro: 0.18 });
+/**
+ * Photo-scanned Poly Haven ground textures (KTX2, public/textures) take over
+ * from the procedural ones once they've loaded: asphalt with its patches and
+ * cracks, lawn, graded soil. Tinted sets are colour-neutralised, so the
+ * material colour sets the hue.
+ */
+function scanned(m: THREE.MeshStandardMaterial, id: string, tint?: string) {
+  const t = SCANNED.textures[id];
+  if (!t) return m;
+  const base = import.meta.env.BASE_URL + t.path;
+  const set = (url: string, srgb: boolean, apply: (tex: THREE.Texture) => void) =>
+    void loadKtx2(base + url).then((tex) => {
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 8;
+      tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      apply(tex);
+      m.needsUpdate = true;
+    });
+  set("color.ktx2", true, (tex) => {
+    m.map = tex;
+    if (tint) m.color.set(tint).multiplyScalar(1 / SCANNED.neutral);
+  });
+  set("normal.ktx2", false, (tex) => (m.normalMap = tex));
+  set("arm.ktx2", false, (tex) => (m.roughnessMap = tex));
+  return m;
+}
+const SCANNED = scannedCatalog as unknown as { neutral: number; textures: Record<string, { path: string; metres: number }> };
+const metres = (id: string, fallback: number) => SCANNED.textures[id]?.metres ?? fallback;
+
+export const groundGrass = () => scanned(surface("grass", grassMaps(), metres("lawn", 3.2), { normalScale: 0.8, macro: 0.3 }), "lawn", "#6b8a45");
+export const groundAsphalt = () => scanned(surface("asphalt", asphaltMaps(), metres("asphalt", 4), { normalScale: 0.6, macro: 0.18, color: "#d8d8d8" }), "asphalt");
 export const groundConcrete = () => surface("concrete", concreteMaps(), 1.6, { normalScale: 0.5, macro: 0.12 });
-export const groundDirt = () => surface("dirt", dirtMaps(), 3, { normalScale: 1, macro: 0.25 });
+export const groundDirt = () => scanned(surface("dirt", dirtMaps(), metres("dirt", 3), { normalScale: 1, macro: 0.25 }), "dirt");
 
 /**
  * The hills and fields, with everything north of the Owawa River paved: grass
@@ -272,7 +303,7 @@ export function siteHomeMaterial(surface: string, color?: string): THREE.Materia
       m = textured(shingleMaps(), color ?? "#3b3d41", 1, THREE.DoubleSide);
       break;
     case "window":
-      m = new THREE.MeshPhysicalMaterial({ color: "#1e2a33", roughness: 0.05, metalness: 0.2, clearcoat: 1, envMapIntensity: 1.8 });
+      m = new THREE.MeshPhysicalMaterial({ color: "#1e2a33", roughness: 0.05, metalness: 0.2, clearcoat: 1, envMapIntensity: 4.8 });
       break;
     case "trim":
       m = new THREE.MeshStandardMaterial({ color: "#f3f1ec", roughness: 0.55, side: THREE.DoubleSide });

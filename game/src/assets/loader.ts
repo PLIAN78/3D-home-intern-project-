@@ -16,6 +16,11 @@ const ktx2 = new KTX2Loader().setTranscoderPath(import.meta.env.BASE_URL + "basi
 const gltf = new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
 let ready = false;
 
+/** A KTX2 (Basis) texture from the game's own files, through the shared transcoder. */
+export function loadKtx2(url: string): Promise<THREE.CompressedTexture> {
+  return ktx2.loadAsync(url) as Promise<THREE.CompressedTexture>;
+}
+
 /** Called once with the renderer, so KTX2 picks the GPU's best compressed format. */
 export function initAssetLoader(renderer: THREE.WebGLRenderer) {
   if (ready) return;

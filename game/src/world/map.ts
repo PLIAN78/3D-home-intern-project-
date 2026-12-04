@@ -2,6 +2,8 @@ import type { Community, Lot, PlaceholderStyle, Road, Tree } from "@/lib/models/
 import type { LotProgress, StageId } from "@/lib/models/construction";
 import { placeholderFor, storeysFor } from "@/lib/geometry/placeholderHouse";
 import { placeholderScale } from "@/lib/geometry/siteGeometry";
+import { productSpec } from "@/lib/geometry/productMassing";
+import { REALISTIC } from "../assets/crowd";
 import { lotToWorld } from "@/lib/viewer/placement";
 import { COTTAGE, COTTAGE_Y, nearestCountryRoad } from "./terrain";
 import { OFFICE, officeBoxes } from "./office";
@@ -394,7 +396,9 @@ export function houseBox(lot: Lot, stage: StageId | undefined): Box | null {
   if (!built) return null;
   const g = placeholderFor(lot);
   const [sx, , sz] = placeholderScale(lot);
-  const halfW = (g.planSize.width * sx) / 2;
+  // Townhomes are drawn attached, wall to wall across the lot (houses/town.ts).
+  const town = REALISTIC && productSpec(lot)?.kind === "town";
+  const halfW = town ? lot.width / 2 : (g.planSize.width * sx) / 2;
   const front = lot.depth / 2 - lot.frontSetback;
   const back = front - g.planSize.depth * sz;
   const a = lotToWorld(lot, [-halfW, 0, back]);

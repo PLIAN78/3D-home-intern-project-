@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { soundCredits } from "../audio/catalog";
+import surfaceTextures from "../render/textures.json";
+
+const surfaceAuthors = () => [...new Set(Object.values((surfaceTextures as unknown as { textures: Record<string, { source: { authors: string[] } }> }).textures).flatMap((t) => t.source.authors))].join(", ");
 import { attributions } from "../assets/catalog";
 import { BLUEPRINTS } from "../story/collectibles";
 import { DIALOGS } from "../story/dialogs";
@@ -298,6 +301,8 @@ function Credits({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       )}
+      <div className="eyebrow">Homes and surfaces</div>
+      <p className="muted small">The homes are modelled on Caivan&apos;s published elevations for The Conservancy (The Chesley, Newbury, Paisley, Copperstone, Ironridge, Stonehaven and the Perfect Townhome). Brick, stone, siding, shingles, roads and lawns use CC0 photo-scanned textures from Poly Haven by {surfaceAuthors()}.</p>
       <div className="eyebrow">Music and sounds</div>
       <p className="muted small">Every recording is CC0 (public domain). With thanks to:</p>
       <ul>

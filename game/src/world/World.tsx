@@ -10,6 +10,9 @@ import { houseOffsetOnLot } from "@/lib/viewer/placement";
 import { useSimVersion } from "../core/simVersion";
 import { concreteSurface, groundAsphalt, groundConcrete, groundGrass, siteHomeMaterial } from "../render/materials";
 import { useGame } from "../story/store";
+import { CaivanHomes, type HouseState } from "../houses/CaivanHomes";
+import { REALISTIC } from "../assets/crowd";
+import { buildState, type StageId } from "@/lib/models/construction";
 import { Grass } from "./Grass";
 import { siteRoads } from "./campus";
 import { Landmarks } from "./Landmarks";
@@ -78,26 +81,43 @@ function frameDeck(lot: Lot, stages: Record<string, string>) {
   return { position: [(b.x0 + b.x1) / 2, 0.15, (b.z0 + b.z1) / 2] as [number, number, number], size: [b.x1 - b.x0, 0.3, b.z1 - b.z0] as [number, number, number] };
 }
 
+/** Construction state of a lot's home, as Home Studio's site builder reads it. */
+function lotState(lot: Lot, stages: Record<string, StageId>) {
+  const stage = stages[lot.id];
+  return stage ? buildState({ stage }) : lot.status === "sold" || lot.status === "model-home" ? "complete" : "none";
+}
+
 /**
- * Every home at its construction stage. Wood frames are drawn per lot so a
- * frame knocked flat by a vehicle can disappear (its studs become physics
- * planks) and reappear when the crew re-frames it.
+ * Every home at its construction stage. Finished and closed-in homes are
+ * realistic Caivan elevations (houses/); excavations, foundations and wood
+ * frames stay Home Studio's build-stage models. Wood frames are drawn per lot
+ * so a frame knocked flat by a vehicle can disappear (its studs become
+ * physics planks) and reappear when the crew re-frames it. `?classic` draws
+ * the old massing models everywhere.
  */
 function Homes() {
   const stages = useGame((s) => s.stages);
   const heroRevealed = useGame((s) => s.heroRevealed);
   const broken = useSimVersion((s) => s.brokenFrames);
-  const { solid, frames } = useMemo(() => {
+  const { solid, frames, caivan } = useMemo(() => {
     const frames = CAIVAN_RIDGE.lots.filter((l) => stages[l.id] === "framing");
-    const solid = CAIVAN_RIDGE.lots.filter((l) => stages[l.id] !== "framing");
-    return { solid, frames };
-  }, [stages]);
+    const caivan = new Map<string, HouseState>();
+    if (REALISTIC)
+      for (const l of CAIVAN_RIDGE.lots) {
+        if (heroRevealed && l.id === HERO_LOT_ID) continue;
+        const st = lotState(l, stages);
+        if (st === "complete" || st === "closed-in") caivan.set(l.id, st);
+      }
+    const solid = CAIVAN_RIDGE.lots.filter((l) => stages[l.id] !== "framing" && !caivan.has(l.id));
+    return { solid, frames, caivan };
+  }, [stages, heroRevealed]);
   return (
     <group name="Homes">
       <HomeBatch lots={solid} stages={stages} skip={heroRevealed ? HERO_LOT_ID : undefined} />
       {frames.map((lot) => (
         <HomeBatch key={lot.id} lots={[lot]} stages={stages} knockedDown={broken.includes(lot.id)} />
       ))}
+      {REALISTIC && <CaivanHomes allLots={CAIVAN_RIDGE.lots} states={caivan} />}
     </group>
   );
 }

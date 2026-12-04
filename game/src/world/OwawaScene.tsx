@@ -265,7 +265,7 @@ export function facade(kind: "tower" | "midrise", tone: number) {
   emissiveMap.repeat.set(1, 0.5);
   m =
     kind === "tower"
-      ? new THREE.MeshPhysicalMaterial({ map, emissiveMap, emissive: "#ffffff", emissiveIntensity: 0.35, roughness: 0.12, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.7 })
+      ? new THREE.MeshPhysicalMaterial({ map, emissiveMap, emissive: "#ffffff", emissiveIntensity: 0.35, roughness: 0.12, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 4.6 })
       : new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: "#ffffff", emissiveIntensity: 0.3, roughness: 0.75, envMapIntensity: 1.1 });
   facadeCache.set(key, m);
   return m;

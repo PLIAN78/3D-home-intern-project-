@@ -1,0 +1,327 @@
+{
+ "textures": {
+  "brick-red": {
+   "path": "textures/brick-red/",
+   "metres": 1.99,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 144470,
+    "normal": 387956,
+    "arm": 59404
+   },
+   "about": "Red clay brick (Wray B, Copperstone B, Stonehaven A, Newbury B)",
+   "source": {
+    "name": "Exterior Wall Cladding 02",
+    "page": "https://polyhaven.com/a/exterior_wall_cladding_02",
+    "authors": [
+     "Charlotte Baglioni"
+    ],
+    "license": "CC0"
+   }
+  },
+  "brick-dark": {
+   "path": "textures/brick-dark/",
+   "metres": 1.9,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 220267,
+    "normal": 902668,
+    "arm": 147116
+   },
+   "about": "Charcoal-brown brick (Wray A, Chesley A plinths)",
+   "source": {
+    "name": "Brick Wall 10",
+    "page": "https://polyhaven.com/a/brick_wall_10",
+    "authors": [
+     "Dimitrios Savva"
+    ],
+    "license": "CC0"
+   }
+  },
+  "brick-buff": {
+   "path": "textures/brick-buff/",
+   "metres": 2.6,
+   "tint": true,
+   "size": 1024,
+   "bytes": {
+    "color": 247850,
+    "normal": 827306,
+    "arm": 120946
+   },
+   "about": "Modern long brick, tinted grey, buff or white (Wray D, Copperstone D, Ironridge D)",
+   "source": {
+    "name": "Brick Wall 11",
+    "page": "https://polyhaven.com/a/brick_wall_11",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "stone-light": {
+   "path": "textures/stone-light/",
+   "metres": 2,
+   "tint": true,
+   "size": 1024,
+   "bytes": {
+    "color": 252843,
+    "normal": 873058,
+    "arm": 220517
+   },
+   "about": "Light ashlar stone veneer (Ironridge C, Paisley C, Copperstone D)",
+   "source": {
+    "name": "White Sandstone Bricks",
+    "page": "https://polyhaven.com/a/white_sandstone_bricks",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "stone-dark": {
+   "path": "textures/stone-dark/",
+   "metres": 1.8,
+   "tint": true,
+   "size": 1024,
+   "bytes": {
+    "color": 247032,
+    "normal": 1258971,
+    "arm": 172994
+   },
+   "about": "Grey ledgestone veneer (Paisley D, Chesley C, Stonehaven D)",
+   "source": {
+    "name": "Rock Wall 08",
+    "page": "https://polyhaven.com/a/rock_wall_08",
+    "authors": [
+     "Amal Kumar"
+    ],
+    "license": "CC0"
+   }
+  },
+  "siding-lap": {
+   "path": "textures/siding-lap/",
+   "metres": 1.96,
+   "tint": true,
+   "size": 1024,
+   "bytes": {
+    "color": 156119,
+    "normal": 898868,
+    "arm": 118260
+   },
+   "about": "Horizontal lap siding",
+   "source": {
+    "name": "Exterior Wall Cladding 03",
+    "page": "https://polyhaven.com/a/exterior_wall_cladding_03",
+    "authors": [
+     "Charlotte Baglioni"
+    ],
+    "license": "CC0"
+   }
+  },
+  "siding-vertical": {
+   "path": "textures/siding-vertical/",
+   "metres": 1.8,
+   "tint": true,
+   "size": 1024,
+   "bytes": {
+    "color": 149933,
+    "normal": 327071,
+    "arm": 119565
+   },
+   "about": "Vertical siding / board and batten",
+   "source": {
+    "name": "White Planks Clean",
+    "page": "https://polyhaven.com/a/white_planks_clean",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "roof-shingle": {
+   "path": "textures/roof-shingle/",
+   "metres": 8,
+   "tint": true,
+   "size": 2048,
+   "bytes": {
+    "color": 922265,
+    "normal": 862494,
+    "arm": 199852
+   },
+   "about": "Architectural asphalt shingles",
+   "source": {
+    "name": "Grey Roof 01",
+    "page": "https://polyhaven.com/a/grey_roof_01",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "sheathing": {
+   "path": "textures/sheathing/",
+   "metres": 1.2,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 216494,
+    "normal": 554098,
+    "arm": 188279
+   },
+   "about": "Plywood sheathing and subfloor on homes being framed",
+   "source": {
+    "name": "Plywood",
+    "page": "https://polyhaven.com/a/plywood",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "asphalt": {
+   "path": "textures/asphalt/",
+   "metres": 3,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 227429,
+    "normal": 1208296,
+    "arm": 207610
+   },
+   "about": "Road asphalt",
+   "source": {
+    "name": "Asphalt 02",
+    "page": "https://polyhaven.com/a/asphalt_02",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "concrete": {
+   "path": "textures/concrete/",
+   "metres": 2,
+   "tint": true,
+   "size": 1024,
+   "bytes": {
+    "color": 241281,
+    "normal": 951975,
+    "arm": 181145
+   },
+   "about": "Broom-finished concrete: driveways, walks, steps",
+   "source": {
+    "name": "Concrete Floor 02",
+    "page": "https://polyhaven.com/a/concrete_floor_02",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "sidewalk": {
+   "path": "textures/sidewalk/",
+   "metres": 1.8,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 220257,
+    "normal": 1172150,
+    "arm": 174149
+   },
+   "about": "Sidewalk slabs",
+   "source": {
+    "name": "Concrete Pavement",
+    "page": "https://polyhaven.com/a/concrete_pavement",
+    "authors": [
+     "Charlotte Baglioni"
+    ],
+    "license": "CC0"
+   }
+  },
+  "pavers": {
+   "path": "textures/pavers/",
+   "metres": 1.92,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 209030,
+    "normal": 962157,
+    "arm": 167754
+   },
+   "about": "Interlocking pavers",
+   "source": {
+    "name": "Concrete Pavers",
+    "page": "https://polyhaven.com/a/concrete_pavers",
+    "authors": [
+     "Amal Kumar"
+    ],
+    "license": "CC0"
+   }
+  },
+  "dirt": {
+   "path": "textures/dirt/",
+   "metres": 1.3,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 252057,
+    "normal": 1295695,
+    "arm": 214757
+   },
+   "about": "Graded soil on construction lots",
+   "source": {
+    "name": "Brown Mud Dry",
+    "page": "https://polyhaven.com/a/brown_mud_dry",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "lawn": {
+   "path": "textures/lawn/",
+   "metres": 2,
+   "tint": true,
+   "size": 1024,
+   "bytes": {
+    "color": 287592,
+    "normal": 1287584,
+    "arm": 202311
+   },
+   "about": "Lawn",
+   "source": {
+    "name": "Leafy Grass",
+    "page": "https://polyhaven.com/a/leafy_grass",
+    "authors": [
+     "Charlotte Baglioni"
+    ],
+    "license": "CC0"
+   }
+  },
+  "gravel": {
+   "path": "textures/gravel/",
+   "metres": 2,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 241976,
+    "normal": 1278776,
+    "arm": 200396
+   },
+   "about": "Gravel",
+   "source": {
+    "name": "Gravel Floor 02",
+    "page": "https://polyhaven.com/a/gravel_floor_02",
+    "authors": [
+     "Jenelle van Heerden",
+     "Dimitrios Savva"
+    ],
+    "license": "CC0"
+   }
+  }
+ },
+ "generated": "by scripts/assets/textures.mjs from assets-src/textures.source.json; do not edit",
+ "neutral": 0.5
+}

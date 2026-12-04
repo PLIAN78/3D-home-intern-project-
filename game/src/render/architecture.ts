@@ -89,7 +89,7 @@ export function shopGlass() {
   let m = cache.get(k);
   if (!m) {
     const t = interiorTexture();
-    m = new THREE.MeshPhysicalMaterial({ color: "#20282d", emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 0.55, metalness: 0.1, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4 });
+    m = new THREE.MeshPhysicalMaterial({ color: "#20282d", emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 0.55, metalness: 0.1, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 3.8 });
     cache.set(k, m);
   }
   return m;
@@ -100,7 +100,7 @@ export function windowGlass() {
   const k = "windowGlass";
   let m = cache.get(k);
   if (!m) {
-    m = new THREE.MeshPhysicalMaterial({ color: "#3d5361", metalness: 0.25, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.8 });
+    m = new THREE.MeshPhysicalMaterial({ color: "#3d5361", metalness: 0.25, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 4.8 });
     cache.set(k, m);
   }
   return m;
@@ -111,7 +111,7 @@ export function clearGlass() {
   const k = "clearGlass";
   let m = cache.get(k);
   if (!m) {
-    m = new THREE.MeshPhysicalMaterial({ color: "#a9bcc6", transparent: true, opacity: 0.22, roughness: 0.04, metalness: 0.1, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
+    m = new THREE.MeshPhysicalMaterial({ color: "#a9bcc6", transparent: true, opacity: 0.22, roughness: 0.04, metalness: 0.1, envMapIntensity: 4.3, depthWrite: false, side: THREE.DoubleSide });
     cache.set(k, m);
   }
   return m;
