@@ -3,12 +3,113 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Caivan: Build It!</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2314161a%22/%3E%3Cpath d=%22M7 17 16 9l9 8v7H7z%22 fill=%22none%22 stroke=%22%23f2b544%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" />
-    <meta name="theme-color" content="#14161a" />
+    <title>Caivan Go</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23000%22/%3E%3Crect x=%2219%22 width=%2213%22 height=%2232%22 fill=%22%23fff%22/%3E%3Cpath d=%22M7 17 16 9l9 8v7H7z%22 fill=%22none%22 stroke=%22%23808080%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#000000" />
+    <style>
+      /* Shown until the game's code has loaded: the title screen's black and white split and wordmark (src/styles.css, .title-screen). */
+      html,
+      body {
+        margin: 0;
+        background: #000;
+      }
+      .boot {
+        --wm: clamp(64px, 12vw, 184px);
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-columns: 62fr 38fr;
+        grid-template-rows: max(20px, calc(46vh - var(--wm) * 0.82)) auto auto 1fr;
+        background: #000;
+        font-family: "Segoe UI Variable Display", "SF Pro Display", "Inter Display", "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      }
+      .boot::before {
+        content: "";
+        grid-column: 2;
+        grid-row: 1 / -1;
+        background: #fff;
+        transform-origin: right;
+        animation: boot-split 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .boot-wm {
+        position: relative; /* above the white panel, which its animation lifts into a layer of its own */
+        grid-column: 1 / -1;
+        grid-row: 2;
+        display: grid;
+        grid-template-columns: subgrid;
+        align-items: last baseline;
+        margin: 0 0 calc(var(--wm) * 0.22);
+        font-size: var(--wm);
+        font-weight: 700;
+        line-height: 0.82;
+        letter-spacing: -0.045em;
+      }
+      .boot-wm span:first-child {
+        justify-self: end;
+        padding-right: calc(var(--wm) * 0.07);
+        color: #fff;
+      }
+      .boot-wm span:last-child {
+        justify-self: start;
+        padding-left: calc(var(--wm) * 0.07);
+        color: #000;
+      }
+      .boot-note {
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: end;
+        width: min(30em, 52vw);
+        padding-right: calc(var(--wm) * 0.07);
+        margin: 0;
+        color: #8c8c8c;
+        font-size: 15px;
+      }
+      @keyframes boot-split {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot::before {
+          animation: none;
+        }
+      }
+      @media (max-width: 760px) {
+        .boot {
+          --wm: clamp(56px, 19vw, 120px);
+          grid-template-columns: 1fr;
+          grid-template-rows: max(20px, calc(30vh - var(--wm) * 0.82)) auto auto 1fr;
+          padding: 24px;
+        }
+        .boot::before {
+          display: none;
+        }
+        .boot-wm {
+          grid-template-columns: auto auto;
+          justify-content: start;
+        }
+        .boot-wm span:first-child {
+          padding-right: 0.12em;
+        }
+        .boot-wm span:last-child {
+          padding: 0.08em 0.1em 0;
+          background: #fff;
+        }
+        .boot-note {
+          justify-self: start;
+          width: auto;
+          padding: 0;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" aria-busy="true">
+        <h1 class="boot-wm"><span>Caivan</span><span>Go</span></h1>
+        <p class="boot-note">Loading the game…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

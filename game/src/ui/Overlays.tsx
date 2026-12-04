@@ -318,29 +318,61 @@ function Credits({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** The keys a new player needs, shown on the title's white side. */
+const TITLE_KEYS: [string[], string][] = [
+  [["W", "A", "S", "D"], "Move, drive, fly"],
+  [["Space"], "Jump"],
+  [["E"], "Talk or use"],
+  [["F"], "Get in or out"],
+  [["1–6"], "Your gear"],
+  [["M"], "Map"],
+  [["B"], "Music on or off"],
+];
+
+/**
+ * The title screen: the Caivan Go wordmark straddles a black and white split,
+ * "Caivan" in white on black and "Go" in black on white. index.html shows the
+ * same split (with "Loading") until the game's code arrives.
+ */
 export function Title() {
   const start = useGame((s) => s.start);
   const [credits, setCredits] = useState(false);
-  if (credits) return <div className="title-screen"><div className="title-card"><Credits onClose={() => setCredits(false)} /></div></div>;
+  if (credits)
+    return (
+      <div className="title-screen credits-screen">
+        <div className="credits-page">
+          <Credits onClose={() => setCredits(false)} />
+        </div>
+      </div>
+    );
   return (
     <div className="title-screen">
-      <div className="title-card">
-        <div className="logo">CAIVAN</div>
-        <h1>Build It</h1><div className="eyebrow">V6.1 · VATALOO & AIRFIELD</div>
-        <p className="tagline">An open-world day on the job in Caivan Ridge. Check survey stakes, help a family choose their home, fix the panel line, pour a foundation and hand over the keys. Explore the Owawa riverfront and Heron Gardens, ride the express to university or the airport, recruit co-ops, and buy a Northshore condo.</p>
-        <button className="play" onClick={start} autoFocus>
+      <h1 className="wordmark">
+        <span className="wm-caivan">Caivan</span>
+        <span className="wm-go">Go</span>
+      </h1>
+      <div className="title-copy">
+        <p>A day on the job in Caivan Ridge. Check the survey stakes, help a family choose their home, pour a foundation and hand over the keys. Then take the express downtown, to the university or out to the airport.</p>
+        <button className="title-start" onClick={start} autoFocus>
           Start your first day
         </button>
-        <p className="muted small">
-          <kbd>W</kbd>
-          <kbd>A</kbd>
-          <kbd>S</kbd>
-          <kbd>D</kbd> move · <kbd>E</kbd> talk · <kbd>F</kbd> get in · <kbd>1</kbd>–<kbd>6</kbd> your gear · <kbd>M</kbd> map
-        </p>
-        <button className="link credits-link" onClick={() => setCredits(true)}>
+        <button className="title-credits" onClick={() => setCredits(true)}>
           Credits
         </button>
       </div>
+      <dl className="title-keys">
+        {TITLE_KEYS.map(([keys, what]) => (
+          <div key={what}>
+            <dt>
+              {keys.map((k) => (
+                <kbd key={k}>{k}</kbd>
+              ))}
+            </dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="title-version">Version 7</p>
     </div>
   );
 }

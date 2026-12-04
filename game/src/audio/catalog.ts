@@ -69,7 +69,7 @@ export const trackAuthor = (t: Track) => AUDIO.sources[t.source]?.author ?? "";
 export function soundCredits() {
   const uses = new Map<string, string[]>();
   const add = (sid: string, what: string) => uses.set(sid, [...(uses.get(sid) ?? []), what]);
-  for (const t of AUDIO.music) add(t.source, `“${t.title}”`);
+  for (const t of AUDIO.music) add(t.source, "music");
   for (const [id, l] of Object.entries(AUDIO.loops)) add(l.source, `${id} ambience`);
   for (const b of Object.values(AUDIO.banks)) add(b.source, b.about.toLowerCase());
   return [...uses].map(([sid, what]) => ({ ...AUDIO.sources[sid], uses: [...new Set(what)] }));

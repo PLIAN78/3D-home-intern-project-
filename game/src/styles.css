@@ -1,5 +1,5 @@
 /*
- * Caivan: Build It. Interface styles.
+ * Caivan Go. Interface styles.
  * One quiet visual language: dark translucent panels with hairline borders,
  * small uppercase labels, tabular numbers, and a single amber accent used
  * only for what needs attention (the objective, the active slot, the main button).
@@ -730,37 +730,190 @@ button.play {
 
 /* ── Title & ending ──────────────────────────────────────────────────── */
 
+/*
+ * Title screen. Black and white, split at 62%: "Caivan" sits white on the
+ * black side and "Go" black on the white side, on one baseline across the
+ * seam. Everything else hangs off the seam: the copy is set flush against it
+ * on the black side, the keys start from it on the white side.
+ * index.html repeats the split for the moment before the code loads.
+ */
 .title-screen {
+  --seam: 62%;
+  --wm: clamp(64px, 12vw, 184px);
+  --gutter: calc(var(--wm) * 0.07);
   position: fixed;
   inset: 0;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 0 9vh 7vw;
-  background: linear-gradient(90deg, rgba(12, 14, 17, 0.78) 0%, rgba(12, 14, 17, 0.45) 38%, rgba(12, 14, 17, 0) 70%);
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 62fr 38fr;
+  /* The wordmark's position is fixed by the viewport (not by the copy below it), so it doesn't move when the loading splash gives way to this screen. */
+  grid-template-rows: max(20px, calc(46vh - var(--wm) * 0.82)) auto auto 1fr;
+  background: linear-gradient(90deg, #000 var(--seam), #fff var(--seam));
+  color: #fff;
+  overflow: auto;
 }
-.title-card {
-  max-width: 520px;
-  color: var(--text);
+.wordmark {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: last baseline;
+  margin: 0 0 calc(var(--wm) * 0.22);
+  font-family: "Segoe UI Variable Display", "SF Pro Display", "Inter Display", var(--font);
+  font-size: var(--wm);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
 }
-.logo {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.42em;
-  color: var(--accent);
+.wm-caivan {
+  justify-self: end;
+  padding-right: var(--gutter);
+  color: #fff;
 }
-.title-card h1 {
-  margin: 8px 0 12px;
-  font-size: clamp(48px, 7vw, 84px);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  color: #f6f4ee;
+.wm-go {
+  justify-self: start;
+  padding-left: var(--gutter);
+  color: #000;
 }
-.tagline {
-  margin: 0 0 22px;
+.title-copy {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: end;
+  width: min(30em, 52vw);
+  padding-right: var(--gutter);
   font-size: 16px;
   line-height: 1.55;
-  color: #d5d2ca;
+}
+.title-copy p {
+  margin: 0 0 26px;
+  color: #c4c4c4;
+}
+button.title-start {
+  border: 0;
+  border-radius: 2px;
+  padding: 14px 26px;
+  background: #fff;
+  color: #000;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.title-start:hover {
+  background: #d9d9d9;
+}
+.title-screen button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+button.title-credits {
+  margin-left: 18px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #9a9a9a;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+button.title-credits:hover {
+  color: #fff;
+}
+.title-keys {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: start;
+  margin: 0;
+  padding-left: var(--gutter);
+  color: #000;
+  font-size: 13.5px;
+}
+.title-keys div {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  align-items: center;
+  min-height: 27px;
+}
+.title-keys dt {
+  white-space: nowrap;
+}
+.title-keys dd {
+  margin: 0;
+  color: #555;
+}
+.title-keys kbd {
+  margin: 0 3px 0 0;
+  font-size: 0.8em;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+}
+.title-version {
+  grid-column: 2;
+  grid-row: 4;
+  align-self: end;
+  margin: 0 0 28px;
+  padding-left: var(--gutter);
+  color: #767676;
+  font-size: 12px;
+}
+.credits-screen {
+  display: block;
+  background: #000;
+}
+.credits-page {
+  max-width: 40em;
+  margin: 0 auto;
+  padding: 9vh 24px;
+  color: #d0d0d0;
+}
+.credits-screen .credits-list {
+  max-height: none;
+}
+.credits-screen button.secondary {
+  margin-top: 8px;
+}
+/* Narrow screens: one black column; "Go" keeps its white ground as a block. */
+@media (max-width: 760px) {
+  .title-screen {
+    --wm: clamp(56px, 19vw, 120px);
+    grid-template-columns: 1fr;
+    grid-template-rows: max(20px, calc(30vh - var(--wm) * 0.82)) auto auto auto 1fr;
+    padding: 24px;
+    background: #000;
+  }
+  .wordmark {
+    grid-template-columns: auto auto;
+    justify-content: start;
+  }
+  .wm-caivan {
+    padding-right: 0.12em;
+  }
+  .wm-go {
+    padding: 0.08em 0.1em 0;
+    background: #fff;
+  }
+  .title-copy {
+    grid-row: 3;
+    justify-self: start;
+    width: auto;
+    padding: 0;
+  }
+  .title-keys {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 28px;
+    padding: 0;
+    color: #fff;
+  }
+  .title-keys dd {
+    color: #9a9a9a;
+  }
+  .title-version {
+    grid-column: 1;
+    grid-row: 5;
+    padding: 0;
+  }
 }
 button.play {
   padding: 12px 22px;
@@ -769,10 +922,6 @@ button.play {
 button.play:hover,
 .item-buy button:not(:disabled):hover {
   filter: brightness(1.06);
-}
-.title-card .small {
-  margin-top: 18px;
-  color: var(--text-2);
 }
 .ending .card {
   text-align: left;
@@ -1411,9 +1560,7 @@ svg.crane-game {
   font: inherit;
 }
 
-/* Title screen: model credits */
-.credits-link { margin-top: 10px; background: none; border: 0; color: inherit; opacity: 0.75; text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; }
-.credits-link:hover { opacity: 1; }
+/* Title screen: credits */
 .credits-list { text-align: left; max-height: 70vh; overflow: auto; }
 .credits-list ul { margin: 8px 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.5; }
 .credits-list a { color: inherit; }
