@@ -4,8 +4,12 @@ import {Decal} from "../render/decal";
 import {mat} from "../render/materials";
 import {AirlinerModel} from "../models/planes";
 import {CarBody,Wheel} from "../models/vehicles";
+import {StillCar,trafficModel,useCarReady} from "../models/carModels";
 import {HELIPAD} from "../sim/plane";
-function ParkedCar({x,z,color}:{x:number;z:number;color:string}){
+function ParkedCar({x,z,color,n}:{x:number;z:number;color:string;n:number}){
+ const model=trafficModel("car",n+3);
+ const ready=useCarReady(model);
+ if(model&&ready)return <group position={[x,.1,z]} rotation={[0,Math.PI/2,0]}><StillCar entry={model} color={color}/></group>;
  return <group position={[x,.75,z]} rotation={[0,Math.PI/2,0]} scale={.85}><CarBody color={color}/>{[-1.4,1.4].flatMap(a=>[-.8,.8].map(b=><group key={a+"-"+b} position={[a,-.35,b]}><Wheel radius={.35} width={.22} side={b>0?1:-1}/></group>))}</group>;
 }
 function Terminal({x,z,w,d,label}:{x:number;z:number;w:number;d:number;label:string}){
@@ -61,7 +65,7 @@ export function AirportScene(){
   <Decal text="PARKING P1" color="#e7d7a7" position={[-650,12.5,180.2]} rotation={[0,0,0]} size={[31,2]}/>
   <B size={[58,.1,75]} position={[-648,.05,20]} color="#58666a"/>
   {Array.from({length:13},(_,i)=><B key={i} size={[.13,.02,12]} position={[-673+i*4,.12,25]} color="#e0dccb" cast={false}/>)}
-  {[[-665,19],[-657,19],[-645,19],[-633,19],[-665,44],[-649,44],[-637,44]].map(([x,z],i)=><ParkedCar key={i} x={x} z={z} color={["#d7d4cb","#36546a","#6d7779","#9a5140"][i%4]}/>)}
+  {[[-665,19],[-657,19],[-645,19],[-633,19],[-665,44],[-649,44],[-637,44]].map(([x,z],i)=><ParkedCar key={i} n={i} x={x} z={z} color={["#d7d4cb","#36546a","#6d7779","#9a5140"][i%4]}/>)}
   <B size={[28,3,5]} position={[-680,7,130]} color="#537b84"/><B size={[29,.25,6]} position={[-680,8.6,130]} color="#c4cdc6"/>
   {[70,145].map(z=><group key={z}><group position={[-770,0,z]}><AirlinerModel/></group><B size={[25,2.5,3.8]} position={[-742.5,4,z]} color="#bbc7c4"/><B size={[25.1,1.2,3.9]} position={[-742.5,4.2,z]} color="#486874"/></group>)}
   <Sign text="AIRPORT - TRAINING PLANES" sub="F to board - W/S throttle - Space lift - Shift descend" at={[-688,-125]} heading={Math.PI/2} width={15}/>

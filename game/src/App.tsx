@@ -30,10 +30,10 @@ import { World } from "./world/World";
 import { GALLERY, HouseGallery } from "./houses/Gallery";
 
 /** Dev builds: the scene and renderer on window.__game, for automated play-tests. */
-function exposeScene(state: { scene: THREE.Scene; gl: THREE.WebGLRenderer }) {
+function exposeScene(state: { scene: THREE.Scene; gl: THREE.WebGLRenderer; camera: THREE.Camera }) {
   if (!import.meta.env.DEV) return;
   const g = (window as unknown as { __game?: Record<string, unknown> }).__game;
-  if (g) Object.assign(g, { scene: state.scene, gl: state.gl });
+  if (g) Object.assign(g, { scene: state.scene, gl: state.gl, camera: state.camera });
 }
 
 export function App() {

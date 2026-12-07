@@ -3,7 +3,8 @@ import { releaseAll } from "../core/input";
 import { host } from "../core/simHost";
 import { runtime } from "../core/runtime";
 import { OUTFITS, type Outfit } from "../models/human";
-import { VEHICLES, VEHICLE_IDS } from "../sim/vehicle";
+import { carPhoto } from "../models/carModels";
+import { VEHICLES, VEHICLE_IDS, type VehicleId } from "../sim/vehicle";
 import { BANK, creditLeft } from "../story/bank";
 import { canBuy, DEALER_ORDER, GEAR, money } from "../story/economy";
 import { PLACES, type PlaceId } from "../story/places";
@@ -82,6 +83,20 @@ function Head({ place, eyebrow }: { place: PlaceId | "desk"; eyebrow: string }) 
 
 // ── Ridge Motors ────────────────────────────────────────────────────────
 
+/** The car's photo (taken in the game by scripts/assets/car-photos.mjs), or its icon if there's none. */
+function CarPhoto({ id, name }: { id: VehicleId; name: string }) {
+  const src = carPhoto(id);
+  const [failed, setFailed] = useState(false);
+  if (!src || failed)
+    return (
+      <div className="item-icon">
+        <GearIcon mode={id} size={28} />
+      </div>
+    );
+  // eslint-disable-next-line @next/next/no-img-element -- the game is a Vite app; next/image doesn't apply.
+  return <img className="item-photo" src={src} alt={name} width={160} height={90} loading="lazy" onError={() => setFailed(true)} />;
+}
+
 function Dealer() {
   const cash = useGame((s) => s.cash);
   const owned = useGame((s) => s.owned);
@@ -107,9 +122,7 @@ function Dealer() {
           const check = canBuy(cash, owned, id, unlimited);
           return (
             <div key={id} className={`item ${owned[id] ? "owned" : ""}`}>
-              <div className="item-icon">
-                <GearIcon mode={id} size={28} />
-              </div>
+              <CarPhoto id={id} name={g.name} />
               <div className="item-body">
                 <div className="item-name">{g.name}</div>
                 <div className="item-blurb">{g.blurb}</div>

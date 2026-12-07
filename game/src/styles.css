@@ -1117,6 +1117,33 @@ button.play:hover,
 .place .item:not(:has(.item-icon)) {
   grid-template-columns: 1fr auto;
 }
+/* The dealership's cars: a photo in place of the icon. */
+.place .item:has(.item-photo) {
+  grid-template-columns: 160px 1fr auto;
+}
+.item-photo {
+  display: block;
+  width: 160px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--panel-2);
+}
+.item.owned .item-photo {
+  box-shadow: 0 0 0 2px var(--ok);
+}
+@media (max-width: 640px) {
+  .place .item:has(.item-photo) {
+    grid-template-columns: 112px 1fr;
+  }
+  .item-photo {
+    width: 112px;
+    height: 63px;
+  }
+  .place .item:has(.item-photo) .item-buy {
+    grid-column: 1 / -1;
+  }
+}
 button.secondary,
 .btn-row button,
 .card-actions button {

@@ -1,0 +1,397 @@
+{
+ "_doc": "The cars: original designs only (no real makes, badges or recognisable models), CC0 or CC BY. scripts/assets/cars.mjs turns each into a body and a wheel fitted to its vehicle's physics (vehicle) or to a real length (traffic cars, `length` in metres). node: keep one subtree of a pack; body: keep a pack's body and its nearest wheels. forward: which way the front faces (+x, -x, +z, -z, or auto: along the wheelbase, `flip` to turn round). wheels/notWheels/drop/paint/glass: regexes on part paths (parents' names too) or material names. recolor: repaint the paint texture. seat: the seated driver's hips [x, y, z] in the finished car's frame (front +x, right +z, tyres on y = 0). traffic: also drive the streets. tags: pickup / police pick the traffic role.",
+ "cars": [
+  {
+   "id": "car-pickup-white",
+   "name": "Company pickup",
+   "vehicle": "truck",
+   "body": "Pickup Body",
+   "forward": "auto",
+   "recolor": {
+    "materials": [
+     "^Body_4$"
+    ],
+    "color": "#eef0f1"
+   },
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   },
+   "seat": [
+    0.45,
+    0.95,
+    -0.38
+   ]
+  },
+  {
+   "id": "car-pickup-green",
+   "name": "Ridgeback 4x4",
+   "vehicle": "trail",
+   "traffic": true,
+   "tags": [
+    "pickup"
+   ],
+   "body": "Pickup Body",
+   "forward": "auto",
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   },
+   "seat": [
+    0.44,
+    0.94,
+    -0.38
+   ]
+  },
+  {
+   "id": "car-sedan-silver",
+   "name": "Commuter LX",
+   "vehicle": "sedan",
+   "traffic": true,
+   "body": "Sedan Body",
+   "forward": "auto",
+   "recolor": {
+    "materials": [
+     "^Body_5$"
+    ],
+    "color": "#9aa0a7"
+   },
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   },
+   "seat": [
+    0.08,
+    0.55,
+    -0.37
+   ]
+  },
+  {
+   "id": "car-police",
+   "name": "Police cruiser",
+   "length": 4.75,
+   "tags": [
+    "police"
+   ],
+   "body": "Sedan Body",
+   "forward": "auto",
+   "recolor": {
+    "materials": [
+     "^Body_5$"
+    ],
+    "color": "#f2f2ef"
+   },
+   "lods": [
+    {
+     "triangles": 9000,
+     "texture": 512
+    },
+    {
+     "triangles": 3000,
+     "texture": 256,
+     "distance": 45
+    }
+   ],
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   }
+  },
+  {
+   "id": "car-suv-black",
+   "name": "Trailhead SUV",
+   "vehicle": "suv",
+   "traffic": true,
+   "body": "SUV Body",
+   "forward": "auto",
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   },
+   "seat": [
+    0.1,
+    0.75,
+    -0.38
+   ],
+   "flip": true
+  },
+  {
+   "id": "car-wagon",
+   "name": "Estate car",
+   "length": 4.6,
+   "body": "Wagon Body",
+   "forward": "auto",
+   "lods": [
+    {
+     "triangles": 9000,
+     "texture": 512
+    },
+    {
+     "triangles": 3000,
+     "texture": 256,
+     "distance": 45
+    }
+   ],
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   },
+   "flip": true
+  },
+  {
+   "id": "car-hatchback",
+   "name": "Hatchback",
+   "length": 4.15,
+   "body": "Hatchback Body",
+   "forward": "auto",
+   "lods": [
+    {
+     "triangles": 9000,
+     "texture": 512
+    },
+    {
+     "triangles": 3000,
+     "texture": 256,
+     "distance": 45
+    }
+   ],
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   }
+  },
+  {
+   "id": "car-compact",
+   "name": "Compact",
+   "length": 3.9,
+   "body": "Compact Body",
+   "forward": "auto",
+   "lods": [
+    {
+     "triangles": 9000,
+     "texture": 512
+    },
+    {
+     "triangles": 3000,
+     "texture": 256,
+     "distance": 45
+    }
+   ],
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   }
+  },
+  {
+   "id": "car-hatch-coupe",
+   "name": "Hatchback coupe",
+   "length": 4.4,
+   "body": "Coupe Body",
+   "forward": "auto",
+   "lods": [
+    {
+     "triangles": 9000,
+     "texture": 512
+    },
+    {
+     "triangles": 3000,
+     "texture": 256,
+     "distance": 45
+    }
+   ],
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   }
+  },
+  {
+   "id": "car-minivan",
+   "name": "Minivan",
+   "length": 4.9,
+   "body": "minivan body",
+   "forward": "auto",
+   "lods": [
+    {
+     "triangles": 9000,
+     "texture": 512
+    },
+    {
+     "triangles": 3000,
+     "texture": 256,
+     "distance": 45
+    }
+   ],
+   "source": {
+    "file": "cars/sketchfab/pack.glb",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "creator": "comrade1280",
+    "creatorUrl": "https://sketchfab.com/comrade1280",
+    "license": "CC-BY-4.0",
+    "title": "Generic passenger car pack"
+   }
+  },
+  {
+   "id": "car-ironhowl",
+   "name": "Haul HD",
+   "vehicle": "hauler",
+   "forward": "+x",
+   "notWheels": [
+    "steer",
+    "driving",
+    "interior",
+    "spare",
+    "seat"
+   ],
+   "source": {
+    "file": "cars/sketchfab/hauler-ironhowl.glb",
+    "url": "https://sketchfab.com/3d-models/iron-howl-v8-47a361137a3749858d21b2ce8bcbe21e",
+    "creator": "dark_igorek",
+    "creatorUrl": "https://sketchfab.com/dark_igorek",
+    "license": "CC-BY-4.0",
+    "title": "IRON HOWL V8"
+   },
+   "seat": [
+    0.1,
+    0.7,
+    -0.4
+   ]
+  },
+  {
+   "id": "car-retro-roadster",
+   "name": "Breeze RS",
+   "vehicle": "roadster",
+   "forward": "+z",
+   "drop": [
+    "Cap_10"
+   ],
+   "paint": [
+    "^Car_paint$"
+   ],
+   "source": {
+    "file": "cars/sketchfab/coupe-retro.glb",
+    "url": "https://sketchfab.com/3d-models/retro-coupe-b356898aa8e246fd9c59f6b8abd36791",
+    "creator": "zhe_kan",
+    "creatorUrl": "https://sketchfab.com/zhe_kan",
+    "license": "CC-BY-4.0",
+    "title": "Retro coupe"
+   },
+   "seat": [
+    -0.45,
+    0.36,
+    -0.35
+   ]
+  },
+  {
+   "id": "car-orion-gt",
+   "name": "Sterling 88",
+   "vehicle": "coupe",
+   "forward": "+x",
+   "notWheels": [
+    "steer",
+    "driving",
+    "interior",
+    "spare",
+    "seat",
+    "car_body_wheels"
+   ],
+   "source": {
+    "file": "cars/sketchfab/coupe-orion.glb",
+    "url": "https://sketchfab.com/3d-models/orion-skylark-gt-b1cc3110ed6e41248b0ccadb28e41e54",
+    "creator": "dark_igorek",
+    "creatorUrl": "https://sketchfab.com/dark_igorek",
+    "license": "CC-BY-4.0",
+    "title": "Orion Skylark GT"
+   },
+   "seat": [
+    -0.42,
+    0.22,
+    -0.35
+   ]
+  },
+  {
+   "id": "car-volt-concept",
+   "name": "Volt GT",
+   "vehicle": "car",
+   "forward": "+z",
+   "wheels": [
+    "rubber",
+    "metal2"
+   ],
+   "paint": [
+    "^carpaint$"
+   ],
+   "source": {
+    "file": "cars/sketchfab/roadster-cc002.glb",
+    "url": "https://sketchfab.com/3d-models/free-concept-car-002-public-domain-cc0-090898c41395478d9dc4dea261944581",
+    "creator": "unityfan777",
+    "creatorUrl": "https://sketchfab.com/unityfan777",
+    "license": "CC0-1.0",
+    "licenseNote": "The author dedicates it to the public domain (CC0) in the model's description; Sketchfab lists it under its Free Standard licence.",
+    "title": "FREE Concept Car 002 - public domain (CC0)"
+   },
+   "seat": [
+    -0.25,
+    0.33,
+    -0.38
+   ]
+  },
+  {
+   "id": "car-goblin-v12",
+   "name": "Apex V12",
+   "vehicle": "super",
+   "forward": "-z",
+   "drop": [
+    "shadow"
+   ],
+   "source": {
+    "file": "cars/sketchfab/super-goblin.glb",
+    "url": "https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786",
+    "creator": "ollitei",
+    "creatorUrl": "https://sketchfab.com/ollitei",
+    "license": "CC-BY-4.0",
+    "title": "Fictional supercar - V12 Goblin"
+   },
+   "seat": [
+    0.05,
+    0.27,
+    -0.38
+   ]
+  }
+ ]
+}

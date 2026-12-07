@@ -1,7 +1,7 @@
 // Writes game/ASSETS.md (the asset inventory and licence record) and the
 // generated part of game/CREDITS.md from the runtime catalog. Run after build.mjs:
 //   node game/scripts/assets/inventory.mjs
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,7 +33,11 @@ for (const [c, as] of Object.entries(byCat)) {
     md += `| \`${a.id}\` | [${a.name}](${a.source}) | ${a.creatorUrl ? `[${a.creator}](${a.creatorUrl})` : a.creator} | ${a.license} | ${dims} | ${lods} | ${a.collision.shape}${a.collision.note ? ` (${a.collision.note})` : ""} | ${anim} |\n`;
   }
 }
-writeFileSync(join(game, "ASSETS.md"), md);
+// Keep the sections other scripts write (textures, audio), which sit between their own markers.
+const assetsFile = join(game, "ASSETS.md");
+const previous = existsSync(assetsFile) ? readFileSync(assetsFile, "utf8") : "";
+const kept = previous.search(/<!-- (textures|audio):start -->/);
+writeFileSync(assetsFile, kept >= 0 ? md.trimEnd() + "\n\n" + previous.slice(kept) : md);
 
 // CREDITS.md: replace the generated block.
 const creditsFile = join(game, "CREDITS.md");
@@ -42,15 +46,17 @@ const start = "<!-- assets:start -->", end = "<!-- assets:end -->";
 let block = `${start}\n## 3D models\n\n| Model | Creator | Licence | Source |\n| --- | --- | --- | --- |\n`;
 const groups = new Map();
 for (const a of list) {
-  const key = a.creator + "|" + a.license + "|" + (a.category === "people" ? "people" : a.id);
+  // One line per source: the people share one; a car's body and wheel (or a pack's cars) share their source.
+  const key = a.creator + "|" + a.license + "|" + (a.category === "people" ? "people" : a.category === "vehicles" ? a.source : a.id);
   if (!groups.has(key)) groups.set(key, []);
   groups.get(key).push(a);
 }
 for (const as of groups.values()) {
   const a = as[0];
-  const name = as.length > 1 ? `${as.length} ${a.category} (${as.slice(0, 3).map((x) => x.name.replace(/ \(.*\)$/, "")).join(", ")}${as.length > 3 ? ", …" : ""})` : a.name;
+  const name = a.title ? a.title : as.length > 1 ? `${as.length} ${a.category} (${as.slice(0, 3).map((x) => x.name.replace(/ \(.*\)$/, "")).join(", ")}${as.length > 3 ? ", …" : ""})` : a.name;
   block += `| ${name} | ${a.creatorUrl ? `[${a.creator}](${a.creatorUrl})` : a.creator} | ${a.license} | ${a.source} |\n`;
 }
+block += `\nThe cars are changed for the game: resized to its vehicles, simplified, split into body and wheels, and some repainted.\n`;
 block += `\nThe people are generated with [Ara 3D Gen](https://github.com/olatunde85/3d-gen) (MIT) from MakeHuman's CC0 assets; their animations are from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) (free to use, not to be resold on its own; created with funding from NSF EIA-0196217).\n${end}`;
 const out = credits.includes(start) ? credits.replace(new RegExp(`${start}[\\s\\S]*${end}`), block) : credits.replace("## Libraries", block + "\n\n## Libraries");
 writeFileSync(creditsFile, out);

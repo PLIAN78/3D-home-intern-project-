@@ -359,7 +359,18 @@ export function npcJetSki(i: number, time: number) {
 export const PORT={at:[-610,-601] as Point};
 export const PORTS=[
 // Each harbour moors a motorboat between its piers and a jet ski along the outer pier.
- {id:"lake",name:"Heron Lake Marina",at:[-556,-542] as Point,heading:-Math.PI/2,shore:[-556,-526] as Point,boat:[-555.8,-564] as Point,jetski:[-546.9,-567.5] as Point},
- {id:"island",name:"Heron Gardens Harbour",at:shift([-610,-601]),heading:Math.PI/2,shore:shift([-610,-618]),boat:shift([-615,-586]),jetski:shift([-622.1,-584])},
- {id:"river",name:"Owawa River Quay",at:[420,riverZ(420)-riverWidth(420)/2+9] as Point,heading:Math.PI/2,shore:[420,riverZ(420)-riverWidth(420)/2-12] as Point,boat:[414,riverZ(420)-riverWidth(420)/2+22] as Point,jetski:[427.1,riverZ(420)-riverWidth(420)/2+24] as Point},
+// Its sign stands on dry ground beside the way onto the piers, facing the way people arrive:
+// at the marina, beside the end of Lake Road; on the island, beside the path down to the pier
+// head; at the quay, beside the boardwalks' landward ends, facing the riverfront street.
+ {id:"lake",name:"Heron Lake Marina",at:[-556,-542] as Point,heading:-Math.PI/2,shore:[-556,-526] as Point,boat:[-555.8,-564] as Point,jetski:[-546.9,-567.5] as Point,sign:{at:[-567,-514] as Point,heading:0.31}},
+ {id:"island",name:"Heron Gardens Harbour",at:shift([-610,-601]),heading:Math.PI/2,shore:shift([-610,-618]),boat:shift([-615,-586]),jetski:shift([-622.1,-584]),sign:{at:shift([-605,-620]),heading:-Math.PI/2}},
+ {id:"river",name:"Owawa River Quay",at:[420,riverZ(420)-riverWidth(420)/2+9] as Point,heading:Math.PI/2,shore:[420,riverZ(420)-riverWidth(420)/2-12] as Point,boat:[414,riverZ(420)-riverWidth(420)/2+22] as Point,jetski:[427.1,riverZ(420)-riverWidth(420)/2+24] as Point,sign:{at:[411,riverZ(420)-riverWidth(420)/2-15] as Point,heading:-Math.PI/2}},
 ];
+/** How wide the harbour signs are (metres). */
+export const PORT_SIGN_WIDTH=6.5;
+/** Points along a harbour sign's base, end to end (for placing it on the ground and keeping it clear). */
+export function portSignBase(sign:{at:Point;heading:number}):Point[]{
+ const t=-sign.heading+Math.PI/2,ux=Math.cos(t),uz=-Math.sin(t),out:Point[]=[];
+ for(let s=-PORT_SIGN_WIDTH/2-.25;s<=PORT_SIGN_WIDTH/2+.25+1e-6;s+=.5)for(const d of [-.35,.35])out.push([sign.at[0]+ux*s-uz*d,sign.at[1]+uz*s+ux*d]);
+ return out;
+}

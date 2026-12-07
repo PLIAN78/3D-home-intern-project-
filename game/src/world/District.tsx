@@ -4,6 +4,7 @@ import { brick, metricBox, panel, shopGlass } from "../render/architecture";
 import { Decal } from "../render/decal";
 import { chrome, mat } from "../render/materials";
 import { CarBody, Wheel } from "../models/vehicles";
+import { StillCar, trafficModel, useCarReady } from "../models/carModels";
 import { LANDMARKS, PARKED_CARS, PAVED } from "./map";
 import { B, ParkingLot, Windows } from "./props";
 import { MallInterior, MallShell } from "./MallInterior";
@@ -178,7 +179,15 @@ function School() {
 
 // ── Ridge Centre mall ───────────────────────────────────────────────────
 
-function ParkedCar({ at, heading, color }: { at: [number, number]; heading: number; color: string }) {
+function ParkedCar({ at, heading, color, n }: { at: [number, number]; heading: number; color: string; n: number }) {
+  const model = trafficModel("car", n);
+  const ready = useCarReady(model);
+  if (model && ready)
+    return (
+      <group position={[at[0], 0, at[1]]} rotation={[0, -heading, 0]}>
+        <StillCar entry={model} color={color} />
+      </group>
+    );
   return (
     <group position={[at[0], 0.77, at[1]]} rotation={[0, -heading, 0]}>
       <CarBody color={color} />
@@ -254,7 +263,7 @@ function Mall() {
       <RooftopUnits at={[x + 28, h, z + 8]} count={2} spread={12} />
       {p && <ParkingLot x0={p.x0} z0={p.z0} x1={p.x1} z1={p.z1} rows={rows} />}
       {PARKED_CARS.map((c, i) => (
-        <ParkedCar key={i} at={[c.x, c.z]} heading={c.heading} color={c.color} />
+        <ParkedCar key={i} n={i} at={[c.x, c.z]} heading={c.heading} color={c.color} />
       ))}
     </group>
   );

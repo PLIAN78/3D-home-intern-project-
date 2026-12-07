@@ -28,7 +28,7 @@ import {B,Sign} from "./props";
 import {Building,facade} from "./OwawaScene";
 import {ABUTMENT,CITY_Y,LAKE_Y,groundAt} from "./terrain";
 import {buildingY,BRIDGES} from "./v6Geometry";
-import {V6_BUILDINGS,NORTH_ROADS,PORTS,RAIL_PATH,RAIL_Y,STATION_ACCESS,TRAIN_COUNT,trainAt,pathPoint,ISLAND_WALKS,NPC_JETSKIS,npcJetSki,STUDENT_LOOPS,COOPS,type V6Building} from "./v6";
+import {V6_BUILDINGS,NORTH_ROADS,PORTS,PORT_SIGN_WIDTH,portSignBase,RAIL_PATH,RAIL_Y,STATION_ACCESS,TRAIN_COUNT,trainAt,pathPoint,ISLAND_WALKS,NPC_JETSKIS,npcJetSki,STUDENT_LOOPS,COOPS,type V6Building} from "./v6";
 
 /** Walkways on Heron Gardens Island follow the ground, and the pier decks where they run onto them. */
 const islandSurface=(x:number,z:number)=>Math.max(groundAt(x,z),deckAt(x,z)??-Infinity);
@@ -57,9 +57,14 @@ function Bridge({b}:{b:typeof BRIDGES[number]}){
 function River(){
  return <group name="Owawa River"><Shores/>{BRIDGES.map(b=><Bridge key={b.x} b={b}/>)}
  {ISLAND_WALKS.map(w=><Walkway key={w.id} points={w.points} width={w.width} surface={islandSurface} color={w.id==="island-promenade"?"#c9bea6":"#bfb49c"}/>)}
- {PORTS.map(p=><group key={p.id} position={[p.shore[0],0,p.shore[1]]}><Sign text={p.name.toUpperCase()} sub="F - motorboat / jet ski" at={[0,0]} heading={-Math.PI/2} width={8}/></group>)}
+ {PORTS.map(p=><PortSign key={p.id} port={p}/>)}
  {Array.from({length:NPC_JETSKIS},(_,i)=><RiverJetSki key={i} index={i}/>)}
  </group>;
+}
+/** A harbour's sign, set into the ground at its lowest point so it never floats on the slope. */
+function PortSign({port}:{port:typeof PORTS[number]}){
+ const y=Math.min(...portSignBase(port.sign).map(([x,z])=>groundAt(x,z)))-.12;
+ return <group position={[0,y,0]}><Sign text={port.name.toUpperCase()} sub="F - motorboat / jet ski" at={port.sign.at} heading={port.sign.heading} width={PORT_SIGN_WIDTH}/></group>;
 }
 /** A townsperson out on a jet ski, looping an open reach of the river and leaning into the bends. */
 function RiverJetSki({index}:{index:number}){

@@ -20,8 +20,16 @@ Everything in *Caivan: Build It!* is free to use, modify and ship.
 
 | Model | Creator | Licence | Source |
 | --- | --- | --- | --- |
+| Generic passenger car pack | [comrade1280](https://sketchfab.com/comrade1280) | CC-BY-4.0 | https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5 |
+| Fictional supercar - V12 Goblin | [ollitei](https://sketchfab.com/ollitei) | CC-BY-4.0 | https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786 |
+| IRON HOWL V8 | [dark_igorek](https://sketchfab.com/dark_igorek) | CC-BY-4.0 | https://sketchfab.com/3d-models/iron-howl-v8-47a361137a3749858d21b2ce8bcbe21e |
+| Orion Skylark GT | [dark_igorek](https://sketchfab.com/dark_igorek) | CC-BY-4.0 | https://sketchfab.com/3d-models/orion-skylark-gt-b1cc3110ed6e41248b0ccadb28e41e54 |
+| Retro coupe | [zhe_kan](https://sketchfab.com/zhe_kan) | CC-BY-4.0 | https://sketchfab.com/3d-models/retro-coupe-b356898aa8e246fd9c59f6b8abd36791 |
+| FREE Concept Car 002 - public domain (CC0) | [unityfan777](https://sketchfab.com/unityfan777) | CC0-1.0 | https://sketchfab.com/3d-models/free-concept-car-002-public-domain-cc0-090898c41395478d9dc4dea261944581 |
 | Shared people animations | [CMU Graphics Lab Motion Capture Database, retargeted by Ara 3D Gen](https://github.com/olatunde85/3d-gen) | CMU mocap: free to use, including commercially (not resold on its own) | http://mocap.cs.cmu.edu |
 | 40 people (Arjun, Site crew 0, Site crew 1, …) | [Generated with Ara 3D Gen from MakeHuman assets](https://github.com/makehumancommunity) | CC0-1.0 | https://github.com/olatunde85/3d-gen |
+
+The cars are changed for the game: resized to its vehicles, simplified, split into body and wheels, and some repainted.
 
 The people are generated with [Ara 3D Gen](https://github.com/olatunde85/3d-gen) (MIT) from MakeHuman's CC0 assets; their animations are from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) (free to use, not to be resold on its own; created with funding from NSF EIA-0196217).
 <!-- assets:end -->

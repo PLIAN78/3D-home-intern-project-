@@ -50,6 +50,8 @@ export interface AssetEntry {
   /** Skeleton facts used to share animations: the hips' rest height above the feet. */
   rig: { hipsY: number } | null;
   tags: string[];
+  /** The source model's own title, when it differs from the game's name (the cars). */
+  title?: string;
   /** Tint regions (the player's wardrobe): vertex region id and the region's average base colour (sRGB). */
   regions?: Record<string, { id: number; base: [number, number, number] }>;
 }
@@ -70,9 +72,17 @@ export function lodFor(entry: AssetEntry, distance: number, scale = 1): number {
   return pick;
 }
 
-/** Credits for every asset that asks for attribution (shown in the game's credits screen). */
+/**
+ * Credits for every asset that asks for attribution (shown in the game's credits
+ * screen): one line per source model, under its own title (a car's body and
+ * wheel, or several cars from one pack, share a line).
+ */
 export function attributions() {
-  return Object.values(CATALOG)
-    .filter((a) => !/^CC0|public domain/i.test(a.license))
-    .map((a) => ({ name: a.name, creator: a.creator, license: a.license, source: a.source }));
+  const lines = new Map<string, { name: string; creator: string; license: string; source: string }>();
+  for (const a of Object.values(CATALOG)) {
+    if (/^CC0|public domain/i.test(a.license)) continue;
+    const key = `${a.source}|${a.creator}`;
+    if (!lines.has(key)) lines.set(key, { name: a.title ?? a.name, creator: a.creator, license: a.license, source: a.source });
+  }
+  return [...lines.values()];
 }

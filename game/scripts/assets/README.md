@@ -69,3 +69,21 @@ The models go in `game/assets-raw/nature/ph-nature/models/<name>/` as Poly Haven
 ## Sky
 
 The sky (`game/public/textures/sky/sky-{4k,2k}.jpg`) is Poly Haven's "Kloofendal 48d Partly Cloudy (Pure Sky)", from its 8K tonemapped JPG. Only the upper hemisphere and 4° below the horizon are kept, downscaled to 4096 and 2048 wide. `src/render/sky.ts` records where the sun is in the photo (`SKY_SUN`), so the game can turn the sky until that sun lines up with the light.
+
+## Cars
+
+`node cars.mjs [--only id,id] [--toktx <path>]` builds the cars listed in `game/assets-src/cars.source.json` from the Sketchfab "Autoconverted format (glb)" downloads in `game/assets-raw/cars/`. For each car it:
+
+1. **Keeps one car.** For a pack, `node` keeps a subtree, and `body` keeps a body plus the wheels nearest to it.
+2. **Bakes and turns.** It bakes all transforms into the vertices and turns the car to face +x (`forward`; "auto" lines the wheels' long axis up with x, and `flip` turns it round).
+3. **Finds the wheels.** It finds wheel parts by name or material, including their parents' names. It splits axles, or all four tyres in one mesh, into corners.
+4. **Fits the car.** It scales the car to its vehicle's physics wheelbase (`sim/vehicle.ts`), or to a real `length` for traffic. It puts the tyres on y = 0 and the axles' midpoint at x = 0, and records the fit (wheelbase, track, tyre radius, bounds) in the catalog.
+5. **Fixes materials.**
+   - See-through glass becomes tinted, alpha-blended glass.
+   - Specular-glossiness materials become metal-roughness.
+   - `recolor` repaints a paint texture: pixels near the paint's hue take the new colour and keep their shading.
+6. **Writes two LODs.** Output: `public/models/vehicles/<id>/{body,wheel}-lod<n>.glb`. The detailed LOD is simplified to 80,000 triangles with 1024 px colour maps; the far one to about 10,000 with 256 px maps. Normal and roughness maps are half size. Far models put their plain-colour materials into one palette texture.
+
+`seat` is where the seated driver's hips go, in the finished car's frame.
+
+`node car-photos.mjs --url <dev server>` takes the Ridge Motors photos (`public/ui/cars/<vehicle>.webp`). Run it against `npm run game`, because it uses the dev build's test handle.

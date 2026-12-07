@@ -1,6 +1,1763 @@
 {
- "generated": "2026-11-25",
+ "generated": "2026-12-07",
  "assets": {
+  "car-compact": {
+   "id": "car-compact",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Compact",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    3.9,
+    1.575,
+    1.925
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-compact/body-lod0.glb",
+     "distance": null,
+     "triangles": 5101,
+     "bytes": 220356,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-compact/body-lod1.glb",
+     "distance": 45,
+     "triangles": 2998,
+     "bytes": 106496,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "traffic"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.1975,
+    "wheelbase": 2.494,
+    "front": 1.247,
+    "rear": -1.247,
+    "track": 0.686,
+    "radius": 0.291,
+    "width": 0.222,
+    "box": [
+     [
+      -1.866,
+      0,
+      -0.962
+     ],
+     [
+      2.034,
+      1.575,
+      0.962
+     ]
+    ]
+   },
+   "seat": null,
+   "wheel": "car-compact-wheel"
+  },
+  "car-compact-wheel": {
+   "id": "car-compact-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Compact (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.582,
+    0.582,
+    0.222
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-compact/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 539,
+     "bytes": 52352,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-compact/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 300,
+     "bytes": 24988,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": null,
+   "wheel": null
+  },
+  "car-goblin-v12": {
+   "id": "car-goblin-v12",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Apex V12",
+   "source": "https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786",
+   "creator": "ollitei",
+   "creatorUrl": "https://sketchfab.com/ollitei",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    5.033,
+    1.283,
+    2.409
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-goblin-v12/body-lod0.glb",
+     "distance": null,
+     "triangles": 64889,
+     "bytes": 788340,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-goblin-v12/body-lod1.glb",
+     "distance": 45,
+     "triangles": 9033,
+     "bytes": 165072,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "super"
+   ],
+   "vehicle": "super",
+   "title": "Fictional supercar - V12 Goblin",
+   "fit": {
+    "scale": 42.6079,
+    "wheelbase": 2.88,
+    "front": 1.44,
+    "rear": -1.44,
+    "track": 0.934,
+    "radius": 0.391,
+    "width": 0.416,
+    "box": [
+     [
+      -2.408,
+      0,
+      -1.204
+     ],
+     [
+      2.625,
+      1.283,
+      1.204
+     ]
+    ]
+   },
+   "seat": [
+    0.05,
+    0.27,
+    -0.38
+   ],
+   "wheel": "car-goblin-v12-wheel"
+  },
+  "car-goblin-v12-wheel": {
+   "id": "car-goblin-v12-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Apex V12 (wheel)",
+   "source": "https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786",
+   "creator": "ollitei",
+   "creatorUrl": "https://sketchfab.com/ollitei",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.782,
+    0.782,
+    0.416
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-goblin-v12/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 5421,
+     "bytes": 171928,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-goblin-v12/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 748,
+     "bytes": 53504,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Fictional supercar - V12 Goblin",
+   "fit": null,
+   "seat": [
+    0.05,
+    0.27,
+    -0.38
+   ],
+   "wheel": null
+  },
+  "car-hatch-coupe": {
+   "id": "car-hatch-coupe",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Hatchback coupe",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.4,
+    1.326,
+    1.956
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-hatch-coupe/body-lod0.glb",
+     "distance": null,
+     "triangles": 4082,
+     "bytes": 208792,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-hatch-coupe/body-lod1.glb",
+     "distance": 45,
+     "triangles": 2998,
+     "bytes": 112976,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "traffic"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0379,
+    "wheelbase": 2.504,
+    "front": 1.252,
+    "rear": -1.252,
+    "track": 0.688,
+    "radius": 0.312,
+    "width": 0.289,
+    "box": [
+     [
+      -2.183,
+      0,
+      -0.978
+     ],
+     [
+      2.217,
+      1.326,
+      0.978
+     ]
+    ]
+   },
+   "seat": null,
+   "wheel": "car-hatch-coupe-wheel"
+  },
+  "car-hatch-coupe-wheel": {
+   "id": "car-hatch-coupe-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Hatchback coupe (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.624,
+    0.624,
+    0.289
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-hatch-coupe/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 485,
+     "bytes": 54992,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-hatch-coupe/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 300,
+     "bytes": 26200,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": null,
+   "wheel": null
+  },
+  "car-hatchback": {
+   "id": "car-hatchback",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Hatchback",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.15,
+    1.419,
+    1.827
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-hatchback/body-lod0.glb",
+     "distance": null,
+     "triangles": 4540,
+     "bytes": 213152,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-hatchback/body-lod1.glb",
+     "distance": 45,
+     "triangles": 2997,
+     "bytes": 106692,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "traffic"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0491,
+    "wheelbase": 2.522,
+    "front": 1.261,
+    "rear": -1.261,
+    "track": 0.73,
+    "radius": 0.315,
+    "width": 0.22,
+    "box": [
+     [
+      -2.034,
+      0,
+      -0.912
+     ],
+     [
+      2.116,
+      1.419,
+      0.915
+     ]
+    ]
+   },
+   "seat": null,
+   "wheel": "car-hatchback-wheel"
+  },
+  "car-hatchback-wheel": {
+   "id": "car-hatchback-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Hatchback (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.63,
+    0.63,
+    0.22
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-hatchback/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 567,
+     "bytes": 53780,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-hatchback/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 300,
+     "bytes": 25536,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": null,
+   "wheel": null
+  },
+  "car-ironhowl": {
+   "id": "car-ironhowl",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Haul HD",
+   "source": "https://sketchfab.com/3d-models/iron-howl-v8-47a361137a3749858d21b2ce8bcbe21e",
+   "creator": "dark_igorek",
+   "creatorUrl": "https://sketchfab.com/dark_igorek",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    5.964,
+    1.818,
+    2.476
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-ironhowl/body-lod0.glb",
+     "distance": null,
+     "triangles": 79994,
+     "bytes": 3928504,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-ironhowl/body-lod1.glb",
+     "distance": 45,
+     "triangles": 9968,
+     "bytes": 534128,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "hauler"
+   ],
+   "vehicle": "hauler",
+   "title": "IRON HOWL V8",
+   "fit": {
+    "scale": 1.2082,
+    "wheelbase": 3.75,
+    "front": 1.875,
+    "rear": -1.875,
+    "track": 0.962,
+    "radius": 0.459,
+    "width": 0.38,
+    "box": [
+     [
+      -2.935,
+      0,
+      -1.226
+     ],
+     [
+      3.029,
+      1.818,
+      1.25
+     ]
+    ]
+   },
+   "seat": [
+    0.1,
+    0.7,
+    -0.4
+   ],
+   "wheel": "car-ironhowl-wheel"
+  },
+  "car-ironhowl-wheel": {
+   "id": "car-ironhowl-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Haul HD (wheel)",
+   "source": "https://sketchfab.com/3d-models/iron-howl-v8-47a361137a3749858d21b2ce8bcbe21e",
+   "creator": "dark_igorek",
+   "creatorUrl": "https://sketchfab.com/dark_igorek",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.918,
+    0.918,
+    0.38
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-ironhowl/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 6666,
+     "bytes": 204000,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-ironhowl/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 749,
+     "bytes": 57528,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "IRON HOWL V8",
+   "fit": null,
+   "seat": [
+    0.1,
+    0.7,
+    -0.4
+   ],
+   "wheel": null
+  },
+  "car-minivan": {
+   "id": "car-minivan",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Minivan",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.9,
+    1.874,
+    1.986
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-minivan/body-lod0.glb",
+     "distance": null,
+     "triangles": 4994,
+     "bytes": 200688,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-minivan/body-lod1.glb",
+     "distance": 45,
+     "triangles": 2998,
+     "bytes": 100084,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "traffic"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0631,
+    "wheelbase": 3.019,
+    "front": 1.51,
+    "rear": -1.51,
+    "track": 0.753,
+    "radius": 0.338,
+    "width": 0.298,
+    "box": [
+     [
+      -2.52,
+      0,
+      -0.993
+     ],
+     [
+      2.38,
+      1.874,
+      0.993
+     ]
+    ]
+   },
+   "seat": null,
+   "wheel": "car-minivan-wheel"
+  },
+  "car-minivan-wheel": {
+   "id": "car-minivan-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Minivan (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.676,
+    0.676,
+    0.298
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-minivan/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 614,
+     "bytes": 52404,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-minivan/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 299,
+     "bytes": 24892,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": null,
+   "wheel": null
+  },
+  "car-orion-gt": {
+   "id": "car-orion-gt",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Sterling 88",
+   "source": "https://sketchfab.com/3d-models/orion-skylark-gt-b1cc3110ed6e41248b0ccadb28e41e54",
+   "creator": "dark_igorek",
+   "creatorUrl": "https://sketchfab.com/dark_igorek",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.762,
+    1.101,
+    2.03
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-orion-gt/body-lod0.glb",
+     "distance": null,
+     "triangles": 79978,
+     "bytes": 4251460,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-orion-gt/body-lod1.glb",
+     "distance": 45,
+     "triangles": 10036,
+     "bytes": 580376,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "coupe"
+   ],
+   "vehicle": "coupe",
+   "title": "Orion Skylark GT",
+   "fit": {
+    "scale": 1.0405,
+    "wheelbase": 2.68,
+    "front": 1.34,
+    "rear": -1.34,
+    "track": 0.837,
+    "radius": 0.312,
+    "width": 0.278,
+    "box": [
+     [
+      -2.342,
+      0,
+      -1.015
+     ],
+     [
+      2.42,
+      1.101,
+      1.015
+     ]
+    ]
+   },
+   "seat": [
+    -0.42,
+    0.22,
+    -0.35
+   ],
+   "wheel": "car-orion-gt-wheel"
+  },
+  "car-orion-gt-wheel": {
+   "id": "car-orion-gt-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Sterling 88 (wheel)",
+   "source": "https://sketchfab.com/3d-models/orion-skylark-gt-b1cc3110ed6e41248b0ccadb28e41e54",
+   "creator": "dark_igorek",
+   "creatorUrl": "https://sketchfab.com/dark_igorek",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.624,
+    0.624,
+    0.278
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-orion-gt/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 6666,
+     "bytes": 238940,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-orion-gt/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 736,
+     "bytes": 62560,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Orion Skylark GT",
+   "fit": null,
+   "seat": [
+    -0.42,
+    0.22,
+    -0.35
+   ],
+   "wheel": null
+  },
+  "car-pickup-green": {
+   "id": "car-pickup-green",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Ridgeback 4x4",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    5.416,
+    1.775,
+    2.162
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-pickup-green/body-lod0.glb",
+     "distance": null,
+     "triangles": 4582,
+     "bytes": 403104,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-pickup-green/body-lod1.glb",
+     "distance": 45,
+     "triangles": 4582,
+     "bytes": 119776,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "trail",
+    "traffic",
+    "pickup"
+   ],
+   "vehicle": "trail",
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0456,
+    "wheelbase": 3.34,
+    "front": 1.67,
+    "rear": -1.67,
+    "track": 0.763,
+    "radius": 0.393,
+    "width": 0.331,
+    "box": [
+     [
+      -2.832,
+      0,
+      -1.081
+     ],
+     [
+      2.584,
+      1.775,
+      1.081
+     ]
+    ]
+   },
+   "seat": [
+    0.44,
+    0.94,
+    -0.38
+   ],
+   "wheel": "car-pickup-green-wheel"
+  },
+  "car-pickup-green-wheel": {
+   "id": "car-pickup-green-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Ridgeback 4x4 (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.786,
+    0.786,
+    0.331
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-pickup-green/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 584,
+     "bytes": 52076,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-pickup-green/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 584,
+     "bytes": 28320,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": [
+    0.44,
+    0.94,
+    -0.38
+   ],
+   "wheel": null
+  },
+  "car-pickup-white": {
+   "id": "car-pickup-white",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Company pickup",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    5.514,
+    1.807,
+    2.201
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-pickup-white/body-lod0.glb",
+     "distance": null,
+     "triangles": 4582,
+     "bytes": 419816,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-pickup-white/body-lod1.glb",
+     "distance": 45,
+     "triangles": 4582,
+     "bytes": 121360,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "truck"
+   ],
+   "vehicle": "truck",
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0644,
+    "wheelbase": 3.4,
+    "front": 1.7,
+    "rear": -1.7,
+    "track": 0.776,
+    "radius": 0.4,
+    "width": 0.337,
+    "box": [
+     [
+      -2.883,
+      0,
+      -1.1
+     ],
+     [
+      2.63,
+      1.807,
+      1.1
+     ]
+    ]
+   },
+   "seat": [
+    0.45,
+    0.95,
+    -0.38
+   ],
+   "wheel": "car-pickup-white-wheel"
+  },
+  "car-pickup-white-wheel": {
+   "id": "car-pickup-white-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Company pickup (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.8,
+    0.8,
+    0.337
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-pickup-white/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 584,
+     "bytes": 52076,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-pickup-white/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 584,
+     "bytes": 28324,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": [
+    0.45,
+    0.95,
+    -0.38
+   ],
+   "wheel": null
+  },
+  "car-police": {
+   "id": "car-police",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Police cruiser",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.75,
+    1.463,
+    2.116
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-police/body-lod0.glb",
+     "distance": null,
+     "triangles": 4754,
+     "bytes": 230324,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-police/body-lod1.glb",
+     "distance": 45,
+     "triangles": 2998,
+     "bytes": 120668,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "traffic",
+    "police"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0897,
+    "wheelbase": 2.85,
+    "front": 1.425,
+    "rear": -1.425,
+    "track": 0.76,
+    "radius": 0.332,
+    "width": 0.248,
+    "box": [
+     [
+      -2.389,
+      0,
+      -1.057
+     ],
+     [
+      2.361,
+      1.463,
+      1.058
+     ]
+    ]
+   },
+   "seat": null,
+   "wheel": "car-police-wheel"
+  },
+  "car-police-wheel": {
+   "id": "car-police-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Police cruiser (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.664,
+    0.664,
+    0.248
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-police/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 592,
+     "bytes": 45860,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-police/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 300,
+     "bytes": 23192,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": null,
+   "wheel": null
+  },
+  "car-retro-roadster": {
+   "id": "car-retro-roadster",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Breeze RS",
+   "source": "https://sketchfab.com/3d-models/retro-coupe-b356898aa8e246fd9c59f6b8abd36791",
+   "creator": "zhe_kan",
+   "creatorUrl": "https://sketchfab.com/zhe_kan",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.114,
+    1.088,
+    1.743
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-retro-roadster/body-lod0.glb",
+     "distance": null,
+     "triangles": 79992,
+     "bytes": 1681576,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-retro-roadster/body-lod1.glb",
+     "distance": 45,
+     "triangles": 11585,
+     "bytes": 379036,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "roadster"
+   ],
+   "vehicle": "roadster",
+   "title": "Retro coupe",
+   "fit": {
+    "scale": 1.0495,
+    "wheelbase": 2.35,
+    "front": 1.175,
+    "rear": -1.175,
+    "track": 0.675,
+    "radius": 0.337,
+    "width": 0.231,
+    "box": [
+     [
+      -2.244,
+      0,
+      -0.868
+     ],
+     [
+      1.87,
+      1.088,
+      0.875
+     ]
+    ]
+   },
+   "seat": [
+    -0.45,
+    0.36,
+    -0.35
+   ],
+   "wheel": "car-retro-roadster-wheel"
+  },
+  "car-retro-roadster-wheel": {
+   "id": "car-retro-roadster-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Breeze RS (wheel)",
+   "source": "https://sketchfab.com/3d-models/retro-coupe-b356898aa8e246fd9c59f6b8abd36791",
+   "creator": "zhe_kan",
+   "creatorUrl": "https://sketchfab.com/zhe_kan",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.674,
+    0.674,
+    0.231
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-retro-roadster/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 6662,
+     "bytes": 284176,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-retro-roadster/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 692,
+     "bytes": 87184,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Retro coupe",
+   "fit": null,
+   "seat": [
+    -0.45,
+    0.36,
+    -0.35
+   ],
+   "wheel": null
+  },
+  "car-sedan-silver": {
+   "id": "car-sedan-silver",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Commuter LX",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.751,
+    1.463,
+    2.116
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-sedan-silver/body-lod0.glb",
+     "distance": null,
+     "triangles": 4754,
+     "bytes": 451564,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-sedan-silver/body-lod1.glb",
+     "distance": 45,
+     "triangles": 4754,
+     "bytes": 143072,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "sedan",
+    "traffic"
+   ],
+   "vehicle": "sedan",
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0898,
+    "wheelbase": 2.85,
+    "front": 1.425,
+    "rear": -1.425,
+    "track": 0.76,
+    "radius": 0.332,
+    "width": 0.248,
+    "box": [
+     [
+      -2.389,
+      0,
+      -1.058
+     ],
+     [
+      2.361,
+      1.463,
+      1.058
+     ]
+    ]
+   },
+   "seat": [
+    0.08,
+    0.55,
+    -0.37
+   ],
+   "wheel": "car-sedan-silver-wheel"
+  },
+  "car-sedan-silver-wheel": {
+   "id": "car-sedan-silver-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Commuter LX (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.664,
+    0.664,
+    0.248
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-sedan-silver/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 592,
+     "bytes": 45860,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-sedan-silver/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 592,
+     "bytes": 26480,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": [
+    0.08,
+    0.55,
+    -0.37
+   ],
+   "wheel": null
+  },
+  "car-suv-black": {
+   "id": "car-suv-black",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Trailhead SUV",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.982,
+    1.873,
+    2.234
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-suv-black/body-lod0.glb",
+     "distance": null,
+     "triangles": 5615,
+     "bytes": 409344,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-suv-black/body-lod1.glb",
+     "distance": 45,
+     "triangles": 5615,
+     "bytes": 131088,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "suv",
+    "traffic"
+   ],
+   "vehicle": "suv",
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0804,
+    "wheelbase": 2.95,
+    "front": 1.475,
+    "rear": -1.475,
+    "track": 0.788,
+    "radius": 0.406,
+    "width": 0.343,
+    "box": [
+     [
+      -2.563,
+      0,
+      -1.117
+     ],
+     [
+      2.419,
+      1.873,
+      1.117
+     ]
+    ]
+   },
+   "seat": [
+    0.1,
+    0.75,
+    -0.38
+   ],
+   "wheel": "car-suv-black-wheel"
+  },
+  "car-suv-black-wheel": {
+   "id": "car-suv-black-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Trailhead SUV (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.812,
+    0.812,
+    0.343
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-suv-black/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 584,
+     "bytes": 95872,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-suv-black/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 584,
+     "bytes": 47740,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": [
+    0.1,
+    0.75,
+    -0.38
+   ],
+   "wheel": null
+  },
+  "car-volt-concept": {
+   "id": "car-volt-concept",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Volt GT",
+   "source": "https://sketchfab.com/3d-models/free-concept-car-002-public-domain-cc0-090898c41395478d9dc4dea261944581",
+   "creator": "unityfan777",
+   "creatorUrl": "https://sketchfab.com/unityfan777",
+   "license": "CC0-1.0",
+   "dimensions": [
+    4.711,
+    1.355,
+    2.446
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-volt-concept/body-lod0.glb",
+     "distance": null,
+     "triangles": 79991,
+     "bytes": 492900,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-volt-concept/body-lod1.glb",
+     "distance": 45,
+     "triangles": 10592,
+     "bytes": 117120,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "car"
+   ],
+   "vehicle": "car",
+   "title": "FREE Concept Car 002 - public domain (CC0)",
+   "fit": {
+    "scale": 1.1176,
+    "wheelbase": 2.85,
+    "front": 1.425,
+    "rear": -1.425,
+    "track": 0.974,
+    "radius": 0.491,
+    "width": 0.479,
+    "box": [
+     [
+      -2.245,
+      0,
+      -1.223
+     ],
+     [
+      2.466,
+      1.355,
+      1.223
+     ]
+    ]
+   },
+   "seat": [
+    -0.25,
+    0.33,
+    -0.38
+   ],
+   "wheel": "car-volt-concept-wheel"
+  },
+  "car-volt-concept-wheel": {
+   "id": "car-volt-concept-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Volt GT (wheel)",
+   "source": "https://sketchfab.com/3d-models/free-concept-car-002-public-domain-cc0-090898c41395478d9dc4dea261944581",
+   "creator": "unityfan777",
+   "creatorUrl": "https://sketchfab.com/unityfan777",
+   "license": "CC0-1.0",
+   "dimensions": [
+    0.982,
+    0.982,
+    0.479
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-volt-concept/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 4670,
+     "bytes": 35356,
+     "texture": 1024
+    },
+    {
+     "file": "models/vehicles/car-volt-concept/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 750,
+     "bytes": 12204,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "FREE Concept Car 002 - public domain (CC0)",
+   "fit": null,
+   "seat": [
+    -0.25,
+    0.33,
+    -0.38
+   ],
+   "wheel": null
+  },
+  "car-wagon": {
+   "id": "car-wagon",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Estate car",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    4.6,
+    1.448,
+    2.047
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The vehicle keeps its physics chassis (sim/vehicle.ts); the model is fitted to its wheelbase."
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-wagon/body-lod0.glb",
+     "distance": null,
+     "triangles": 4614,
+     "bytes": 222304,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-wagon/body-lod1.glb",
+     "distance": 45,
+     "triangles": 2997,
+     "bytes": 115280,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "car",
+    "traffic"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": {
+    "scale": 1.0496,
+    "wheelbase": 2.764,
+    "front": 1.382,
+    "rear": -1.382,
+    "track": 0.735,
+    "radius": 0.32,
+    "width": 0.247,
+    "box": [
+     [
+      -2.32,
+      0,
+      -1.023
+     ],
+     [
+      2.28,
+      1.448,
+      1.023
+     ]
+    ]
+   },
+   "seat": null,
+   "wheel": "car-wagon-wheel"
+  },
+  "car-wagon-wheel": {
+   "id": "car-wagon-wheel",
+   "category": "vehicles",
+   "kind": "vehicle",
+   "name": "Estate car (wheel)",
+   "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+   "creator": "comrade1280",
+   "creatorUrl": "https://sketchfab.com/comrade1280",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.64,
+    0.64,
+    0.247
+   ],
+   "collision": {
+    "shape": "none"
+   },
+   "lods": [
+    {
+     "file": "models/vehicles/car-wagon/wheel-lod0.glb",
+     "distance": null,
+     "triangles": 592,
+     "bytes": 45704,
+     "texture": 512
+    },
+    {
+     "file": "models/vehicles/car-wagon/wheel-lod1.glb",
+     "distance": 45,
+     "triangles": 299,
+     "bytes": 23044,
+     "texture": 256
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "wheel"
+   ],
+   "vehicle": null,
+   "title": "Generic passenger car pack",
+   "fit": null,
+   "seat": null,
+   "wheel": null
+  },
   "people-clips": {
    "id": "people-clips",
    "category": "people",

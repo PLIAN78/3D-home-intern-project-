@@ -7,6 +7,7 @@ import { chrome, glass, lumber, mat } from "../render/materials";
 import { ModelCar } from "../models/cars";
 import { Human, TOWNSFOLK } from "../models/human";
 import { BODY_COLORS, CarBody, TruckBody, Wheel } from "../models/vehicles";
+import { CAR_FOR, StillCar, useCarReady } from "../models/carModels";
 import { VEHICLES, type VehicleId } from "../sim/vehicle";
 import { DISPLAY_CARS, LANDMARKS, PAVED } from "./map";
 import { DESK_H, DESK_SIZE, DESKS, KITCHEN, MANAGER_DESK, MANAGER_ROOM, OFFICE, OFFICE_X0, OFFICE_X1, OFFICE_Z0, OFFICE_Z1, RECEPTION } from "./office";
@@ -22,6 +23,19 @@ import { Armchair, Bookshelf, Plant as PottedPlant, Rug, Sofa, Table, WallArt } 
 
 /** A parked car (no physics body of its own; the map gives it a solid box). */
 export function StaticCar({ id, color, at, heading }: { id: VehicleId; color?: string; at: [number, number]; heading: number }) {
+  const model = CAR_FOR[id];
+  const ready = useCarReady(model);
+  if (model && ready)
+    return (
+      <group position={[at[0], 0, at[1]]} rotation={[0, -heading, 0]}>
+        {/* Shown as sold (the same as the dealership's photos). */}
+        <StillCar entry={model} />
+      </group>
+    );
+  return <ClassicStaticCar id={id} color={color} at={at} heading={heading} />;
+}
+
+function ClassicStaticCar({ id, color, at, heading }: { id: VehicleId; color?: string; at: [number, number]; heading: number }) {
   const spec = VEHICLES[id];
   const sag = spec.suspensionRest * 0.72;
   const ride = spec.wheelRadius + sag - spec.wheelY;

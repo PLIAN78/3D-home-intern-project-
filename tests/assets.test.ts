@@ -9,6 +9,9 @@ import { SAM_LOOK } from "../game/src/story/quests";
 
 const pub = join(__dirname, "../game/public");
 const source = JSON.parse(readFileSync(join(__dirname, "../game/assets-src/catalog.source.json"), "utf8")) as { assets: { id: string; source: { url: string; license: string; creator: string } }[] };
+// The cars have their own manifest (scripts/assets/cars.mjs): each is a body and a wheel.
+const cars = JSON.parse(readFileSync(join(__dirname, "../game/assets-src/cars.source.json"), "utf8")) as { cars: { id: string; source: { url: string; license: string; creator: string } }[] };
+const sourceOf = (id: string) => source.assets.find((s) => s.id === id) ?? cars.cars.find((c) => c.id === id || `${c.id}-wheel` === id);
 
 describe("asset registry", () => {
   const entries = Object.values(CATALOG);
@@ -27,7 +30,7 @@ describe("asset registry", () => {
         for (const d of a.dimensions!) expect(d, a.id).toBeGreaterThan(0.05);
       }
       // The source manifest is the authority for where it came from and its licence.
-      const src = source.assets.find((s) => s.id === a.id);
+      const src = sourceOf(a.id);
       expect(src, a.id).toBeTruthy();
       expect(src!.source.license).toBe(a.license);
     }
@@ -68,7 +71,7 @@ describe("asset registry", () => {
     const credits = attributions();
     for (const a of Object.values(CATALOG)) {
       const needs = !/^CC0|public domain/i.test(a.license);
-      expect(credits.some((c) => c.name === a.name), a.id).toBe(needs);
+      expect(credits.some((c) => c.source === a.source && c.creator === a.creator), a.id).toBe(needs);
     }
   });
 });

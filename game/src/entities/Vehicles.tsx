@@ -6,6 +6,7 @@ import { useSimVersion } from "../core/simVersion";
 import { ElephantModel, HorseModel } from "../models/animals";
 import { HeliModel } from "../models/heli";
 import { ModelCar } from "../models/cars";
+import { CAR_FOR, CarModelBody, CarModelWheel, modelPlace, useCarReady } from "../models/carModels";
 import { BusShell } from "../models/bus";
 import {JetSkiModel,JETSKI_COLORS} from "../models/jetski";
 import {LightPlaneModel} from "../models/planes";
@@ -103,8 +104,13 @@ function VehicleEntity({ id }: { id: VehicleId }) {
   const driver = useRef<THREE.Group>(null);
   const student = useRef<THREE.Group>(null);
   const spec = VEHICLES[id];
+  // The realistic model once it has loaded (the code-built car until then).
+  const ready = useCarReady(CAR_FOR[id], 95, true);
+  const model = ready ? CAR_FOR[id] : undefined;
+  const place = useMemo(() => (model ? modelPlace(id, model) : null), [id, model]);
   // The Haul HD runs dual rear wheels: two extra hubs just outboard of the rear pair.
   const hubs = useMemo(() => {
+    if (place) return place.hubs;
     const h: [number, number, number][] = [
       [spec.wheelFront, spec.wheelY, spec.track],
       [spec.wheelFront, spec.wheelY, -spec.track],
@@ -113,7 +119,9 @@ function VehicleEntity({ id }: { id: VehicleId }) {
     ];
     if (id === "hauler") h.push([spec.wheelRear, spec.wheelY, spec.track + 0.3], [spec.wheelRear, spec.wheelY, -spec.track - 0.3]);
     return h;
-  }, [spec, id]);
+  }, [spec, id, place]);
+  // A model's wheels are their own size: spin them so they roll at the physics wheel's speed.
+  const spinScale = place?.spinScale ?? 1;
 
   useFrame(() => {
     const s = host.sim;
@@ -130,7 +138,7 @@ function VehicleEntity({ id }: { id: VehicleId }) {
       w.position.set(x, y - st.suspension, z);
       w.rotation.set(0, i < 4 ? st.steer : 0, 0);
       const spin = w.children[0];
-      if (spin) spin.rotation.z = -st.spin;
+      if (spin) spin.rotation.z = -st.spin * spinScale;
     }
     if (driver.current) driver.current.visible = s.control.kind === "vehicle" && s.control.id === id;
     if (student.current) student.current.visible = useGame.getState().coop === "riding";
@@ -150,12 +158,30 @@ function VehicleEntity({ id }: { id: VehicleId }) {
           </group>
         </>
       ) : (
-        <group scale={BODY_SCALE[id]}>
-          {pickup ? <TruckBody color={BODY_COLORS[id]} livery={id === "truck"} /> : id === "car" ? <CarBody color={BODY_COLORS.car} /> : <ModelCar id={id} color={BODY_COLORS[id]} />}
-          <Extras id={id} />
-        </group>
+        place && model ? (
+          <group position={place.body}>
+            <CarModelBody entry={model} priority={95} />
+          </group>
+        ) : (
+          <group scale={BODY_SCALE[id]}>
+            {pickup ? <TruckBody color={BODY_COLORS[id]} livery={id === "truck"} /> : id === "car" ? <CarBody color={BODY_COLORS.car} /> : <ModelCar id={id} color={BODY_COLORS[id]} />}
+            <Extras id={id} />
+          </group>
+        )
       )}
-      {hubs.map((_, i) => (
+      {hubs.map((_, i) =>
+        model ? (
+          <group
+            key={i}
+            ref={(el) => {
+              wheels.current[i] = el;
+            }}
+          >
+            <group>
+              <CarModelWheel entry={model} side={i % 2 === 0 ? 1 : -1} priority={95} />
+            </group>
+          </group>
+        ) : (
         <Wheel
           key={i}
           ref={(el) => {
@@ -166,8 +192,9 @@ function VehicleEntity({ id }: { id: VehicleId }) {
           side={i % 2 === 0 ? 1 : -1}
           rimColor={RIMS[id]}
         />
-      ))}
-      <group ref={driver} position={DRIVER_SEAT[id]} visible={false}>
+        ),
+      )}
+      <group ref={driver} name="driver" position={place?.seat ?? DRIVER_SEAT[id]} visible={false}>
         <Human outfit={outfit} pose="drive" />
       </group>
     </group>

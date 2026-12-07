@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { runtime } from "../core/runtime";
@@ -6,6 +6,8 @@ import { useSim } from "../core/simHost";
 import { Human, OUTFITS, TOWNSFOLK } from "../models/human";
 import { CarBody, TruckBody, Wheel } from "../models/vehicles";
 import { ModelCar } from "../models/cars";
+import { RealCar, trafficModel, useCarReady, type CarEntry } from "../models/carModels";
+import { lodFor } from "../assets/catalog";
 import { mat } from "../render/materials";
 import { Decal } from "../render/decal";
 import { angleDelta } from "../sim/math";
@@ -46,6 +48,62 @@ const lookOf = (car: TrafficCar): VehicleId => (car.model === "truck" ? "truck" 
 const RIGS = Object.fromEntries((["truck", ...new Set(LOOKS)] as VehicleId[]).map((id) => [id, rig(id)])) as Record<VehicleId, ReturnType<typeof rig>>;
 
 function TrafficCarView({ car, y = 0 }: { car: TrafficCar; y?: number }) {
+  const model = trafficModel(car.model, car.id);
+  // The code-built car stands in until the model has loaded.
+  const ready = useCarReady(model, 20);
+  return model && ready ? <RealTrafficCar car={car} y={y} entry={model} /> : <ClassicTrafficCar car={car} y={y} />;
+}
+
+/** Sim traffic wheels are 0.36 m: a model's own wheels turn at the same road speed. */
+const TRAFFIC_WHEEL = 0.36;
+
+function RealTrafficCar({ car, y, entry }: { car: TrafficCar; y: number; entry: CarEntry }) {
+  const root = useRef<THREE.Group>(null);
+  const wheels = useRef<(THREE.Group | null)[]>([]);
+  const camera = useThree((s) => s.camera);
+  const [lod, setLod] = useState(entry.lods.length - 1);
+  const spinScale = TRAFFIC_WHEEL / entry.fit.radius;
+  useFrame(() => {
+    const g = root.current;
+    if (!g) return;
+    const d = Math.hypot(camera.position.x - car.x, camera.position.z - car.z);
+    g.visible = d <= DRAW_CAR;
+    if (!g.visible) return;
+    const want = lodFor(entry, d);
+    if (want !== lod) setLod(want);
+    g.position.set(car.x, y, car.z);
+    g.rotation.set(0, -car.heading, 0);
+    for (const w of wheels.current) if (w?.children[0]) w.children[0].rotation.z = -car.spin * spinScale;
+  });
+  return (
+    <group ref={root}>
+      <RealCar entry={entry} color={car.color} lod={lod} priority={20} wheels={wheels} />
+      {car.model === "police" && <PoliceOn entry={entry} car={car} />}
+    </group>
+  );
+}
+
+/**
+ * The police kit is drawn for the code-built sedan (its chassis origin RIDE above
+ * the road; sides at ±0.93, roof 0.6 above the origin, front bumper at x 2.43):
+ * stretch it onto a model's own length, width and roof.
+ */
+const SEDAN_RIDE = rig("sedan").ride;
+function PoliceOn({ entry, car }: { entry: CarEntry; car: TrafficCar }) {
+  const max = entry.fit.box[1];
+  // The body's side: outside the tyres, and inside the mirrors (which stick out about 11 cm).
+  const half = Math.max(entry.fit.track + entry.fit.width / 2 + 0.02, max[2] - 0.11);
+  const sx = max[0] / 2.43, sy = max[1] / (0.6 + SEDAN_RIDE + 0.02), sz = half / 0.93;
+  return (
+    <group scale={[sx, sy, sz]}>
+      <group position={[0, SEDAN_RIDE, 0]}>
+        <PoliceKit car={car} />
+      </group>
+    </group>
+  );
+}
+
+function ClassicTrafficCar({ car, y = 0 }: { car: TrafficCar; y?: number }) {
   const root = useRef<THREE.Group>(null);
   const wheels = useRef<(THREE.Group | null)[]>([]);
   const camera = useThree((s) => s.camera);
