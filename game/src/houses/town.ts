@@ -140,7 +140,8 @@ export function buildTownUnit(acc: Acc, d: TownDesign, fit: TownFit, opt: { lod:
   if (lod === 0) acc.beam("paint", [X0, y0 - 0.06, D + o + 0.08], [X1, y0 - 0.06, D + o + 0.08], [0, 0, 1], 0.12, 0.12, trim);
   const gable = fit.index === 0 || fit.index === fit.count - 1 || fit.index % 3 === 1;
   if (gable) {
-    const gp = 0.95, half = W / 2 - 0.3, xm = 0;
+    // At most about 6.5 m across, so its ridge never rises above the main roof's.
+    const gp = 0.95, half = Math.min(W / 2 - 0.3, ((D / 2) * PITCH) / gp), xm = 0;
     const gy0 = H2 - 0.3 * gp, gyr = H2 + half * gp, Zf = D + 0.3;
     const zb = Math.max(1, D - (half * gp) / PITCH - 1);
     acc.roofPlane("roof", [[-half - 0.3, gy0, Zf], [-half - 0.3, gy0, zb], [xm, gyr, zb], [xm, gyr, Zf]], [0, 0, -1], roof);
@@ -159,7 +160,12 @@ export function buildTownUnit(acc: Acc, d: TownDesign, fit: TownFit, opt: { lod:
   for (const [isEnd, x, out] of [[endL, x0, -1], [endR, x1, 1]] as const) {
     if (!isEnd) continue;
     const f = out < 0 ? face([x, 0, 0], [0, 0, 1], [-1, 0, 0]) : face([x, 0, D], [0, 0, -1], [1, 0, 0]);
-    acc.wall(upper.m, f, 0, D, BASE, H2, [], tint(upper));
+    // End units get side windows: two upstairs, one down (s runs back to front on the left, front to back on the right).
+    const at = (k: number) => (out < 0 ? D * k : D * (1 - k));
+    const side = [at(0.3), at(0.62)].map((c) => win(acc, f, c - 0.55, c + 0.55, H1 + 0.8, H1 + 2.2, frame, trim, lod));
+    side.push(win(acc, f, at(0.45) - 0.55, at(0.45) + 0.55, BASE + 0.9, BASE + 2.3, frame, trim, lod));
+    // The distant version paints the windows on (no holes), like the other walls.
+    acc.wall(upper.m, f, 0, D, BASE, H2, lod === 0 ? side : [], tint(upper));
     acc.fbox("concrete", f, 0, D, 0, BASE, -0.02, 0.02, concrete, { back: true });
     const sF: [number, number] = out < 0 ? [D - 0.6, D] : [0, 0.6];
     acc.wall(lower.m, f, sF[0], sF[1], 0.3, H1, [], tint(lower));

@@ -6,7 +6,8 @@ import { Acc } from "../game/src/houses/builder";
 import { SINGLES, TOWNS } from "../game/src/houses/designs";
 import { buildSingle, gardenSpots } from "../game/src/houses/single";
 import { buildTownUnit } from "../game/src/houses/town";
-import { housePlans } from "../game/src/houses/assign";
+import { attachedTown, housePlans } from "../game/src/houses/assign";
+import { productSpec } from "../lib/geometry/productMassing";
 import { CAIVAN_RIDGE, houseBox } from "../game/src/world/map";
 import textures from "../game/src/render/textures.json";
 
@@ -100,7 +101,8 @@ describe("Caivan streets", () => {
   });
 
   it("groups townhomes into blocks of up to six, garages paired, wall to wall", () => {
-    const towns = [...plans.values()].filter((p) => p.kind === "town");
+    // Unit-wide townhome lots (a lone townhome on a wide lot is checked below).
+    const towns = [...plans.values()].filter((p) => p.kind === "town" && attachedTown(p.lot));
     expect(towns.length).toBeGreaterThan(50);
     for (const t of towns) {
       if (t.kind !== "town") continue;
@@ -131,6 +133,44 @@ describe("surface textures", () => {
       expect(t[id].source.license).toBe("CC0");
       expect(t[id].source.authors.length).toBeGreaterThan(0);
       expect(t[id].source.page).toMatch(/^https:\/\/polyhaven\.com\//);
+    }
+  });
+});
+
+describe("every house on the map", () => {
+  it("stays on its footprint, with no roof rising out of proportion", () => {
+    const seen = new Set<string>();
+    for (const p of housePlans(CAIVAN_RIDGE.lots).values()) {
+      const key = `${p.kind}:${p.design.id}:${JSON.stringify(p.fit)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const acc = new Acc();
+      if (p.kind === "single") buildSingle(acc, p.design, p.fit, { lod: 0, seed: 7 });
+      else buildTownUnit(acc, p.design, p.fit, { lod: 0, seed: 7 });
+      const box = new THREE.Box3();
+      for (const b of acc.parts.values()) for (let i = 0; i < b.p.length; i += 3) box.expandByPoint(new THREE.Vector3(b.p[i], b.p[i + 1], b.p[i + 2]));
+      const where = `${p.lot.id} ${p.design.id} W=${p.fit.W}`;
+      expect(box.max.y, where).toBeLessThan(11);
+      expect(box.min.x, where).toBeGreaterThan(-p.fit.W / 2 - 2);
+      expect(box.max.x, where).toBeLessThan(p.fit.W / 2 + 2);
+      expect(box.max.z, where).toBeLessThan(p.fit.D + 4.5);
+    }
+  });
+
+  it("draws a townhome alone on a wide lot at its own width, where the old model stood", () => {
+    const plans = housePlans(CAIVAN_RIDGE.lots);
+    const lone = CAIVAN_RIDGE.lots.filter((l) => productSpec(l)?.kind === "town" && !attachedTown(l));
+    expect(lone.length).toBeGreaterThan(0);
+    for (const lot of lone) {
+      const p = plans.get(lot.id)!;
+      expect(p.kind).toBe("town");
+      if (p.kind !== "town") continue;
+      expect(p.fit.W).toBe(productSpec(lot)!.width);
+      expect(p.fit.count).toBe(1);
+      expect(p.fit.garageSide).toBe(lot.placeholder.garageSide);
+      // The collision box is the house, not the whole lot.
+      const b = houseBox(lot, "ready")!;
+      expect(Math.min(b.x1 - b.x0, b.z1 - b.z0)).toBeLessThan(lot.width - 5);
     }
   });
 });

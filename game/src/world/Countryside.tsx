@@ -2,11 +2,12 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { groundHills, mat, setHillsWoods, roadPaint } from "../render/materials";
-import { MOUNTAIN, mountainHeight } from "./wilds";
+import { MOUNTAIN } from "./wilds";
+import { gridHeight, horizonHeight } from "./horizon";
 import { noise3, woodsDensity } from "./natureGeometry";
 import { HAZE } from "./Environment";
 import { CAIVAN_RIDGE } from "./map";
-import { CAMP_WOODLOT, fbm, FLAT_HALF, HILL_TREES, naturalHeight, PLAY_HALF, TERRAIN_STEP, terrainHeight } from "./terrain";
+import { CAMP_WOODLOT, fbm, FLAT_HALF, HILL_TREES, PLAY_HALF, TERRAIN_STEP } from "./terrain";
 
 /**
  * The land around the community: the drivable hills out to the edge of the
@@ -29,11 +30,10 @@ function hillGridGeometry() {
     for (let c = 0; c <= n; c++) {
       const x = -PLAY_HALF + c * TERRAIN_STEP;
       const z = -PLAY_HALF + r * TERRAIN_STEP;
-      const h = terrainHeight(x, z);
       const i = (r * (n + 1) + c) * 3;
       pos[i] = x;
       // Just under the community ground where they overlap.
-      pos[i + 1] = h === 0 ? -0.04 : h;
+      pos[i + 1] = gridHeight(x, z);
       pos[i + 2] = z;
     }
   const idx: number[] = [];
@@ -87,7 +87,7 @@ function horizonGeometry() {
       const x = ex * sq * (1 - blend) + (ex / len) * r * 1.02 * blend;
       const z = ez * sq * (1 - blend) + (ez / len) * r * 1.02 * blend;
       // (Mount Tamarack carries on past the corner of the playable area.)
-      pos.push(x, naturalHeight(x, z) + mountainHeight(x, z), z);
+      pos.push(x, horizonHeight(x, z), z);
     }
   }
   const idx: number[] = [];
@@ -157,7 +157,7 @@ function forestGeometry() {
     }
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     g.scale(s, s * (1.1 + rand(i + 3000) * 0.5), s);
-    g.translate(x, naturalHeight(x, z) + mountainHeight(x, z) + s * 0.8, z);
+    g.translate(x, horizonHeight(x, z) + s * 0.8, z);
     g.computeVertexNormals();
     parts.push(g);
   }

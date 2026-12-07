@@ -56,11 +56,38 @@ function rows(lots: Lot[]) {
 
 const planCache = new Map<string, HousePlan>();
 
+/**
+ * Townhome lots that are one unit wide, so the units stand wall to wall across
+ * them (Caivan Ridge's townhome streets). The V6 suburbs instead put a single
+ * 9 m townhome on a 20 m lot: that one is drawn at its own width, standing on
+ * its own, where the old massing model stood.
+ */
+export function attachedTown(lot: Lot) {
+  const spec = productSpec(lot);
+  return (spec?.kind === "town" || spec?.kind === "stacked") && lot.width <= spec.width + 1;
+}
+
 export function housePlans(lots: Lot[]): Map<string, HousePlan> {
   const out = new Map<string, HousePlan>();
   const singles: Lot[] = [];
   const towns: Lot[] = [];
-  for (const l of lots) (productSpec(l)?.kind === "town" || productSpec(l)?.kind === "stacked" ? towns : singles).push(l);
+  const standalone: Lot[] = [];
+  for (const l of lots) {
+    const kind = productSpec(l)?.kind;
+    (kind === "town" || kind === "stacked" ? (attachedTown(l) ? towns : standalone) : singles).push(l);
+  }
+
+  // A townhome alone on a wide lot: its product's width, garage on the driveway's side.
+  for (const lot of standalone) {
+    let plan = planCache.get(lot.id);
+    if (!plan) {
+      const spec = productSpec(lot)!;
+      const fit: TownFit = { W: spec.width, D: spec.depth, gW: 3.6, garageSide: lot.placeholder.garageSide, index: 0, count: 1 };
+      plan = { kind: "town", lot, design: TOWNS[hash(lot.id) % TOWNS.length], fit, matrix: lotMatrix(lot, true) };
+      planCache.set(lot.id, plan);
+    }
+    out.set(lot.id, plan);
+  }
 
   for (const row of rows(singles)) {
     const recent: number[] = [];
