@@ -29,6 +29,13 @@ import { V6Panel } from "./ui/V6Panel";
 import { World } from "./world/World";
 import { GALLERY, HouseGallery } from "./houses/Gallery";
 
+/** Dev builds: the scene and renderer on window.__game, for automated play-tests. */
+function exposeScene(state: { scene: THREE.Scene; gl: THREE.WebGLRenderer }) {
+  if (!import.meta.env.DEV) return;
+  const g = (window as unknown as { __game?: Record<string, unknown> }).__game;
+  if (g) Object.assign(g, { scene: state.scene, gl: state.gl });
+}
+
 export function App() {
   const phase = useGame((s) => s.phase);
   const toggleHelp = useGame((s) => s.toggleHelp);
@@ -85,6 +92,7 @@ export function App() {
           dpr={high ? [1, 1.75] : 1}
           gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping, stencil: false, logarithmicDepthBuffer: true }}
           camera={{ position: [-190, 8, 18], fov: 55, near: 0.15, far: 6000 }}
+          onCreated={exposeScene}
         >
           {/* Drop to fast graphics automatically if the frame rate can't keep up. */}
           <PerformanceMonitor onDecline={() => quality.auto && useQuality.getState().set("low", true)} flipflops={2} />

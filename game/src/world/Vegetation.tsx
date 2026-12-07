@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { atlasCell } from "./natureGeometry";
 import { host, TREES } from "../core/simHost";
 import { bark, noBackfaceFlip } from "../render/materials";
+import { loadKtx2 } from "../assets/loader";
+import surfaceTextures from "../render/textures.json";
 import { leafCardTexture } from "../render/textures";
 import { treeShape } from "../sim/breakables";
 
@@ -26,6 +29,27 @@ function rand(seed: number) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+const FOLIAGE = (surfaceTextures as unknown as { foliage: Record<string, { path: string }> }).foliage;
+const foliage = new Map<string, Promise<{ map: THREE.Texture; normalMap: THREE.Texture } | null>>();
+/** The baked foliage atlas (colour with alpha, and normals) for a crown type. */
+export function foliageMaps(kind: "broadleaf" | "needle") {
+  const key = kind === "needle" ? "conifer" : "broadleaf";
+  let p = foliage.get(key);
+  if (!p) {
+    const f = FOLIAGE?.[key];
+    const base = import.meta.env.BASE_URL + (f?.path ?? "");
+    const prep = (t: THREE.Texture, srgb: boolean) => {
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = 4;
+      t.needsUpdate = true;
+      return t;
+    };
+    p = f ? Promise.all([loadKtx2(base + "color.ktx2"), loadKtx2(base + "normal.ktx2")]).then(([c, n]) => ({ map: prep(c, true), normalMap: prep(n, false) })).catch(() => null) : Promise.resolve(null);
+    foliage.set(key, p);
+  }
+  return p;
 }
 
 /** Unit-scale tree (scale 1) for a variant: trunk geometry and leaf-card crown geometry. */
@@ -74,6 +98,7 @@ function treeGeometry(variant: Variant) {
       p = new THREE.Vector3(Math.sqrt(1 - u * u) * Math.cos(a) * rr, u * rr * flat, Math.sqrt(1 - u * u) * Math.sin(a) * rr).add(centre);
       size = 1.5 + r() * 0.9;
     }
+    atlasCell(card, Math.floor(r() * 4));
     card.scale(size, size, size);
     card.lookAt(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5));
     card.translate(p.x, p.y, p.z);
@@ -94,7 +119,17 @@ function treeGeometry(variant: Variant) {
 /** Leaf material with wind sway; colours vary per instance. */
 export function leafMaterial(kind: "broadleaf" | "needle", windUniform: { value: number }) {
   const map = leafCardTexture(kind);
-  const m = new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.82, color: "#ffffff" });
+  // Until the scanned foliage arrives, the painted leaf cards are tinted green here (the per-tree tints are near white).
+  const m = new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.82, color: kind === "needle" ? "#3a6536" : "#6a963a" });
+  void foliageMaps(kind).then((f) => {
+    if (!f) return;
+    m.color.set("#ffffff");
+    m.map = f.map;
+    m.normalMap = f.normalMap;
+    m.normalScale.set(0.7, 0.7);
+    m.alphaTest = 0.5;
+    m.needsUpdate = true;
+  });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = windUniform;
     // Far away, mip-mapping averages leaf alpha below the cut-off and crowns go bare:
@@ -123,14 +158,27 @@ export function leafMaterial(kind: "broadleaf" | "needle", windUniform: { value:
 
 const tmp = new THREE.Object3D();
 const tmpColor = new THREE.Color();
+/** Per-tree colour variation, multiplied into the scanned leaf colours (so close to white). */
 const LEAF_TINTS = [
-  ["#6a9a38", "#5a8c2e", "#7da63c", "#628f31", "#8aa83e"],
-  ["#36633a", "#2f5a33", "#3d6b3c", "#2d5530"],
-  ["#76a03a", "#86ab40", "#689534", "#97b046", "#a89a3a"],
+  ["#ffffff", "#eef3e2", "#f7f2da", "#e4edd4", "#fbf7e8"],
+  ["#ffffff", "#e6eedf", "#dce6d6", "#eff0e2"],
+  ["#ffffff", "#f7f1d2", "#ece6c4", "#fff6dc", "#f2e3bd"],
 ];
 
 /** Shared wind clock for every leaf material (module-level: one world, one wind). */
 export const WIND = { value: 0 };
+
+/** Shadow-casting depth material for leaf cards (cut out by the same atlas). */
+function depthMaterial(kind: "broadleaf" | "needle") {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafCardTexture(kind), alphaTest: 0.45 });
+  void foliageMaps(kind).then((f) => {
+    if (!f) return;
+    m.map = f.map;
+    m.alphaTest = 0.5;
+    m.needsUpdate = true;
+  });
+  return m;
+}
 
 export function Vegetation() {
   const trees = TREES;
@@ -217,13 +265,7 @@ export function Vegetation() {
     }
   });
 
-  const depth = useMemo(
-    () => ({
-      broadleaf: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafCardTexture("broadleaf"), alphaTest: 0.45 }),
-      needle: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafCardTexture("needle"), alphaTest: 0.45 }),
-    }),
-    [],
-  );
+  const depth = useMemo(() => ({ broadleaf: depthMaterial("broadleaf"), needle: depthMaterial("needle") }), []);
 
   return (
     <group name="Vegetation">

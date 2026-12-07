@@ -1,7 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { mat } from "../render/materials";
+import { bark, boulderMaterial, mat, walkMaterial } from "../render/materials";
+import { useQuality } from "../render/quality";
+import { leafMaterial, WIND } from "./Vegetation";
+import { boulderGeometry, shrubGeometry } from "./natureGeometry";
 import { Human, TOWNSFOLK } from "../models/human";
 import { host, FIRST_CAMP_TREE } from "../core/simHost";
 import { B, Sign } from "./props";
@@ -15,6 +18,14 @@ import { CAMP_HOST, CAMP_TRAIL, CAMP_TREES, CAMPFIRE, CAMPGROUND, CREEK_WIDTH, C
  * camp host and the ribboned firewood trees), the creeks off Mount Tamarack,
  * boulders, undergrowth and the summit cairn.
  */
+/** Trodden earth round the campfire, fading out into the grass at its rim. */
+const CLEARING = (() => {
+  const g = new THREE.CircleGeometry(9, 40);
+  g.rotateX(-Math.PI / 2);
+  const n = g.getAttribute("position").count;
+  g.setAttribute("aEdge", new THREE.Float32BufferAttribute(Array.from({ length: n }, (_, i) => (i === 0 ? 0.5 : 0)), 1));
+  return g;
+})();
 const at = (p: [number, number], lift = 0): [number, number, number] => [p[0], groundAt(p[0], p[1]) + lift, p[1]];
 
 function Campfire() {
@@ -35,7 +46,7 @@ function Campfire() {
       {Array.from({ length: 11 }, (_, i) => {
         const a = (i / 11) * Math.PI * 2;
         return (
-          <mesh key={i} position={[Math.cos(a) * 0.85, 0.12, Math.sin(a) * 0.85]} scale={[0.22, 0.16, 0.2]} rotation={[0, a, 0]} material={mat(i % 2 ? "#8a7d6c" : "#9a8c79", { rough: 0.95 })} castShadow>
+          <mesh key={i} position={[Math.cos(a) * 0.85, 0.12, Math.sin(a) * 0.85]} scale={[0.22, 0.16, 0.2]} rotation={[0, a, 0]} material={boulderMaterial()} castShadow>
             <dodecahedronGeometry args={[1, 0]} />
           </mesh>
         );
@@ -114,61 +125,59 @@ function Ribbons() {
   );
 }
 
-/** Boulders, in warm greys (the sky light turns neutral grey stone lavender). */
+/** Boulders: lumpy granite erratics with scanned rock surfaces (render/materials boulderMaterial). */
 function Rocks() {
+  const high = useQuality((q) => q.level === "high");
+  const geometry = useMemo(() => boulderGeometry(high ? 3 : 2), [high]);
   const ref = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     const m = ref.current;
     if (!m) return;
     const d = new THREE.Object3D(), c = new THREE.Color();
     PLACED_ROCKS.forEach((r, i) => {
-      d.position.set(r.at[0], groundAt(r.at[0], r.at[1]) + r.scale * 0.22, r.at[1]);
+      d.position.set(r.at[0], groundAt(r.at[0], r.at[1]) + r.scale * 0.12, r.at[1]);
       d.rotation.set((i % 5) * 0.3, r.turn, (i % 3) * 0.25);
       d.scale.set(r.scale * 0.8, r.scale * 0.5, r.scale * 0.7);
       d.updateMatrix();
       m.setMatrixAt(i, d.matrix);
-      m.setColorAt(i, c.set(["#a08f78", "#94846e", "#ab9b84", "#86786a"][i % 4]));
+      m.setColorAt(i, c.set(["#d8d4cc", "#c9c3b8", "#e4ded4", "#bdb8b0"][i % 4]));
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, []);
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, PLACED_ROCKS.length]} castShadow receiveShadow>
-      <dodecahedronGeometry args={[1, 1]} />
-      <meshStandardMaterial roughness={0.95} />
-    </instancedMesh>
-  );
+    m.computeBoundingSphere();
+  }, [geometry]);
+  return <instancedMesh key={geometry.uuid} ref={ref} args={[geometry, boulderMaterial(), PLACED_ROCKS.length]} castShadow receiveShadow />;
 }
 
+/** Undergrowth: shrubs of scanned leaf cards, in three greens (multiplied into the leaves' own colour). */
+const BUSH_TINTS = [["#e8efd8", "#ffffff", "#d6e2c8"], ["#fbf6d8", "#f2eccb", "#ffffff"], ["#cfdcc4", "#dde6cf", "#c4d3ba"]];
 function Bushes() {
   const spots = PLACED_BUSHES;
+  const geometry = useMemo(() => shrubGeometry(), []);
+  const material = useMemo(() => leafMaterial("broadleaf", WIND), []);
   const ref = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     const m = ref.current;
     if (!m) return;
     const d = new THREE.Object3D(), c = new THREE.Color();
-    // Each bush is three overlapping blobs.
+    // Each bush is a main shrub and a smaller one leaning off it.
     spots.forEach((b, i) => {
-      for (let k = 0; k < 3; k++) {
-        const a = i * 2.1 + k * 2.2, r = b.scale * 0.45;
+      for (let k = 0; k < 2; k++) {
+        const a = i * 2.1 + k * 2.2, r = b.scale * 0.6;
         const x = b.at[0] + (k ? Math.cos(a) * r : 0), z = b.at[1] + (k ? Math.sin(a) * r : 0);
-        d.position.set(x, groundAt(x, z) + b.scale * (k ? 0.42 : 0.55), z);
-        d.rotation.set(0, a, 0);
-        d.scale.set(b.scale * (k ? 0.75 : 1), b.scale * (k ? 0.6 : 0.75), b.scale * (k ? 0.75 : 1));
+        d.position.set(x, groundAt(x, z) - 0.05, z);
+        d.rotation.set(0, a * 1.7, 0);
+        const s = b.scale * (k ? 1.05 : 1.6);
+        d.scale.set(s, s * (k ? 0.85 : 1), s);
         d.updateMatrix();
-        m.setMatrixAt(i * 3 + k, d.matrix);
-        m.setColorAt(i * 3 + k, c.set([["#3f6b2c", "#4f7a32", "#36602a"], ["#5a7d36", "#6a8a3c", "#4d7030"], ["#2f5a2f", "#3c6a38", "#2b5129"]][b.tone][k]));
+        m.setMatrixAt(i * 2 + k, d.matrix);
+        m.setColorAt(i * 2 + k, c.set(BUSH_TINTS[b.tone][(i + k) % 3]));
       }
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [spots]);
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, spots.length * 3]} castShadow receiveShadow>
-      <icosahedronGeometry args={[0.9, 1]} />
-      <meshStandardMaterial roughness={0.9} />
-    </instancedMesh>
-  );
+  return <instancedMesh ref={ref} args={[geometry, material, spots.length * 2]} castShadow receiveShadow />;
 }
 
 function CampHost() {
@@ -188,17 +197,15 @@ export function WildsScene() {
   const [cx, cz] = CAMPGROUND.at;
   return (
     <group name="South-west woods">
-      <Walkway points={CAMP_TRAIL} width={3} color="#8a6f4e" lift={0.06} />
+      <Walkway points={CAMP_TRAIL} width={3.4} look="trail" lift={0.06} />
       {CREEKS.map((c, i) => (
         <group key={i}>
-          <Walkway points={c} width={CREEK_WIDTH + 2.2} color="#6f7f5a" lift={0.05} />
-          <Walkway points={c} width={CREEK_WIDTH} color="#4f8fa1" lift={0.09} />
+          <Walkway points={c} width={CREEK_WIDTH + 3.2} look="bank" lift={0.05} />
+          <Walkway points={c} width={CREEK_WIDTH} look="water" lift={0.09} />
         </group>
       ))}
       {/* The clearing: trodden earth round the fire. */}
-      <mesh position={[cx, groundAt(cx, cz) + 0.04, cz]} rotation={[-Math.PI / 2, 0, 0]} material={mat("#7d6a4c", { rough: 1 })} receiveShadow>
-        <circleGeometry args={[9, 28]} />
-      </mesh>
+      <mesh position={[cx, groundAt(cx, cz) + 0.04, cz]} geometry={CLEARING} material={walkMaterial("trail")} receiveShadow renderOrder={1} />
       <Campfire />
       {TENTS.map((t, i) => <Tent key={i} t={t} />)}
       {PICNIC_TABLES.map((p, i) => <PicnicTable key={i} p={p} />)}
@@ -206,13 +213,13 @@ export function WildsScene() {
         {[0, 1, 2, 3, 4, 5].map((i) => {
           const row = i < 3 ? 0 : i < 5 ? 1 : 2, k = i < 3 ? i : i < 5 ? i - 3 : 0;
           return (
-            <mesh key={i} position={[0, 0.24 + row * 0.4, (k - (row === 0 ? 1 : row === 1 ? 0.5 : 0)) * 0.44]} rotation={[0, 0, Math.PI / 2]} material={mat("#7a5532", { rough: 0.9 })} castShadow>
+            <mesh key={i} position={[0, 0.24 + row * 0.4, (k - (row === 0 ? 1 : row === 1 ? 0.5 : 0)) * 0.44]} rotation={[0, 0, Math.PI / 2]} material={bark()} castShadow>
               <cylinderGeometry args={[0.21, 0.21, 2.4, 10]} />
             </mesh>
           );
         })}
         {/* Chopping stump with the axe in it. */}
-        <mesh position={[1.9, 0.3, 0.4]} material={mat("#6b4a2c", { rough: 0.9 })} castShadow><cylinderGeometry args={[0.36, 0.4, 0.6, 12]} /></mesh>
+        <mesh position={[1.9, 0.3, 0.4]} material={bark()} castShadow><cylinderGeometry args={[0.36, 0.4, 0.6, 12]} /></mesh>
         <B size={[0.05, 0.7, 0.05]} position={[1.9, 0.85, 0.4]} rotation={[0.35, 0, 0.2]} color="#8a6038" />
         <B size={[0.04, 0.16, 0.24]} position={[1.85, 0.62, 0.32]} rotation={[0.35, 0, 0.2]} color="#9aa3ab" />
       </group>
@@ -226,8 +233,8 @@ export function WildsScene() {
       {/* Summit cairn and flag. */}
       <group position={at(SUMMIT)} name="Summit">
         {[0.9, 0.7, 0.5, 0.32].map((r, i) => (
-          <mesh key={i} position={[0, 0.3 + i * 0.42, 0]} scale={[r, 0.32, r]} rotation={[0, i, 0]} material={mat("#9a8c79", { rough: 0.95 })} castShadow>
-            <dodecahedronGeometry args={[1, 0]} />
+          <mesh key={i} position={[0, 0.3 + i * 0.42, 0]} scale={[r, 0.32, r]} rotation={[0, i, 0]} material={boulderMaterial()} castShadow>
+            <dodecahedronGeometry args={[1, 1]} />
           </mesh>
         ))}
         <B size={[0.05, 2.4, 0.05]} position={[0, 2.6, 0]} color="#d8d6cf" />

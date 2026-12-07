@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Lot } from "@/lib/models/community";
 import { Acc, MAT_KEYS, type MatKey } from "./builder";
 import { housePlans, variantKey, type HousePlan } from "./assign";
 import { buildSingle, gardenSpots } from "./single";
 import { leafMaterial, WIND } from "../world/Vegetation";
+import { shrubGeometry } from "../world/natureGeometry";
 import { buildTownUnit } from "./town";
 import { farHide, houseMaterial, MAX_CHUNKS } from "./materials";
 import { useQuality } from "../render/quality";
@@ -262,28 +262,9 @@ export function CaivanHomes({ allLots, states }: { allLots: Lot[]; states: Map<s
 }
 
 /** A shrub: a small cloud of leaf cards with normals pointing out from its centre (so it shades like a bush, not a ball). */
-function shrubGeometry() {
-  let seed = 9;
-  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const cards: THREE.BufferGeometry[] = [];
-  const centre = new THREE.Vector3(0, 0.5, 0);
-  for (let i = 0; i < 18; i++) {
-    const card = new THREE.PlaneGeometry(0.75, 0.75);
-    const u = r() * 2 - 1, a = r() * Math.PI * 2, rr = Math.cbrt(r()) * 0.55;
-    const p = new THREE.Vector3(Math.sqrt(1 - u * u) * Math.cos(a) * rr * 1.2, Math.abs(u) * rr * 0.8, Math.sqrt(1 - u * u) * Math.sin(a) * rr * 1.2).add(centre);
-    card.lookAt(new THREE.Vector3(r() - 0.5, r() - 0.3, r() - 0.5));
-    card.translate(p.x, p.y, p.z);
-    const pos = card.getAttribute("position"), nor = card.getAttribute("normal");
-    for (let k = 0; k < pos.count; k++) {
-      const v = new THREE.Vector3(pos.getX(k), pos.getY(k), pos.getZ(k)).sub(centre).normalize();
-      nor.setXYZ(k, v.x, v.y * 0.8 + 0.25, v.z);
-    }
-    cards.push(card);
-  }
-  return mergeGeometries(cards, false)!;
-}
 
-const SHRUB_TINTS = ["#4d7a30", "#3c6a2a", "#5f8a35", "#6e3a35", "#879f3a", "#2f5a2c"];
+/** Multiplied into the scanned leaves: boxwood and yew greens, a yellower spirea, a burgundy barberry. */
+const SHRUB_TINTS = ["#ffffff", "#dfe8d6", "#f3efcf", "#c99a8e", "#fbf6d6", "#d2ddca"];
 
 /** Foundation plantings in every finished home's front beds (one instanced mesh). */
 function GardenShrubs({ placed }: { placed: Placed[] }) {

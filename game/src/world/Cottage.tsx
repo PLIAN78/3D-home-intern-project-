@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { logs, metricBox, seamRoof } from "../render/architecture";
-import { glass, groundAsphalt, groundDirt, lumber, mat } from "../render/materials";
+import { glass, groundAsphalt, groundDirt, lumber, mat, roadPaint } from "../render/materials";
 import { COTTAGE, COTTAGE_ROAD, COTTAGE_Y, COUNTRY_ROADS, groundAt, roadSurfaceAt, type CountryRoad } from "./terrain";
 import { B } from "./props";
 
@@ -145,7 +145,7 @@ function CountryRoadMesh({ road, index }: { road: CountryRoad; index: number }) 
     <group name={road.name}>
       <mesh geometry={geo.shoulder} material={groundDirt()} receiveShadow />
       <mesh geometry={geo.road} material={asphalt} receiveShadow />
-      {geo.lines.centre && <mesh geometry={geo.lines.centre} material={mat("#e9b62a", { rough: 0.6 })} />}
+      {geo.lines.centre && <mesh geometry={geo.lines.centre} material={roadPaint("#e0ad2a")} />}
       {geo.lines.edges && <mesh geometry={geo.lines.edges} material={mat("#eeeeea", { rough: 0.6 })} />}
     </group>
   );

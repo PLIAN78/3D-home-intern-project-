@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body style="margin:0;background:#888">
+<script type="module">
+/**
+ * Foliage bake page (run by bake-foliage.mjs in headless Chrome): loads a
+ * Poly Haven tree or sapling and renders orthographic crops of its foliage,
+ * with a transparent background, as a colour pass (albedo, darkened with
+ * depth into the crown) and a normal pass (view-space = the card's tangent
+ * space). window.bake(spec) resolves to PNG data URLs.
+ */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const tl = new THREE.TextureLoader();
+
+async function load(url, alphaUrl) {
+  const gltf = await new GLTFLoader().loadAsync(url);
+  const alpha = alphaUrl ? await tl.loadAsync(alphaUrl) : null;
+  if (alpha) alpha.flipY = false;
+  const parts = [];
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    // Multi-material meshes: three splits primitives into groups/children already (one material each).
+    parts.push({ mesh: o, mat: mats[0] });
+  });
+  return { scene: gltf.scene, parts, alpha };
+}
+
+/** Colour pass: albedo, with leaves deeper in the crop (further from the camera) darker, like self-shadowing. */
+function colourMaterial(src, alpha, near, far) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { map: { value: src.map }, alphaMap: { value: alpha }, uNear: { value: near }, uFar: { value: far }, uTint: { value: new THREE.Color(1, 1, 1) } },
+    vertexShader: `varying vec2 vUv; varying float vDepth; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D map; uniform sampler2D alphaMap; uniform float uNear, uFar; varying vec2 vUv; varying float vDepth;
+      void main(){
+        vec4 c = texture2D(map, vUv);
+        #ifdef USE_ALPHA
+        if (texture2D(alphaMap, vUv).r < 0.5) discard;
+        #endif
+        float t = clamp((vDepth - uNear) / max(0.001, uFar - uNear), 0.0, 1.0);
+        vec3 col = c.rgb * mix(1.0, 0.55, t);
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide,
+  });
+  if (alpha) m.defines.USE_ALPHA = "";
+  return m;
+}
+
+function normalMaterial(src, alpha) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { alphaMap: { value: alpha }, normalMap: { value: src.normalMap } },
+    vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vViewPos; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vViewPos = mv.xyz; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D alphaMap; varying vec2 vUv; varying vec3 vN; varying vec3 vViewPos;
+      void main(){
+        #ifdef USE_ALPHA
+        if (texture2D(alphaMap, vUv).r < 0.5) discard;
+        #endif
+        vec3 n = normalize(vN);
+        if (!gl_FrontFacing) n = -n;
+        if (n.z < 0.0) n = -n; // leaves are thin: light the side facing the camera
+        gl_FragColor = vec4(n * 0.5 + 0.5, 1.0);
+      }`,
+    side: THREE.DoubleSide,
+  });
+  if (alpha) m.defines.USE_ALPHA = "";
+  return m;
+}
+
+const cache = {};
+window.bake = async (spec) => {
+  const key = spec.model;
+  if (!cache[key]) cache[key] = await load(spec.model, spec.alpha);
+  const { scene, parts, alpha } = cache[key];
+  const size = spec.size;
+  renderer.setSize(size, size);
+  const out = {};
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
+  const s = new THREE.Scene();
+  s.add(scene);
+  for (const pass of ["color", "normal"]) {
+    for (const p of parts) {
+      const isLeaf = spec.leaf.test ? spec.leaf.test(p.mat.name) : new RegExp(spec.leaf).test(p.mat.name);
+      const hide = spec.hide && new RegExp(spec.hide).test(p.mat.name);
+      p.mesh.visible = !hide;
+      const a = isLeaf ? alpha : null;
+      p.mesh.material = pass === "color" ? colourMaterial(p.mat, a, 0, 1) : normalMaterial(p.mat, a);
+    }
+    const cells = [];
+    for (const v of spec.views) {
+      const [cx, cy, cz] = v.target, half = v.half;
+      const dir = new THREE.Vector3(Math.sin(v.yaw) * Math.cos(v.pitch ?? 0), Math.sin(v.pitch ?? 0), Math.cos(v.yaw) * Math.cos(v.pitch ?? 0));
+      cam.position.set(cx + dir.x * 20, cy + dir.y * 20, cz + dir.z * 20);
+      cam.up.set(0, 1, 0);
+      cam.lookAt(cx, cy, cz);
+      cam.left = -half; cam.right = half; cam.top = half; cam.bottom = -half;
+      cam.near = 20 - (v.depth ?? half); cam.far = 20 + (v.depth ?? half);
+      cam.updateProjectionMatrix();
+      for (const p of parts) if (p.mesh.material.uniforms?.uNear) { p.mesh.material.uniforms.uNear.value = cam.near; p.mesh.material.uniforms.uFar.value = cam.far; }
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(s, cam);
+      cells.push(renderer.domElement.toDataURL("image/png"));
+    }
+    out[pass] = cells;
+  }
+  return out;
+};
+window.ready = true;
+</script>
+</body>
+</html>

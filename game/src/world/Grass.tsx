@@ -292,9 +292,10 @@ export function Grass() {
         .replace(
           "#include <color_fragment>",
           `#include <color_fragment>
-          // Linear-space colours (≈ sRGB #2b4416 → #86a03e at the tips, some drier blades).
-          vec3 base = mix(vec3(0.05, 0.12, 0.016), vec3(0.07, 0.14, 0.02), vTint);
-          vec3 tip = mix(vec3(0.19, 0.34, 0.05), vec3(0.34, 0.34, 0.08), vTint * vTint * vTint);
+          // Linear-space colours, matched to the scanned lawn and meadow (≈ sRGB #2d3f1c at the root →
+          // #6a8b3e at the tips), with some blades dried to straw (#a39a62).
+          vec3 base = mix(vec3(0.026, 0.05, 0.012), vec3(0.04, 0.056, 0.017), vTint);
+          vec3 tip = mix(vec3(0.14, 0.25, 0.05), vec3(0.36, 0.32, 0.12), vTint * vTint * vTint);
           diffuseColor.rgb = mix(base, tip, vColor.r);`,
         );
     };

@@ -6,7 +6,7 @@ import { buildSite } from "@/components/viewer/CommunityScene";
 import type { Community } from "@/lib/models/community";
 import { brick, metricBox, panel, shopGlass, windowGlass } from "../render/architecture";
 import { Decal } from "../render/decal";
-import { chrome, concreteSurface, groundAsphalt, groundConcrete, groundGrass, mat } from "../render/materials";
+import { chrome, concreteSurface, groundAsphalt, groundConcrete, groundGrass, mat, roadPaint } from "../render/materials";
 import { waterNormalMap } from "../render/textures";
 import { runtime } from "../core/runtime";
 import { Human, TOWNSFOLK } from "../models/human";
@@ -108,8 +108,8 @@ function Markings() {
   }, []);
   return (
     <>
-      {geo.yellow && <mesh geometry={geo.yellow} material={mat("#e9b62a", { rough: 0.6 })} receiveShadow />}
-      {geo.white && <mesh geometry={geo.white} material={mat("#f2f2ee", { rough: 0.6 })} receiveShadow />}
+      {geo.yellow && <mesh geometry={geo.yellow} material={roadPaint("#e0ad2a")} receiveShadow />}
+      {geo.white && <mesh geometry={geo.white} material={roadPaint("#ecebe4")} receiveShadow />}
     </>
   );
 }

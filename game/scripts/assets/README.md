@@ -54,3 +54,18 @@ The game decodes KTX2 with three.js's Basis transcoder (copied to `game/public/b
 ## Surface textures
 
 `node textures.mjs [--only id,id]` builds the tiling house and street textures listed in `game/assets-src/textures.source.json` from Poly Haven 2K originals in `game/assets-raw/textures/polyhaven/<asset>/` (`<asset>_{diff,nor_gl,arm}_2k.jpg`, plus Poly Haven's `meta.json` with the authors). Output: `game/public/textures/<id>/{color,normal,arm}.ktx2`, `game/src/render/textures.json`, and the textures section of `CREDITS.md`. Tinted textures are colour-neutralised to mid grey so the game can multiply in each house's colours.
+
+## Foliage
+
+`node bake-foliage.mjs [--chrome <path>] [--toktx <path>]` renders the leaf-card atlases from two Poly Haven scanned trees: Tree Small 02's leafy twigs (broadleaf) and Fir Sapling's needle sprays (conifer). It serves the repo over HTTP, opens `bake/foliage.html` in headless Chrome and takes four orthographic close-ups of each tree. Each close-up becomes one cell of a 2×2 atlas:
+
+- **Colour with alpha.** Leaves deeper in the crown are darker. The colour under transparent texels is filled from the nearest leaves, so mip-mapped crowns don't darken in the distance.
+- **Normal map.** The leaves' own orientation, in the card's tangent space.
+
+Cell edges fade out on a noisy circle so the cards read as clumps. Output: `game/public/textures/foliage/<kind>/{color,normal}.ktx2` (UASTC) and the `foliage` section of `game/src/render/textures.json`.
+
+The models go in `game/assets-raw/nature/ph-nature/models/<name>/` as Poly Haven's glTF downloads. Tree Small 02's leaves need an alpha mask: make `textures/tree_small_02_leaves_alpha.png` from the leaf texture's black background (black → transparent).
+
+## Sky
+
+The sky (`game/public/textures/sky/sky-{4k,2k}.jpg`) is Poly Haven's "Kloofendal 48d Partly Cloudy (Pure Sky)", from its 8K tonemapped JPG. Only the upper hemisphere and 4° below the horizon are kept, downscaled to 4096 and 2048 wide. `src/render/sky.ts` records where the sun is in the photo (`SKY_SUN`), so the game can turn the sky until that sun lines up with the light.

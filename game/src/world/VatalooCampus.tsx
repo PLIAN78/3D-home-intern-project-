@@ -3,7 +3,7 @@ import type {ReactNode} from "react";
 import * as THREE from "three";
 import {B,Windows,Sign} from "./props";
 import {Decal} from "../render/decal";
-import {concreteSurface,groundAsphalt,groundConcrete,mat} from "../render/materials";
+import {concreteSurface,groundAsphalt,groundConcrete,mat, roadPaint } from "../render/materials";
 import {Walkway} from "./Walkways";
 import type {Point} from "./v6";
 import {CAMPUS_BUILDINGS,CAMPUS_WALKWAYS,COLUMBIA_Z,CREEK_WIDTH,LAUREL_CREEK,PLAZA_POLYGON,PONDS,RING_DIMS,RING_JUNCTIONS,RING_LENGTH,RING_LENGTHS,RING_POINTS,SKYBRIDGE,SKYBRIDGES,toWing,type CampusBuilding,type CampusWing} from "./campus";
@@ -74,8 +74,8 @@ function Flat({poly,color,y,rough=.85,metal=0}:{poly:Point[];color:string;y:numb
 /** Laurel Creek and its ponds: water ribbons with muddy banks. */
 function Creek(){
  return <group name="Laurel Creek">
-  <Walkway points={LAUREL_CREEK} width={CREEK_WIDTH+3} color="#6f7f5a" lift={.04}/>
-  <Walkway points={LAUREL_CREEK} width={CREEK_WIDTH} color="#4f8fa1" lift={.07}/>
+  <Walkway points={LAUREL_CREEK} width={CREEK_WIDTH+3.4} look="bank" lift={.04}/>
+  <Walkway points={LAUREL_CREEK} width={CREEK_WIDTH} look="water" lift={.07}/>
   {PONDS.map((p,i)=><group key={i}><Flat poly={p.map(([x,z])=>{const c=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);return [c[0]+(x-c[0])*1.08,c[1]+(z-c[1])*1.08] as Point;})} color="#6f7f5a" y={.045}/><Flat poly={p} color="#4f8fa1" y={.075} rough={.15} metal={.1}/></group>)}
  </group>;
 }
@@ -167,7 +167,7 @@ function RingRoad(){
   <mesh geometry={g.asphalt} material={groundAsphalt()} receiveShadow/>
   <mesh geometry={g.curb} material={concreteSurface()} receiveShadow/>
   <mesh geometry={g.walk} material={groundConcrete()} receiveShadow/>
-  <mesh geometry={g.dash} material={mat("#e9b62a",{rough:.6})} receiveShadow/>
+  <mesh geometry={g.dash} material={roadPaint("#e0ad2a")} receiveShadow/>
  </group>;
 }
 

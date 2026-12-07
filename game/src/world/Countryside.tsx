@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { groundHills, mat } from "../render/materials";
-import { mountainHeight } from "./wilds";
+import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { groundHills, mat, setHillsWoods, roadPaint } from "../render/materials";
+import { MOUNTAIN, mountainHeight } from "./wilds";
+import { noise3, woodsDensity } from "./natureGeometry";
 import { HAZE } from "./Environment";
 import { CAIVAN_RIDGE } from "./map";
-import { fbm, FLAT_HALF, naturalHeight, PLAY_HALF, TERRAIN_STEP, terrainHeight } from "./terrain";
+import { CAMP_WOODLOT, fbm, FLAT_HALF, HILL_TREES, naturalHeight, PLAY_HALF, TERRAIN_STEP, terrainHeight } from "./terrain";
 
 /**
  * The land around the community: the drivable hills out to the edge of the
@@ -109,11 +110,21 @@ function hash(x: number, z: number) {
   return s - Math.floor(s);
 }
 
-/** Far woodland beyond the playable hills: cheap clustered canopies, only ever seen from afar. */
+/**
+ * Far woodland beyond the playable hills, only ever seen from a distance:
+ * clustered canopies, each a lumpy blob coloured like a real stand of trees
+ * (hardwood greens, dark spruce, the odd yellowing birch), shaded darker
+ * underneath and in the hollows between clumps.
+ */
+const FOREST_TONES = ["#4d6b31", "#58763a", "#425f2c", "#2f4a2c", "#34502f", "#5e7a3c", "#6d7a3a", "#3b5a33"];
 function forestGeometry() {
   const parts: THREE.BufferGeometry[] = [];
-  const blob = new THREE.IcosahedronGeometry(1, 1);
+  const sphere = new THREE.IcosahedronGeometry(1, 1);
+  sphere.deleteAttribute("normal");
+  sphere.deleteAttribute("uv");
+  const blob = mergeVertices(sphere);
   const rand = (i: number) => hash(i * 1.7, i * 3.3);
+  const tone = new THREE.Color(), v = new THREE.Vector3();
   for (let i = 0; i < 3200; i++) {
     const a = rand(i) * Math.PI * 2;
     const r = PLAY_HALF + 40 + Math.pow(rand(i + 1000), 0.7) * 1300;
@@ -122,15 +133,51 @@ function forestGeometry() {
     if (Math.max(Math.abs(x), Math.abs(z)) < PLAY_HALF + 30) continue;
     if (fbm(x * 0.004 + 7, z * 0.004) < 0.47) continue;
     const s = 5 + rand(i + 2000) * 6;
+    const conifer = rand(i + 4000) < 0.3;
     const g = blob.clone();
+    const pos = g.getAttribute("position");
+    const col = new Float32Array(pos.count * 3);
+    tone.set(FOREST_TONES[Math.floor(rand(i + 5000) * FOREST_TONES.length)]);
+    for (let k = 0; k < pos.count; k++) {
+      v.fromBufferAttribute(pos, k);
+      // Lumpy crowns: clumps pushed out, hollows pulled in; conifers taper to a point.
+      const bump = noise3(v.x * 2.2 + i, v.y * 2.2, v.z * 2.2) - 0.5;
+      v.multiplyScalar(1 + bump * 0.45);
+      if (conifer) {
+        const t = (v.y + 1) / 2;
+        v.x *= 1.05 - t * 0.75;
+        v.z *= 1.05 - t * 0.75;
+        v.y *= 1.4;
+      }
+      pos.setXYZ(k, v.x, v.y, v.z);
+      const shade = (0.55 + 0.45 * Math.min(1, Math.max(0, (v.y + 1) / 2))) * (0.8 + bump * 0.6);
+      col[k * 3] = tone.r * shade;
+      col[k * 3 + 1] = tone.g * shade;
+      col[k * 3 + 2] = tone.b * shade;
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     g.scale(s, s * (1.1 + rand(i + 3000) * 0.5), s);
     g.translate(x, naturalHeight(x, z) + mountainHeight(x, z) + s * 0.8, z);
+    g.computeVertexNormals();
     parts.push(g);
   }
   return mergeGeometries(parts, false) ?? new THREE.BufferGeometry();
 }
+const FOREST_MATERIAL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.6 });
+
+/** Half-width of the woods map (metres), and its resolution. */
+const WOODS_HALF = 1100, WOODS_RES = 512;
+
+function woodsTexture() {
+  const t = new THREE.DataTexture(woodsDensity([...HILL_TREES, ...CAMP_WOODLOT], WOODS_HALF, WOODS_RES), WOODS_RES, WOODS_RES);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.needsUpdate = true;
+  return t;
+}
 
 export function Countryside() {
+  useMemo(() => setHillsWoods(woodsTexture(), WOODS_HALF, { x: MOUNTAIN.at[0], z: MOUNTAIN.at[1], summit: 55 }), []);
   const hills = useMemo(() => hillGridGeometry(), []);
   const horizon = useMemo(() => horizonGeometry(), []);
   const forest = useMemo(() => forestGeometry(), []);
@@ -138,7 +185,7 @@ export function Countryside() {
     <group name="Countryside">
       <mesh geometry={hills} material={groundHills()} receiveShadow />
       <mesh geometry={horizon} material={groundHills()} receiveShadow />
-      <mesh geometry={forest} material={mat("#3f5a2c", { rough: 0.95 })} />
+      <mesh geometry={forest} material={FOREST_MATERIAL} />
       {/* Far horizon band, so the sky never meets bare ground */}
       <mesh position={[0, -2, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mat(HAZE, { rough: 1 })}>
         <ringGeometry args={[OUTER - 10, OUTER * 3, 64]} />
@@ -171,6 +218,6 @@ export function RoadMarkings() {
     return mergeGeometries(parts, false);
   }, []);
   if (!geo) return null;
-  return <mesh geometry={geo} material={mat("#e9b62a", { rough: 0.6 })} receiveShadow />;
+  return <mesh geometry={geo} material={roadPaint("#e0ad2a")} receiveShadow />;
 }
 

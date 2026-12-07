@@ -320,8 +320,164 @@
     ],
     "license": "CC0"
    }
+  },
+  "bark-broadleaf": {
+   "path": "textures/bark-broadleaf/",
+   "metres": 1,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 257436,
+    "normal": 1228477,
+    "arm": 216565
+   },
+   "about": "Bark on broadleaf trunks",
+   "source": {
+    "name": "Bark Brown 02",
+    "page": "https://polyhaven.com/a/bark_brown_02",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "bark-conifer": {
+   "path": "textures/bark-conifer/",
+   "metres": 2,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 230911,
+    "normal": 1228938,
+    "arm": 189506
+   },
+   "about": "Bark on conifers",
+   "source": {
+    "name": "Pine Bark",
+    "page": "https://polyhaven.com/a/pine_bark",
+    "authors": [
+     "Dimitrios Savva"
+    ],
+    "license": "CC0"
+   }
+  },
+  "forest-floor": {
+   "path": "textures/forest-floor/",
+   "metres": 2,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 263589,
+    "normal": 1302220,
+    "arm": 214858
+   },
+   "about": "Leaf litter and moss under the woods",
+   "source": {
+    "name": "Forest Ground 01",
+    "page": "https://polyhaven.com/a/forrest_ground_01",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "concrete-worn": {
+   "path": "textures/concrete-worn/",
+   "metres": 3,
+   "tint": true,
+   "size": 1024,
+   "bytes": {
+    "color": 199071,
+    "normal": 540008,
+    "arm": 170561
+   },
+   "about": "Weathered concrete: sidewalks, driveways, curbs, walls and the north-shore paving",
+   "source": {
+    "name": "Concrete Floor Worn 001",
+    "page": "https://polyhaven.com/a/concrete_floor_worn_001",
+    "authors": [
+     "Dimitrios Savva",
+     "Rico Cilliers"
+    ],
+    "license": "CC0"
+   }
+  },
+  "fields": {
+   "path": "textures/fields/",
+   "metres": 15,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 247071,
+    "normal": 1228734,
+    "arm": 210011
+   },
+   "about": "Grassland seen from a distance: the hills and fields",
+   "source": {
+    "name": "Aerial Grass Rock",
+    "page": "https://polyhaven.com/a/aerial_grass_rock",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
+  },
+  "rock-ground": {
+   "path": "textures/rock-ground/",
+   "metres": 3,
+   "tint": false,
+   "size": 1024,
+   "bytes": {
+    "color": 255085,
+    "normal": 1302417,
+    "arm": 222932
+   },
+   "about": "Stony ground on steep slopes and the summit; boulders",
+   "source": {
+    "name": "Rock Ground 02",
+    "page": "https://polyhaven.com/a/rock_ground_02",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "license": "CC0"
+   }
   }
  },
  "generated": "by scripts/assets/textures.mjs from assets-src/textures.source.json; do not edit",
- "neutral": 0.5
+ "neutral": 0.5,
+ "foliage": {
+  "broadleaf": {
+   "path": "textures/foliage/broadleaf/",
+   "cells": 2,
+   "bytes": {
+    "color": 2395354,
+    "normal": 2476630
+   },
+   "source": {
+    "name": "Tree Small 02",
+    "page": "https://polyhaven.com/a/tree_small_02",
+    "authors": [
+     "Rico Cilliers"
+    ],
+    "license": "CC0"
+   }
+  },
+  "conifer": {
+   "path": "textures/foliage/conifer/",
+   "cells": 2,
+   "bytes": {
+    "color": 1648185,
+    "normal": 1663330
+   },
+   "source": {
+    "name": "Fir Sapling",
+    "page": "https://polyhaven.com/a/fir_sapling",
+    "authors": [
+     "Rob Tuytel",
+     "Rico Cilliers"
+    ],
+    "license": "CC0"
+   }
+  }
+ }
 }

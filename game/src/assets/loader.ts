@@ -15,10 +15,17 @@ import { assetEntry, lodUrl, type AssetEntry } from "./catalog";
 const ktx2 = new KTX2Loader().setTranscoderPath(import.meta.env.BASE_URL + "basis/");
 const gltf = new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
 let ready = false;
+let markReady: () => void = () => {};
+/** Resolves once the transcoder knows the GPU (KTX2Loader refuses to load before that). */
+const supportKnown = new Promise<void>((resolve) => (markReady = resolve));
 
-/** A KTX2 (Basis) texture from the game's own files, through the shared transcoder. */
+/**
+ * A KTX2 (Basis) texture from the game's own files, through the shared
+ * transcoder. Materials ask for their textures as soon as they're made, often
+ * before the renderer exists, so the request waits for initAssetLoader.
+ */
 export function loadKtx2(url: string): Promise<THREE.CompressedTexture> {
-  return ktx2.loadAsync(url) as Promise<THREE.CompressedTexture>;
+  return supportKnown.then(() => ktx2.loadAsync(url) as Promise<THREE.CompressedTexture>);
 }
 
 /** Called once with the renderer, so KTX2 picks the GPU's best compressed format. */
@@ -26,6 +33,7 @@ export function initAssetLoader(renderer: THREE.WebGLRenderer) {
   if (ready) return;
   ktx2.detectSupport(renderer);
   ready = true;
+  markReady();
 }
 
 interface Slot {

@@ -7,7 +7,7 @@ Everything in *Caivan: Build It!* is free to use, modify and ship.
 | Asset | Source | Licence |
 | --- | --- | --- |
 | "Park" HDRI (sky lighting and reflections) | [Poly Haven](https://polyhaven.com/), bundled by [`@pmndrs/assets`](https://github.com/pmndrs/assets) | CC0 |
-| All textures (grass, asphalt, concrete, dirt, bark, lumber, siding, shingles, OSB, brick, logs, standing-seam metal, shop interiors, water ripples, leaf cards) | Generated in code: `src/render/textures.ts`, `src/render/architecture.ts` | Part of this repo |
+| Painted textures (lumber, OSB, logs, standing-seam metal, shop interiors, water ripples; and the grass, asphalt, concrete, dirt, bark and leaf cards shown until the scanned ones load) | Generated in code: `src/render/textures.ts`, `src/render/architecture.ts` | Part of this repo |
 | Models not yet replaced by the asset library (vehicles, buildings, animals, trees, street furniture), and the stand-ins shown while models load and with `?classic` | Built in code: `src/models/`, `src/world/` | Part of this repo |
 | Interface icons | Drawn as SVG in code: `src/ui/icons.tsx` | Part of this repo |
 | Map | Painted in code from the game's own map data: `src/ui/mapRender.ts` | Part of this repo |
@@ -53,7 +53,21 @@ Photo-scanned tiling textures from Poly Haven, all CC0, processed by `scripts/as
 | Brown Mud Dry | Rob Tuytel | CC0 | dirt: Graded soil on construction lots | https://polyhaven.com/a/brown_mud_dry |
 | Leafy Grass | Charlotte Baglioni | CC0 | lawn: Lawn | https://polyhaven.com/a/leafy_grass |
 | Gravel Floor 02 | Jenelle van Heerden, Dimitrios Savva | CC0 | gravel: Gravel | https://polyhaven.com/a/gravel_floor_02 |
+| Bark Brown 02 | Rob Tuytel | CC0 | bark-broadleaf: Bark on broadleaf trunks | https://polyhaven.com/a/bark_brown_02 |
+| Pine Bark | Dimitrios Savva | CC0 | bark-conifer: Bark on conifers | https://polyhaven.com/a/pine_bark |
+| Forest Ground 01 | Rob Tuytel | CC0 | forest-floor: Leaf litter and moss under the woods | https://polyhaven.com/a/forrest_ground_01 |
+| Concrete Floor Worn 001 | Dimitrios Savva, Rico Cilliers | CC0 | concrete-worn: Weathered concrete: sidewalks, driveways, curbs, walls and the north-shore paving | https://polyhaven.com/a/concrete_floor_worn_001 |
+| Aerial Grass Rock | Rob Tuytel | CC0 | fields: Grassland seen from a distance: the hills and fields | https://polyhaven.com/a/aerial_grass_rock |
+| Rock Ground 02 | Rob Tuytel | CC0 | rock-ground: Stony ground on steep slopes and the summit; boulders | https://polyhaven.com/a/rock_ground_02 |
 <!-- textures:end -->
+
+## Trees and sky
+
+| Asset | Author | Licence | Used for | Source |
+| --- | --- | --- | --- | --- |
+| Tree Small 02 | Rico Cilliers | CC0 | Broadleaf foliage: leafy twigs rendered into the leaf-card atlas (`scripts/assets/bake-foliage.mjs`) | https://polyhaven.com/a/tree_small_02 |
+| Fir Sapling | Rob Tuytel, Rico Cilliers | CC0 | Conifer foliage: needle sprays rendered into the leaf-card atlas | https://polyhaven.com/a/fir_sapling |
+| Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal, Jarod Guest | CC0 | The sky you see (upper hemisphere, cropped and downscaled) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
 
 <!-- audio:start -->
 ## Music and sounds
