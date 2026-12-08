@@ -7,8 +7,8 @@ import data from "./catalog.json";
  * assets-src/catalog.source.json; nothing here is fetched from a third party at
  * play time (the files live in public/models and ship with the game).
  */
-export type AssetCategory = "people" | "vehicles" | "houses" | "buildings" | "props" | "nature" | "interiors" | "rail" | "aviation" | "water";
-export type AssetKind = "static" | "skinned" | "vehicle" | "clips";
+export type AssetCategory = "people" | "vehicles" | "animals" | "houses" | "buildings" | "props" | "nature" | "interiors" | "rail" | "aviation" | "water";
+export type AssetKind = "static" | "skinned" | "vehicle" | "animal" | "clips";
 
 export interface AssetLod {
   /** Path under the game's base URL. */

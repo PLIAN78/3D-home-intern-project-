@@ -87,3 +87,16 @@ The sky (`game/public/textures/sky/sky-{4k,2k}.jpg`) is Poly Haven's "Kloofendal
 `seat` is where the seated driver's hips go, in the finished car's frame.
 
 `node car-photos.mjs --url <dev server>` takes the Ridge Motors photos (`public/ui/cars/<vehicle>.webp`). Run it against `npm run game`, because it uses the dev build's test handle.
+
+## Animals
+
+`node animals.mjs [--only id,id] [--toktx <path>]` builds the animals listed in `game/assets-src/animals.source.json` from the Sketchfab "Autoconverted format (glb)" downloads in `game/assets-raw/animals/`. Each is a rigged, animated model. For each one it:
+
+1. **Fixes materials.** Specular-glossiness becomes metal-roughness. Fur and hide become matte (no metal, roughness 0.85); materials matching `shiny` (eyes, noses, horseshoes) keep their own.
+2. **Fixes the rig for three.js.** It moves skinned meshes to the scene root with no transform, and rewrites nodes mirrored on every axis as an x-only mirror (they drew upside down).
+3. **Keeps the clips the game uses.** `clips` maps the roles idle, walk, trot, run and eat to the source's clip names. It renames each clip to its role, takes its root motion out (recording how far it travels), and drops the other clips with their keyframes.
+4. **Trims.** `drop` removes nodes by name and `dropMaterials` removes parts by material (fur cards, teeth). It keeps only the UV sets the materials use. `recolor` repaints a texture's hue.
+5. **Simplifies and compresses.** It simplifies to `triangles`, writes KTX2 textures of at most `texture` px (1024 by default) and compresses the meshes.
+6. **Records it.** Output: `public/models/animals/<id>.glb`, with a catalog entry (category "animals", kind "animal") that holds the roles, clips, size and seat.
+
+The game sizes each model at load time (`src/models/animalModels.tsx`): it poses the idle, turns the model to face +x from `forward`, scales it to `size` (length nose to tail, or height) and puts its feet on y = 0. It picks the clip nearest the animal's speed and matches the legs to the ground (`speeds`, or the clip's root motion). A model without a walk clip gets a procedural `gait` on its leg bones. `seat` is where a rider's hips go, in the sized model's frame.

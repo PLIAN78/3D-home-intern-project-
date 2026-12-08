@@ -57,6 +57,7 @@ for (const as of groups.values()) {
   block += `| ${name} | ${a.creatorUrl ? `[${a.creator}](${a.creatorUrl})` : a.creator} | ${a.license} | ${a.source} |\n`;
 }
 block += `\nThe cars are changed for the game: resized to its vehicles, simplified, split into body and wheels, and some repainted.\n`;
+block += `\nThe animals are changed for the game: resized to their species, simplified, with fewer animations; the red fox is a recoloured fennec fox, without its fur cards.\n`;
 block += `\nThe people are generated with [Ara 3D Gen](https://github.com/olatunde85/3d-gen) (MIT) from MakeHuman's CC0 assets; their animations are from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) (free to use, not to be resold on its own; created with funding from NSF EIA-0196217).\n${end}`;
 const out = credits.includes(start) ? credits.replace(new RegExp(`${start}[\\s\\S]*${end}`), block) : credits.replace("## Libraries", block + "\n\n## Libraries");
 writeFileSync(creditsFile, out);

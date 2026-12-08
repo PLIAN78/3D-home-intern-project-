@@ -20,6 +20,14 @@ Everything in *Caivan: Build It!* is free to use, modify and ship.
 
 | Model | Creator | Licence | Source |
 | --- | --- | --- | --- |
+| Realistic Animated Bear 3D Model | [WildMesh 3D](https://sketchfab.com/WildMesh_3D) | CC-BY-4.0 | https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1 |
+| Realistic Animated Doe 3D Model | [WildMesh 3D](https://sketchfab.com/WildMesh_3D) | CC-BY-4.0 | https://sketchfab.com/3d-models/realistic-animated-doe-3d-model-b6172618aa304473a4cf7b9246c0a218 |
+| African Elephant Bull - Rigged & Animated | [Animal Animator](https://sketchfab.com/animalanimator) | CC-BY-4.0 | https://sketchfab.com/3d-models/african-elephant-bull-rigged-animated-436483857ce84c77bd0f6c76fb3d4d2d |
+| Realistic Animated Elk 3D Model | [WildMesh 3D](https://sketchfab.com/WildMesh_3D) | CC-BY-4.0 | https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7 |
+| Fennec Fox - 97-Bone Rig, Fur, Teeth & Anims | [Animal Animator](https://sketchfab.com/animalanimator) | CC-BY-4.0 | https://sketchfab.com/3d-models/fennec-fox-97-bone-rig-fur-teeth-anims-99e7abf896d04077ae504ab232925f54 |
+| Goat | [GerardoA400](https://sketchfab.com/GerardoA400) | CC-BY-4.0 | https://sketchfab.com/3d-models/goat-5d7431517b634f4e9e8c0f3729cd9c59 |
+| Hare (animated) | [bluekiwi.dog](https://sketchfab.com/bluekiwi.dog) | CC-BY-4.0 | https://sketchfab.com/3d-models/hare-animated-948938cd237d49a9868662213fa05543 |
+| Horse | [henrysteve973](https://sketchfab.com/henrysteve973) | CC-BY-4.0 | https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9 |
 | Generic passenger car pack | [comrade1280](https://sketchfab.com/comrade1280) | CC-BY-4.0 | https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5 |
 | Fictional supercar - V12 Goblin | [ollitei](https://sketchfab.com/ollitei) | CC-BY-4.0 | https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786 |
 | IRON HOWL V8 | [dark_igorek](https://sketchfab.com/dark_igorek) | CC-BY-4.0 | https://sketchfab.com/3d-models/iron-howl-v8-47a361137a3749858d21b2ce8bcbe21e |
@@ -30,6 +38,8 @@ Everything in *Caivan: Build It!* is free to use, modify and ship.
 | 40 people (Arjun, Site crew 0, Site crew 1, …) | [Generated with Ara 3D Gen from MakeHuman assets](https://github.com/makehumancommunity) | CC0-1.0 | https://github.com/olatunde85/3d-gen |
 
 The cars are changed for the game: resized to its vehicles, simplified, split into body and wheels, and some repainted.
+
+The animals are changed for the game: resized to their species, simplified, with fewer animations; the red fox is a recoloured fennec fox, without its fur cards.
 
 The people are generated with [Ara 3D Gen](https://github.com/olatunde85/3d-gen) (MIT) from MakeHuman's CC0 assets; their animations are from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) (free to use, not to be resold on its own; created with funding from NSF EIA-0196217).
 <!-- assets:end -->

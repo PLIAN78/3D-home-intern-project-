@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { mat } from "../render/materials";
 import type { Outfit } from "./human";
 import { Quadruped, SPECIES } from "./quadruped";
+import { ANIMAL_FOR, RealAnimal, useAnimalGltf } from "./animalModels";
 
 /**
  * The rideable and story animals. Horse and goat are on the shared four-legged
@@ -19,10 +20,15 @@ export function HorseModel({ speed, rider, coat = "#8a5634" }: { speed: () => nu
   return <Quadruped species={SPECIES.horse} speed={speed} saddle rider={rider} coat={coat} />;
 }
 
-/** A goat: wanders and grazes, follows you when led. */
+/** A goat: wanders and grazes, follows you when led (the realistic model once it's loaded). */
 export function GoatModel({ speed, coat = "#f1ede5" }: { speed: () => number; coat?: string }) {
   const v = useRef(0);
-  return <Quadruped species={SPECIES.goat} coat={coat} speed={() => (v.current = speed())} grazing={() => v.current < 0.2} />;
+  const entry = ANIMAL_FOR.goat;
+  const gltf = useAnimalGltf(entry, 30);
+  const pace = () => (v.current = speed());
+  const grazing = () => v.current < 0.2;
+  if (entry && gltf) return <RealAnimal entry={entry} gltf={gltf} speed={pace} grazing={grazing} />;
+  return <Quadruped species={SPECIES.goat} coat={coat} speed={pace} grazing={grazing} />;
 }
 
 /** The elephant's barrel: a lathe from rump to chest, higher at the shoulder, skin mottled and darker underneath. */

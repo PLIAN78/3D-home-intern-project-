@@ -302,6 +302,7 @@ function Credits({ onClose }: { onClose: () => void }) {
         </ul>
       )}
       <p className="muted small">The cars are changed for the game: resized, simplified, split into body and wheels, and some repainted.</p>
+      <p className="muted small">The animals are changed too: resized to their species, simplified, with fewer animations; the red fox is a recoloured fennec fox, without its fur cards.</p>
       <div className="eyebrow">Homes, nature and sky</div>
       <p className="muted small">The homes are modelled on Caivan&apos;s published elevations for The Conservancy (The Chesley, Newbury, Paisley, Copperstone, Ironridge, Stonehaven and the Perfect Townhome). Brick, stone, siding, shingles, roads, lawns, bark and the ground in the hills use CC0 photo-scanned textures from Poly Haven by {surfaceAuthors()}. The leaves are rendered from Poly Haven&apos;s scanned Tree Small 02 (Rico Cilliers) and Fir Sapling (Rob Tuytel, Rico Cilliers), and the sky is their Kloofendal 48d Partly Cloudy (Greg Zaal, Jarod Guest).</p>
       <div className="eyebrow">Music and sounds</div>

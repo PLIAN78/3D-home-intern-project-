@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { host, useSim } from "../core/simHost";
 import { useSimVersion } from "../core/simVersion";
 import { ElephantModel, HorseModel } from "../models/animals";
+import { ANIMAL_FOR, RealAnimal, saddleOf, useAnimalGltf } from "../models/animalModels";
 import { HeliModel } from "../models/heli";
 import { ModelCar } from "../models/cars";
 import { CAR_FOR, CarModelBody, CarModelWheel, modelPlace, useCarReady } from "../models/carModels";
@@ -244,10 +245,18 @@ function PlaneEntity({id}:{id:PlaneId}){
 /** Saddle height for the rider on each animal. */
 const SADDLE: Record<AnimalId, [number, number, number]> = { horse: [0.02, 0.9, 0], elephant: [0.3, 2.68, 0] };
 
+/** How high a seated rider's hips sit above the rider's origin (the code-built horse's saddle less SADDLE). */
+const RIDE_HIPS = 0.92;
+
 function AnimalEntity({ id }: { id: AnimalId }) {
   const outfit = useGame((g) => g.outfit);
   const root = useRef<THREE.Group>(null);
   const rider = useRef<THREE.Group>(null);
+  // The realistic model once it has loaded (the code-built one until then), with its own saddle.
+  const entry = ANIMAL_FOR[id];
+  const gltf = useAnimalGltf(entry, 90);
+  const real = entry && gltf ? entry : null;
+  const seat = (real && saddleOf(real, RIDE_HIPS)) || SADDLE[id];
   useFrame(() => {
     const s = host.sim;
     if (!s?.animals[id] || !root.current) return;
@@ -259,9 +268,9 @@ function AnimalEntity({ id }: { id: AnimalId }) {
   const speed = () => host.sim?.animals[id]?.speed ?? 0;
   return (
     <group ref={root} name={id}>
-      {id === "horse" ? <HorseModel speed={speed} /> : <ElephantModel speed={speed} />}
+      {real && gltf ? <RealAnimal entry={real} gltf={gltf} speed={speed} /> : id === "horse" ? <HorseModel speed={speed} /> : <ElephantModel speed={speed} />}
       <group ref={rider} visible={false}>
-        <group position={SADDLE[id]}>
+        <group position={seat}>
           <Human outfit={outfit} pose="ride" motion={{ speed }} />
         </group>
       </group>

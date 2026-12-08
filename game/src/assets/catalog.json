@@ -1,6 +1,625 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-08",
  "assets": {
+  "animal-bear": {
+   "id": "animal-bear",
+   "category": "animals",
+   "kind": "animal",
+   "name": "Bear",
+   "source": "https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1",
+   "creator": "WildMesh 3D",
+   "creatorUrl": "https://sketchfab.com/WildMesh_3D",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    1.9,
+    1.234,
+    0.648
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The animal keeps its own collider (sim/animal.ts, or none for wildlife); the model is sized to its species."
+   },
+   "lods": [
+    {
+     "file": "models/animals/animal-bear.glb",
+     "distance": null,
+     "triangles": 7508,
+     "bytes": 843208,
+     "texture": 1024
+    }
+   ],
+   "variants": [],
+   "animations": [
+    "idle",
+    "walk",
+    "trot",
+    "run",
+    "eat"
+   ],
+   "rig": "skinned",
+   "tags": [
+    "animal",
+    "bear"
+   ],
+   "title": "Realistic Animated Bear 3D Model",
+   "animal": {
+    "roles": [
+     "bear"
+    ],
+    "forward": "+z",
+    "size": {
+     "length": 1.9
+    },
+    "clips": {
+     "idle": {
+      "source": "Stand_Idle_01",
+      "duration": 6.667,
+      "travel": 0
+     },
+     "walk": {
+      "source": "Walk",
+      "duration": 1.667,
+      "travel": 1.9094
+     },
+     "trot": {
+      "source": "Trot",
+      "duration": 0.667,
+      "travel": 3.5802
+     },
+     "run": {
+      "source": "Run",
+      "duration": 0.533,
+      "travel": 4.7736
+     },
+     "eat": {
+      "source": "Stand_Eating_01",
+      "duration": 7.333,
+      "travel": 0
+     }
+    },
+    "speeds": {},
+    "seat": null,
+    "gait": null
+   }
+  },
+  "animal-doe": {
+   "id": "animal-doe",
+   "category": "animals",
+   "kind": "animal",
+   "name": "Deer",
+   "source": "https://sketchfab.com/3d-models/realistic-animated-doe-3d-model-b6172618aa304473a4cf7b9246c0a218",
+   "creator": "WildMesh 3D",
+   "creatorUrl": "https://sketchfab.com/WildMesh_3D",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    1.7,
+    1.21,
+    0.35
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The animal keeps its own collider (sim/animal.ts, or none for wildlife); the model is sized to its species."
+   },
+   "lods": [
+    {
+     "file": "models/animals/animal-doe.glb",
+     "distance": null,
+     "triangles": 5216,
+     "bytes": 669720,
+     "texture": 1024
+    }
+   ],
+   "variants": [],
+   "animations": [
+    "idle",
+    "walk",
+    "trot",
+    "run",
+    "eat"
+   ],
+   "rig": "skinned",
+   "tags": [
+    "animal",
+    "deer"
+   ],
+   "title": "Realistic Animated Doe 3D Model",
+   "animal": {
+    "roles": [
+     "deer"
+    ],
+    "forward": "+z",
+    "size": {
+     "length": 1.7
+    },
+    "clips": {
+     "idle": {
+      "source": "Stand_Idle_02",
+      "duration": 5.333,
+      "travel": 0
+     },
+     "walk": {
+      "source": "Walk",
+      "duration": 1,
+      "travel": 1.68
+     },
+     "trot": {
+      "source": "Trot",
+      "duration": 0.6,
+      "travel": 4.704
+     },
+     "run": {
+      "source": "Run",
+      "duration": 0.4,
+      "travel": 5.04
+     },
+     "eat": {
+      "source": "Stand_Eating_01",
+      "duration": 10.667,
+      "travel": 0
+     }
+    },
+    "speeds": {},
+    "seat": null,
+    "gait": null
+   }
+  },
+  "animal-elephant": {
+   "id": "animal-elephant",
+   "category": "animals",
+   "kind": "animal",
+   "name": "Elephant",
+   "source": "https://sketchfab.com/3d-models/african-elephant-bull-rigged-animated-436483857ce84c77bd0f6c76fb3d4d2d",
+   "creator": "Animal Animator",
+   "creatorUrl": "https://sketchfab.com/animalanimator",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    5.814,
+    3.3,
+    1.833
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The animal keeps its own collider (sim/animal.ts, or none for wildlife); the model is sized to its species."
+   },
+   "lods": [
+    {
+     "file": "models/animals/animal-elephant.glb",
+     "distance": null,
+     "triangles": 19728,
+     "bytes": 2638948,
+     "texture": 2048
+    }
+   ],
+   "variants": [],
+   "animations": [
+    "idle",
+    "walk",
+    "run",
+    "eat"
+   ],
+   "rig": "skinned",
+   "tags": [
+    "animal",
+    "elephant"
+   ],
+   "title": "African Elephant Bull - Rigged & Animated",
+   "animal": {
+    "roles": [
+     "elephant"
+    ],
+    "forward": "+z",
+    "size": {
+     "height": 3.3
+    },
+    "clips": {
+     "idle": {
+      "source": "01_Idle",
+      "duration": 10,
+      "travel": 0
+     },
+     "walk": {
+      "source": "02_Walk",
+      "duration": 3.6,
+      "travel": 0
+     },
+     "run": {
+      "source": "03_Run",
+      "duration": 1.733,
+      "travel": 0
+     },
+     "eat": {
+      "source": "04_Eating",
+      "duration": 10,
+      "travel": 0
+     }
+    },
+    "speeds": {
+     "walk": 1.6,
+     "run": 4.5
+    },
+    "seat": [
+     0.3,
+     3.05,
+     0
+    ],
+    "gait": null
+   }
+  },
+  "animal-elk": {
+   "id": "animal-elk",
+   "category": "animals",
+   "kind": "animal",
+   "name": "Stag",
+   "source": "https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7",
+   "creator": "WildMesh 3D",
+   "creatorUrl": "https://sketchfab.com/WildMesh_3D",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    2.1,
+    2.208,
+    1.236
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The animal keeps its own collider (sim/animal.ts, or none for wildlife); the model is sized to its species."
+   },
+   "lods": [
+    {
+     "file": "models/animals/animal-elk.glb",
+     "distance": null,
+     "triangles": 7886,
+     "bytes": 1241756,
+     "texture": 1024
+    }
+   ],
+   "variants": [],
+   "animations": [
+    "idle",
+    "walk",
+    "trot",
+    "run",
+    "eat"
+   ],
+   "rig": "skinned",
+   "tags": [
+    "animal",
+    "stag"
+   ],
+   "title": "Realistic Animated Elk 3D Model",
+   "animal": {
+    "roles": [
+     "stag"
+    ],
+    "forward": "+z",
+    "size": {
+     "length": 2.1
+    },
+    "clips": {
+     "idle": {
+      "source": "Stand_Breathing_01",
+      "duration": 5.333,
+      "travel": 0
+     },
+     "walk": {
+      "source": "Walk",
+      "duration": 1,
+      "travel": 1.68
+     },
+     "trot": {
+      "source": "Trot",
+      "duration": 0.6,
+      "travel": 4.704
+     },
+     "run": {
+      "source": "Run",
+      "duration": 0.4,
+      "travel": 5.04
+     },
+     "eat": {
+      "source": "Stand_Eating_01",
+      "duration": 10.667,
+      "travel": 0
+     }
+    },
+    "speeds": {},
+    "seat": null,
+    "gait": null
+   }
+  },
+  "animal-fox": {
+   "id": "animal-fox",
+   "category": "animals",
+   "kind": "animal",
+   "name": "Fox",
+   "source": "https://sketchfab.com/3d-models/fennec-fox-97-bone-rig-fur-teeth-anims-99e7abf896d04077ae504ab232925f54",
+   "creator": "Animal Animator",
+   "creatorUrl": "https://sketchfab.com/animalanimator",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.95,
+    0.722,
+    0.236
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The animal keeps its own collider (sim/animal.ts, or none for wildlife); the model is sized to its species."
+   },
+   "lods": [
+    {
+     "file": "models/animals/animal-fox.glb",
+     "distance": null,
+     "triangles": 9659,
+     "bytes": 1655212,
+     "texture": 1024
+    }
+   ],
+   "variants": [],
+   "animations": [
+    "idle",
+    "walk",
+    "trot",
+    "run"
+   ],
+   "rig": "skinned",
+   "tags": [
+    "animal",
+    "fox"
+   ],
+   "title": "Fennec Fox - 97-Bone Rig, Fur, Teeth & Anims",
+   "animal": {
+    "roles": [
+     "fox"
+    ],
+    "forward": "+z",
+    "size": {
+     "length": 0.95
+    },
+    "clips": {
+     "idle": {
+      "source": "01_Idle_Alert_Yawn",
+      "duration": 10,
+      "travel": 0
+     },
+     "walk": {
+      "source": "02_Walk",
+      "duration": 1.4,
+      "travel": 0
+     },
+     "trot": {
+      "source": "03_Trot",
+      "duration": 1.3,
+      "travel": 0
+     },
+     "run": {
+      "source": "04_Gallop",
+      "duration": 1.2,
+      "travel": 0
+     }
+    },
+    "speeds": {
+     "walk": 1.1,
+     "trot": 3,
+     "run": 6.5
+    },
+    "seat": null,
+    "gait": null
+   }
+  },
+  "animal-goat": {
+   "id": "animal-goat",
+   "category": "animals",
+   "kind": "animal",
+   "name": "Goat",
+   "source": "https://sketchfab.com/3d-models/goat-5d7431517b634f4e9e8c0f3729cd9c59",
+   "creator": "GerardoA400",
+   "creatorUrl": "https://sketchfab.com/GerardoA400",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    1.25,
+    0.894,
+    0.4
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The animal keeps its own collider (sim/animal.ts, or none for wildlife); the model is sized to its species."
+   },
+   "lods": [
+    {
+     "file": "models/animals/animal-goat.glb",
+     "distance": null,
+     "triangles": 18318,
+     "bytes": 1749144,
+     "texture": 1024
+    }
+   ],
+   "variants": [],
+   "animations": [
+    "idle"
+   ],
+   "rig": "skinned",
+   "tags": [
+    "animal",
+    "goat"
+   ],
+   "title": "Goat",
+   "animal": {
+    "roles": [
+     "goat"
+    ],
+    "forward": "+z",
+    "size": {
+     "length": 1.25
+    },
+    "clips": {
+     "idle": {
+      "source": "rigAction",
+      "duration": 6.667,
+      "travel": 0
+     }
+    },
+    "speeds": {},
+    "seat": null,
+    "gait": {
+     "upper": "^thigh_stretch",
+     "lower": "^leg_stretch",
+     "stride": 0.9
+    }
+   }
+  },
+  "animal-hare": {
+   "id": "animal-hare",
+   "category": "animals",
+   "kind": "animal",
+   "name": "Hare",
+   "source": "https://sketchfab.com/3d-models/hare-animated-948938cd237d49a9868662213fa05543",
+   "creator": "bluekiwi.dog",
+   "creatorUrl": "https://sketchfab.com/bluekiwi.dog",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    0.55,
+    0.652,
+    0.169
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The animal keeps its own collider (sim/animal.ts, or none for wildlife); the model is sized to its species."
+   },
+   "lods": [
+    {
+     "file": "models/animals/animal-hare.glb",
+     "distance": null,
+     "triangles": 5162,
+     "bytes": 291412,
+     "texture": 1024
+    }
+   ],
+   "variants": [],
+   "animations": [
+    "idle",
+    "walk",
+    "run"
+   ],
+   "rig": "skinned",
+   "tags": [
+    "animal",
+    "rabbit"
+   ],
+   "title": "Hare (animated)",
+   "animal": {
+    "roles": [
+     "rabbit"
+    ],
+    "forward": "+z",
+    "size": {
+     "length": 0.55
+    },
+    "clips": {
+     "idle": {
+      "source": "Armature|Idle  ",
+      "duration": 1.958,
+      "travel": 0
+     },
+     "walk": {
+      "source": "Armature|walk",
+      "duration": 1.917,
+      "travel": 0
+     },
+     "run": {
+      "source": "Armature|run ",
+      "duration": 1.917,
+      "travel": 0
+     }
+    },
+    "speeds": {
+     "walk": 0.9,
+     "run": 4
+    },
+    "seat": null,
+    "gait": null
+   }
+  },
+  "animal-horse": {
+   "id": "animal-horse",
+   "category": "animals",
+   "kind": "animal",
+   "name": "Horse",
+   "source": "https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9",
+   "creator": "henrysteve973",
+   "creatorUrl": "https://sketchfab.com/henrysteve973",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    2.739,
+    2.25,
+    1.171
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "The animal keeps its own collider (sim/animal.ts, or none for wildlife); the model is sized to its species."
+   },
+   "lods": [
+    {
+     "file": "models/animals/animal-horse.glb",
+     "distance": null,
+     "triangles": 18996,
+     "bytes": 2363612,
+     "texture": 1024
+    }
+   ],
+   "variants": [],
+   "animations": [
+    "idle",
+    "walk",
+    "run",
+    "eat"
+   ],
+   "rig": "skinned",
+   "tags": [
+    "animal",
+    "horse"
+   ],
+   "title": "Horse",
+   "animal": {
+    "roles": [
+     "horse"
+    ],
+    "forward": "+z",
+    "size": {
+     "height": 2.25
+    },
+    "clips": {
+     "idle": {
+      "source": "Skeleton|1 Ilde",
+      "duration": 5.958,
+      "travel": 0.0022
+     },
+     "walk": {
+      "source": "Skeleton|Walk",
+      "duration": 1,
+      "travel": 0.032
+     },
+     "run": {
+      "source": "Skeleton|Gallop",
+      "duration": 0.958,
+      "travel": 0.0663
+     },
+     "eat": {
+      "source": "Skeleton|6 Eat",
+      "duration": 7.667,
+      "travel": 0.0156
+     }
+    },
+    "speeds": {
+     "walk": 1.7,
+     "run": 7
+    },
+    "seat": [
+     -0.05,
+     1.62,
+     0
+    ],
+    "gait": null
+   }
+  },
   "car-compact": {
    "id": "car-compact",
    "category": "vehicles",

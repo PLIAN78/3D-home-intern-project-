@@ -11,7 +11,9 @@ const pub = join(__dirname, "../game/public");
 const source = JSON.parse(readFileSync(join(__dirname, "../game/assets-src/catalog.source.json"), "utf8")) as { assets: { id: string; source: { url: string; license: string; creator: string } }[] };
 // The cars have their own manifest (scripts/assets/cars.mjs): each is a body and a wheel.
 const cars = JSON.parse(readFileSync(join(__dirname, "../game/assets-src/cars.source.json"), "utf8")) as { cars: { id: string; source: { url: string; license: string; creator: string } }[] };
-const sourceOf = (id: string) => source.assets.find((s) => s.id === id) ?? cars.cars.find((c) => c.id === id || `${c.id}-wheel` === id);
+// So do the animals (scripts/assets/animals.mjs).
+const animals = JSON.parse(readFileSync(join(__dirname, "../game/assets-src/animals.source.json"), "utf8")) as { animals: { id: string; source: { url: string; license: string; creator: string } }[] };
+const sourceOf = (id: string) => source.assets.find((s) => s.id === id) ?? cars.cars.find((c) => c.id === id || `${c.id}-wheel` === id) ?? animals.animals.find((a) => a.id === id);
 
 describe("asset registry", () => {
   const entries = Object.values(CATALOG);

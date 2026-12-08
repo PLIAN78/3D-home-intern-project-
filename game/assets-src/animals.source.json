@@ -1,0 +1,256 @@
+{
+ "_doc": "The animals: realistic, rigged and animated models (CC BY or CC0). scripts/assets/animals.mjs keeps the clips named in `clips` (as the roles idle, walk, trot, run, eat), takes their root motion out, simplifies to `triangles` and writes KTX2 textures at most `texture` px. roles: which of the game's animals use it (horse, elephant, goat, deer, stag, bear, fox, rabbit). forward: the axis the model faces (+x, -x, +z, -z). size: the species' size in metres, as `length` (nose to tail, the idle pose) or `height`. speeds: m/s each clip shows at normal speed, for clips without root motion. seat: where a rider's hips go [x, y, z], in the sized model's frame (front +x, feet on y = 0).",
+ "animals": [
+  {
+   "id": "animal-horse",
+   "name": "Horse",
+   "roles": [
+    "horse"
+   ],
+   "clips": {
+    "idle": "Skeleton|1 Ilde",
+    "walk": "Skeleton|Walk",
+    "run": "Skeleton|Gallop",
+    "eat": "Skeleton|6 Eat"
+   },
+   "speeds": {
+    "walk": 1.7,
+    "run": 7
+   },
+   "size": {
+    "height": 2.25
+   },
+   "forward": "+z",
+   "triangles": 19000,
+   "source": {
+    "file": "animals/sketchfab/horseH7.glb",
+    "url": "https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9",
+    "creator": "henrysteve973",
+    "creatorUrl": "https://sketchfab.com/henrysteve973",
+    "license": "CC-BY-4.0",
+    "title": "Horse"
+   },
+   "seat": [
+    -0.05,
+    1.62,
+    0
+   ]
+  },
+  {
+   "id": "animal-goat",
+   "name": "Goat",
+   "roles": [
+    "goat"
+   ],
+   "clips": {
+    "idle": "rigAction"
+   },
+   "size": {
+    "length": 1.25
+   },
+   "forward": "+z",
+   "triangles": 14000,
+   "source": {
+    "file": "animals/sketchfab/goat.glb",
+    "url": "https://sketchfab.com/3d-models/goat-5d7431517b634f4e9e8c0f3729cd9c59",
+    "creator": "GerardoA400",
+    "creatorUrl": "https://sketchfab.com/GerardoA400",
+    "license": "CC-BY-4.0",
+    "title": "Goat"
+   },
+   "gait": {
+    "upper": "^thigh_stretch",
+    "lower": "^leg_stretch",
+    "stride": 0.9
+   }
+  },
+  {
+   "id": "animal-doe",
+   "name": "Deer",
+   "roles": [
+    "deer"
+   ],
+   "clips": {
+    "idle": "Stand_Idle_02",
+    "walk": "Walk",
+    "trot": "Trot",
+    "run": "Run",
+    "eat": "Stand_Eating_01"
+   },
+   "size": {
+    "length": 1.7
+   },
+   "forward": "+z",
+   "triangles": 8000,
+   "source": {
+    "file": "animals/sketchfab/doe.glb",
+    "url": "https://sketchfab.com/3d-models/realistic-animated-doe-3d-model-b6172618aa304473a4cf7b9246c0a218",
+    "creator": "WildMesh 3D",
+    "creatorUrl": "https://sketchfab.com/WildMesh_3D",
+    "license": "CC-BY-4.0",
+    "title": "Realistic Animated Doe 3D Model"
+   }
+  },
+  {
+   "id": "animal-elk",
+   "name": "Stag",
+   "roles": [
+    "stag"
+   ],
+   "clips": {
+    "idle": "Stand_Breathing_01",
+    "walk": "Walk",
+    "trot": "Trot",
+    "run": "Run",
+    "eat": "Stand_Eating_01"
+   },
+   "size": {
+    "length": 2.1
+   },
+   "forward": "+z",
+   "triangles": 9000,
+   "source": {
+    "file": "animals/sketchfab/elk.glb",
+    "url": "https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7",
+    "creator": "WildMesh 3D",
+    "creatorUrl": "https://sketchfab.com/WildMesh_3D",
+    "license": "CC-BY-4.0",
+    "title": "Realistic Animated Elk 3D Model"
+   }
+  },
+  {
+   "id": "animal-bear",
+   "name": "Bear",
+   "roles": [
+    "bear"
+   ],
+   "clips": {
+    "idle": "Stand_Idle_01",
+    "walk": "Walk",
+    "trot": "Trot",
+    "run": "Run",
+    "eat": "Stand_Eating_01"
+   },
+   "size": {
+    "length": 1.9
+   },
+   "forward": "+z",
+   "triangles": 9000,
+   "source": {
+    "file": "animals/sketchfab/bear.glb",
+    "url": "https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1",
+    "creator": "WildMesh 3D",
+    "creatorUrl": "https://sketchfab.com/WildMesh_3D",
+    "license": "CC-BY-4.0",
+    "title": "Realistic Animated Bear 3D Model"
+   }
+  },
+  {
+   "id": "animal-hare",
+   "name": "Hare",
+   "roles": [
+    "rabbit"
+   ],
+   "clips": {
+    "idle": "Armature|Idle  ",
+    "walk": "Armature|walk",
+    "run": "Armature|run "
+   },
+   "speeds": {
+    "walk": 0.9,
+    "run": 4
+   },
+   "size": {
+    "length": 0.55
+   },
+   "forward": "+z",
+   "triangles": 5000,
+   "source": {
+    "file": "animals/sketchfab/hare.glb",
+    "url": "https://sketchfab.com/3d-models/hare-animated-948938cd237d49a9868662213fa05543",
+    "creator": "bluekiwi.dog",
+    "creatorUrl": "https://sketchfab.com/bluekiwi.dog",
+    "license": "CC-BY-4.0",
+    "title": "Hare (animated)"
+   }
+  },
+  {
+   "id": "animal-elephant",
+   "name": "Elephant",
+   "roles": [
+    "elephant"
+   ],
+   "clips": {
+    "idle": "01_Idle",
+    "walk": "02_Walk",
+    "run": "03_Run",
+    "eat": "04_Eating"
+   },
+   "speeds": {
+    "walk": 1.6,
+    "run": 4.5
+   },
+   "size": {
+    "height": 3.3
+   },
+   "forward": "+z",
+   "triangles": 19000,
+   "texture": 2048,
+   "source": {
+    "file": "animals/sketchfab/elephant.glb",
+    "url": "https://sketchfab.com/3d-models/african-elephant-bull-rigged-animated-436483857ce84c77bd0f6c76fb3d4d2d",
+    "creator": "Animal Animator",
+    "creatorUrl": "https://sketchfab.com/animalanimator",
+    "license": "CC-BY-4.0",
+    "title": "African Elephant Bull - Rigged & Animated"
+   },
+   "seat": [
+    0.3,
+    3.05,
+    0
+   ]
+  },
+  {
+   "id": "animal-fox",
+   "name": "Fox",
+   "roles": [
+    "fox"
+   ],
+   "clips": {
+    "idle": "01_Idle_Alert_Yawn",
+    "walk": "02_Walk",
+    "trot": "03_Trot",
+    "run": "04_Gallop"
+   },
+   "speeds": {
+    "walk": 1.1,
+    "trot": 3,
+    "run": 6.5
+   },
+   "size": {
+    "length": 0.95
+   },
+   "forward": "+z",
+   "triangles": 9000,
+   "dropMaterials": [
+    "_Fur$",
+    "_Teeth$",
+    "_Tongue$"
+   ],
+   "recolor": {
+    "materials": [
+     "_Body$"
+    ],
+    "color": "#a8602f"
+   },
+   "source": {
+    "file": "animals/sketchfab/fennec.glb",
+    "url": "https://sketchfab.com/3d-models/fennec-fox-97-bone-rig-fur-teeth-anims-99e7abf896d04077ae504ab232925f54",
+    "creator": "Animal Animator",
+    "creatorUrl": "https://sketchfab.com/animalanimator",
+    "license": "CC-BY-4.0",
+    "title": "Fennec Fox - 97-Bone Rig, Fur, Teeth & Anims"
+   }
+  }
+ ]
+}
