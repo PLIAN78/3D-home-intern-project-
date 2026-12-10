@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { AssetSystem } from "./assets/AssetSystem";
 import { BENCH, BenchResults, Benchmark, finishBench } from "./assets/Benchmark";
 import { Canvas } from "@react-three/fiber";
@@ -20,6 +20,7 @@ import { Director } from "./story/Director";
 import { useGame } from "./story/store";
 import { cheatMatcher } from "./story/economy";
 import { DialogBox, Ending, MiniGame, Shop, Title } from "./ui/Overlays";
+import { LoadingScreen, LoadProbe } from "./ui/Loading";
 import { Hud } from "./ui/Hud";
 import { FullMap } from "./ui/MapView";
 import { PlacePanel } from "./ui/PlacePanels";
@@ -27,6 +28,7 @@ import { JobOverlay } from "./ui/WorkGames";
 import { GameEnvironment } from "./world/Environment";
 import { V6Panel } from "./ui/V6Panel";
 import { World } from "./world/World";
+import { Locals } from "./world/Locals";
 import { GALLERY, HouseGallery } from "./houses/Gallery";
 
 /** Dev builds: the scene and renderer on window.__game, for automated play-tests. */
@@ -41,6 +43,8 @@ export function App() {
   const toggleHelp = useGame((s) => s.toggleHelp);
   const quality = useQuality();
   const wrap = useRef<HTMLDivElement>(null);
+  // The loading screen stands between the title and play, once (not in the benchmark or the gallery).
+  const [loaded, setLoaded] = useState(BENCH || GALLERY);
 
   useEffect(() => {
     const el = wrap.current;
@@ -94,8 +98,8 @@ export function App() {
           camera={{ position: [-190, 8, 18], fov: 55, near: 0.15, far: 6000 }}
           onCreated={exposeScene}
         >
-          {/* Drop to fast graphics automatically if the frame rate can't keep up. */}
-          <PerformanceMonitor onDecline={() => quality.auto && useQuality.getState().set("low", true)} flipflops={2} />
+          {/* Drop to fast graphics automatically if the frame rate can't keep up (once loading's stutters are over). */}
+          {loaded && <PerformanceMonitor onDecline={() => quality.auto && useQuality.getState().set("low", true)} flipflops={2} />}
           <AssetSystem />
           {BENCH && <Benchmark onDone={finishBench} />}
           <Suspense fallback={null}>
@@ -107,6 +111,7 @@ export function App() {
             <Goats />
             <Blueprints />
             <ObjectiveMarker />
+            <Locals />
             {/* Frame order is set by priorities: physics (−30), camera (−20), rules (−10), then drawing. */}
             <Player />
             <Vehicles />
@@ -116,6 +121,7 @@ export function App() {
             <EngineAudio />
             <PlayerSounds />
             <Ambience />
+            {!loaded && <LoadProbe />}
             </>}
             <PostFX />
           </Suspense>
@@ -132,6 +138,7 @@ export function App() {
       <V6Panel />
       <Ending />
       {phase === "title" && !BENCH && !GALLERY && <Title />}
+      {phase !== "title" && !loaded && <LoadingScreen onDone={() => setLoaded(true)} />}
       <BenchResults />
     </div>
   );

@@ -25,7 +25,37 @@ const supportKnown = new Promise<void>((resolve) => (markReady = resolve));
  * before the renderer exists, so the request waits for initAssetLoader.
  */
 export function loadKtx2(url: string): Promise<THREE.CompressedTexture> {
-  return supportKnown.then(() => ktx2.loadAsync(url) as Promise<THREE.CompressedTexture>);
+  return tracked(supportKnown.then(() => ktx2.loadAsync(url) as Promise<THREE.CompressedTexture>));
+}
+
+/**
+ * Progress for the loading screen: every texture, and every model wanted at
+ * URGENT priority or more (the player, the people, cars and animals around
+ * them). Models for far away keep loading after the screen has gone.
+ */
+export const URGENT = 10;
+/** Textures and urgent models finished (or failed) since the page opened. */
+let finished = 0;
+let texturesWaiting = 0;
+
+/** Counts a texture download (or any other load the screen should wait for) until it settles. */
+export function tracked<T>(p: Promise<T>): Promise<T> {
+  texturesWaiting++;
+  const settle = () => {
+    texturesWaiting--;
+    finished++;
+  };
+  p.then(settle, settle);
+  return p;
+}
+
+export type LoadKind = "textures" | "people" | "vehicles" | "animals";
+/** How many urgent loads have finished, how many are still waiting, and what kind the next one is. */
+export function loadingStatus(): { finished: number; waiting: number; kind: LoadKind | null } {
+  const urgent = [...running].filter((j) => j.urgent).map((j) => j.url);
+  for (const j of queue) if (j.priority >= URGENT) urgent.push(j.url);
+  const kind = texturesWaiting ? "textures" : ((urgent.map((u) => /models\/(people|vehicles|animals)\//.exec(u)?.[1]).find(Boolean) as LoadKind | undefined) ?? null);
+  return { finished, waiting: texturesWaiting + urgent.length, kind };
 }
 
 /** Called once with the renderer, so KTX2 picks the GPU's best compressed format. */
@@ -64,20 +94,28 @@ export const onAssetLoaded = (fn: () => void) => {
  * Downloads go through a small queue (a few at a time, most urgent first), so
  * the player and nearby people load before the crowd across town.
  */
-const queue: { url: string; priority: number; start: () => void }[] = [];
-let active = 0;
+interface Job {
+  url: string;
+  priority: number;
+  /** Counted by the loading screen (it was urgent when it started). */
+  urgent?: boolean;
+  start: () => void;
+}
+const queue: Job[] = [];
+const running = new Set<Job>();
 const MAX_ACTIVE = 4;
 function pump() {
-  while (active < MAX_ACTIVE && queue.length) {
+  while (running.size < MAX_ACTIVE && queue.length) {
     queue.sort((a, b) => b.priority - a.priority);
     const job = queue.shift()!;
-    active++;
+    job.urgent = job.priority >= URGENT;
+    running.add(job);
     job.start();
   }
 }
 const queued = (url: string, priority: number) =>
   new Promise<GLTF>((resolve, reject) => {
-    queue.push({
+    const job: Job = {
       url,
       priority,
       start: () =>
@@ -85,10 +123,12 @@ const queued = (url: string, priority: number) =>
           .loadAsync(url)
           .then(resolve, reject)
           .finally(() => {
-            active--;
+            running.delete(job);
+            if (job.urgent) finished++;
             pump();
           }),
-    });
+    };
+    queue.push(job);
     pump();
   });
 /** Raises a waiting download's priority (something near now needs it). */

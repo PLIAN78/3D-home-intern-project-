@@ -5,6 +5,7 @@ import {BUSINESSES,COOPS,SUBJECTS,STATIONS,TRAIN_COUNT,TRAIN_PERIOD,trainAt,V6_B
 import {MALL_STORES} from "../world/mall";
 import {GIGS,gigById} from "../story/gigs";
 import type {Service} from "../world/owawaCity";
+import {CheatStock} from "./CheatStock";
 
 /** What the mall's shops sell (the info desk hands out side jobs instead). */
 const MALL_SERVICES:Record<string,Service[]>={
@@ -54,10 +55,10 @@ function V6PanelContent(){
    {services.some(s=>s.kind==="travel")&&<div className="v6-route">{STATIONS.map(st=><button key={st.id} className="v6-choice" onClick={()=>v.travel(st.id,20)}>{st.name} · $20</button>)}</div>}
    {[...services.filter(s=>s.kind==="gig").map(s=>s.kind==="gig"?gigById(s.gig)!:null),...offers].filter((x,i,a)=>x&&a.indexOf(x)===i).map(x=>x&&<div key={x.id} className="v6-row"><div><strong>{x.title}</strong><small>{x.steps.map(st=>st.hint).join(" → ")} · ${x.reward}{v.gigsDone.includes(x.id)?" · done before":""}</small></div><button disabled={!!v.gig} onClick={()=>v.startGig(x.id)}>{v.gig?.id===x.id?"In progress":"Take the job"}</button></div>)}
    {gig&&<p className="v6-muted">Current side job: {gig.title}: {gig.steps[v.gig!.step].hint}{gig.steps[v.gig!.step].visits?` (${v.mallVisits.length}/${gig.steps[v.gig!.step].visits})`:""}. <button className="v6-link" onClick={v.dropGig}>Drop it</button></p>}
-   {v.investments>0&&biz&&(biz.id==="realty"||biz.id==="insurance")&&<p className="v6-muted">Your rentals and policies pay ${v.investments} every 2 minutes.</p>}</>;
+   {v.investments>0&&biz&&(biz.id==="realty"||biz.id==="insurance")&&<p className="v6-muted">Your rentals and policies pay ${v.investments} every 2 minutes.</p>}<CheatStock /></>;
  }else{
   const sushi=panel.id==="sushi",airport=panel.id==="terminal";
-  content=<><p className="v6-eyebrow">{airport?"OWAWA REGIONAL":"LOCAL BUSINESS"}</p><h2>{b?.name}</h2><p>{airport?"The regional airport connects the western suburbs to the Owawa Express. Explore its forecourt, aircraft apron and runway.":panel.id==="showroom"?"Explore Heron Gardens: waterfront homes, low-rise condos and a harbour reached by boat.":sushi?"Fresh sushi on the island waterfront.":"A local stop for food and supplies."}</p>{!airport&&<button className="v6-choice" onClick={()=>g.buyMeal("subs",v.time)}>{sushi?"Order sushi lunch":"Grab a snack"} · $12</button>}<button className="v6-choice" onClick={()=>v.setPanel({kind:"principal"})}>Manage university co-ops</button></>;
+  content=<><p className="v6-eyebrow">{airport?"OWAWA REGIONAL":"LOCAL BUSINESS"}</p><h2>{b?.name}</h2><p>{airport?"The regional airport connects the western suburbs to the Owawa Express. Explore its forecourt, aircraft apron and runway.":panel.id==="showroom"?"Explore Heron Gardens: waterfront homes, low-rise condos and a harbour reached by boat.":sushi?"Fresh sushi on the island waterfront.":"A local stop for food and supplies."}</p>{!airport&&<button className="v6-choice" onClick={()=>g.buyMeal("subs",v.time)}>{sushi?"Order sushi lunch":"Grab a snack"} · $12</button>}<button className="v6-choice" onClick={()=>v.setPanel({kind:"principal"})}>Manage university co-ops</button><CheatStock /></>;
  }
  return <div className="v6-backdrop" role="dialog" aria-modal="true" aria-label="V6 services"><section className="v6-panel"><button className="v6-close" onClick={()=>v.setPanel(null)} aria-label="Close">×</button>{content}<button className="v6-done" onClick={()=>v.setPanel(null)}>Back to exploring</button></section></div>;
 }

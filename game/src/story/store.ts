@@ -70,6 +70,8 @@ export interface GameState {
   shopOpen: boolean;
   /** Full-screen map (M). */
   mapOpen: boolean;
+  /** A spot you marked on the map (cleared when you get there). */
+  pin: [number, number] | null;
   /** Rosa's lost elephant. */
   elephant: ElephantQuest;
   /** The delivery run in progress, if any, and how many are done. */
@@ -112,6 +114,7 @@ export interface GameState {
   setShop: (open: boolean) => void;
   setMap: (open: boolean) => void;
   toggleMap: () => void;
+  setPin: (at: [number, number] | null) => void;
   askAboutElephant: () => void;
   findElephant: () => void;
   startDelivery: (now: number) => void;
@@ -175,6 +178,7 @@ const initial = () => ({
   minigame: null,
   shopOpen: false,
   mapOpen: false,
+  pin: null,
   elephant: "none" as ElephantQuest,
   delivery: null as Delivery | null,
   deliveries: 0,
@@ -304,6 +308,7 @@ export const useGame = create<GameState>((set, get) => ({
 
   setMap: (open) => set({ mapOpen: open }),
   toggleMap: () => set((s) => ({ mapOpen: !s.mapOpen })),
+  setPin: (pin) => set({ pin }),
 
   askAboutElephant: () => {
     if (get().elephant === "none") set({ elephant: "asked" });
@@ -351,7 +356,7 @@ export const useGame = create<GameState>((set, get) => ({
     const next = buy(s.cash, s.owned, id, s.unlimited);
     sfx("fanfare");
     set({ cash: next.cash, owned: next.owned, ...(isVehicle(id) ? { car: id } : {}) });
-    get().toast(isVehicle(id) ? `${GEAR[id].name} bought. It's waiting on the Ridge Motors forecourt; press 2 to drive it.` : `${GEAR[id].name} bought. Press ${GEAR[id].key} to use it.`);
+    get().toast(isVehicle(id) ? `${GEAR[id].name} is yours. Press 2 and it comes to you.` : `${GEAR[id].name} is yours. Press ${GEAR[id].key} to use it.`);
     // "Buy the jetpack" story step completes itself.
     const step = currentStep(get().progress);
     if (step?.kind === "own" && step.gear === id) get().completeStep();

@@ -9,7 +9,7 @@ import { drawLegendSymbol, drawMap, type MapState, type MapView } from "./mapRen
 /** Everything the map needs from the game store, read fresh each frame (no re-renders). */
 function mapState(): MapState {
   const g = useGame.getState();
-  return { stages: g.stages, progress: g.progress, owned: g.owned, elephant: g.elephant, delivery: g.delivery, goatsHome: g.goatsHome, elias: g.elias, coop: g.coop, land: g.land };
+  return { stages: g.stages, progress: g.progress, owned: g.owned, elephant: g.elephant, delivery: g.delivery, goatsHome: g.goatsHome, elias: g.elias, coop: g.coop, land: g.land, pin: g.pin };
 }
 
 /** Sizes a canvas for the screen's pixel density; returns the CSS size. */
@@ -70,55 +70,42 @@ export function Minimap() {
   );
 }
 
-const LEGEND: { group: string; items: [string, string][] }[] = [
-  {
-    group: "Markers",
-    items: [
-      ["you", "You"],
-      ["objective", "Story objective"],
-      ["side", "Side job"],
-      ["search", "Search area"],
-      ["shop", "Shops and services"],
-      ["vehicle", "Your rides"],
-      ["goat", "Runaway goat"],
-    ],
-  },
-  {
-    group: "Places",
-    items: [
-      ["road", "Street"],
-      ["country", "Country road"],
-      ["home", "Home"],
-      ["build", "Under construction"],
-      ["landmark", "Landmark"],
-      ["woods", "Woods"],
-      ["water", "Water"],
-      ["hills", "Hills, low to high"],
-    ],
-  },
+/** The markers, explained in the corner of the full map. */
+const KEY: [string, string][] = [
+  ["you", "You"],
+  ["objective", "Story"],
+  ["quest", "Someone with a job for you"],
+  ["side", "Where your job goes next"],
+  ["pin", "Your pin"],
+  ["shop", "Shop or service"],
+  ["vehicle", "Your rides"],
 ];
 
-function LegendSymbol({ kind }: { kind: string }) {
+function KeySymbol({ kind }: { kind: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.width = 24 * dpr;
-    c.height = 18 * dpr;
+    c.width = 22 * dpr;
+    c.height = 20 * dpr;
     const ctx = c.getContext("2d")!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // The objective marker pulses; one static frame is enough here.
-    drawLegendSymbol(ctx, kind, 24, 18);
+    drawLegendSymbol(ctx, kind, 22, 20);
   }, [kind]);
-  return <canvas ref={ref} className="legend-symbol" />;
+  return <canvas ref={ref} className="key-symbol" />;
 }
 
 const FULL_MIN = 0.25;
-const FULL_MAX = 6;
+/** Zoomed right out, the whole region fits the frame. */
+const fullMax = (canvas: HTMLCanvasElement | null) => {
+  const r = canvas?.getBoundingClientRect();
+  return r ? (PLAY_HALF * 2 * 1.04) / Math.max(1, Math.min(r.width, r.height)) : 6;
+};
 
-function clampView(v: MapView) {
-  v.mpp = Math.min(FULL_MAX, Math.max(FULL_MIN, v.mpp));
+function clampView(v: MapView, canvas: HTMLCanvasElement | null) {
+  v.mpp = Math.min(fullMax(canvas), Math.max(FULL_MIN, v.mpp));
   v.cx = Math.min(PLAY_HALF, Math.max(-PLAY_HALF, v.cx));
   v.cz = Math.min(PLAY_HALF, Math.max(-PLAY_HALF, v.cz));
 }
@@ -131,19 +118,31 @@ function zoomAt(canvas: HTMLCanvasElement | null, v: MapView, k: number, sx?: nu
   const py = (sy ?? r.top + r.height / 2) - r.top - r.height / 2;
   const wx = v.cx + px * v.mpp;
   const wz = v.cz + py * v.mpp;
-  v.mpp = Math.min(FULL_MAX, Math.max(FULL_MIN, v.mpp * k));
+  v.mpp = Math.min(fullMax(canvas), Math.max(FULL_MIN, v.mpp * k));
   v.cx = wx - px * v.mpp;
   v.cz = wz - py * v.mpp;
-  clampView(v);
+  clampView(v, canvas);
 }
 
-/** The full map (M): drag to pan, scroll or +/− to zoom, with a legend. */
+/** The world point under a screen point. */
+function worldAt(canvas: HTMLCanvasElement, v: MapView, sx: number, sy: number): [number, number] {
+  const r = canvas.getBoundingClientRect();
+  return [v.cx + (sx - r.left - r.width / 2) * v.mpp, v.cz + (sy - r.top - r.height / 2) * v.mpp];
+}
+
+/** A drag shorter than this (px) is a click: it drops the pin. */
+const CLICK = 5;
+
+/** The full map (M): drag to move, scroll or +/− to zoom, click to drop a pin (click it again to remove it). */
 export function FullMap() {
   const open = useGame((s) => s.mapOpen);
   const setMap = useGame((s) => s.setMap);
+  const pin = useGame((s) => s.pin);
+  const setPin = useGame((s) => s.setPin);
   const ref = useRef<HTMLCanvasElement>(null);
   const view = useRef<MapView>({ cx: 0, cz: 0, mpp: 2 });
-  const drag = useRef<{ x: number; y: number; cx: number; cz: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; cx: number; cz: number; moved: boolean } | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -175,25 +174,62 @@ export function FullMap() {
   }, [open, setMap]);
 
   if (!open) return null;
+  const click = (sx: number, sy: number) => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const at = worldAt(canvas, view.current, sx, sy);
+    const current = useGame.getState().pin;
+    // Clicking the pin (its head stands about 15 px above the point) takes it away.
+    if (current && Math.hypot((current[0] - at[0]) / view.current.mpp, (current[1] - at[1]) / view.current.mpp - 12) < 14) setPin(null);
+    else setPin([Math.min(PLAY_HALF, Math.max(-PLAY_HALF, at[0])), Math.min(PLAY_HALF, Math.max(-PLAY_HALF, at[1]))]);
+  };
   return (
-    <div className="fullmap">
+    <div className="fullmap" role="dialog" aria-label="Map">
       <div className="fullmap-frame">
         <canvas
           ref={ref}
+          className={dragging ? "dragging" : undefined}
           onWheel={(e) => zoomAt(ref.current, view.current, Math.exp(e.deltaY * 0.0015), e.clientX, e.clientY)}
           onPointerDown={(e) => {
             (e.target as HTMLElement).setPointerCapture(e.pointerId);
-            drag.current = { x: e.clientX, y: e.clientY, cx: view.current.cx, cz: view.current.cz };
+            drag.current = { x: e.clientX, y: e.clientY, cx: view.current.cx, cz: view.current.cz, moved: false };
           }}
           onPointerMove={(e) => {
             const d = drag.current;
             if (!d) return;
+            if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < CLICK) return;
+            if (!d.moved) setDragging(true);
+            d.moved = true;
             view.current.cx = d.cx - (e.clientX - d.x) * view.current.mpp;
             view.current.cz = d.cz - (e.clientY - d.y) * view.current.mpp;
-            clampView(view.current);
+            clampView(view.current, ref.current);
           }}
-          onPointerUp={() => (drag.current = null)}
+          onPointerUp={(e) => {
+            const d = drag.current;
+            drag.current = null;
+            setDragging(false);
+            if (d && !d.moved) click(e.clientX, e.clientY);
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+            setDragging(false);
+          }}
         />
+        <div className="fullmap-title">
+          <strong>Map</strong>
+          <span>{pin ? "Click the pin to remove it, or anywhere to move it" : "Click anywhere to drop a pin"}</span>
+        </div>
+        <button className="fullmap-close" aria-label="Close map" onClick={() => setMap(false)}>
+          <CloseIcon />
+        </button>
+        <ul className="fullmap-key" aria-label="Map key">
+          {KEY.map(([kind, label]) => (
+            <li key={kind}>
+              <KeySymbol kind={kind} />
+              {label}
+            </li>
+          ))}
+        </ul>
         <div className="fullmap-tools">
           <button aria-label="Zoom in" onClick={() => zoomAt(ref.current, view.current, 1 / 1.4)}>
             <PlusIcon />
@@ -211,33 +247,15 @@ export function FullMap() {
             <CrosshairIcon />
           </button>
         </div>
-        <div className="fullmap-title">
-          <span className="eyebrow">Map</span>
-          Caivan Ridge
-        </div>
-      </div>
-      <aside className="legend">
-        <div className="legend-head">
-          <span>Legend</span>
-          <button className="icon-btn" aria-label="Close map" onClick={() => setMap(false)}>
-            <CloseIcon />
+        {pin && (
+          <button className="fullmap-unpin" onClick={() => setPin(null)}>
+            Remove pin
           </button>
-        </div>
-        {LEGEND.map((g) => (
-          <div key={g.group} className="legend-group">
-            <div className="eyebrow">{g.group}</div>
-            {g.items.map(([kind, label]) => (
-              <div key={kind} className="legend-row">
-                <LegendSymbol kind={kind} />
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
-        ))}
-        <div className="legend-foot">
-          <kbd>Drag</kbd> pan · <kbd>Scroll</kbd> zoom · <kbd>M</kbd> close
-        </div>
-      </aside>
+        )}
+        <p className="fullmap-foot">
+          <kbd>Drag</kbd> move <kbd>Scroll</kbd> zoom <kbd>M</kbd> close
+        </p>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 /** Every line of dialogue in the game. Family friendly, a little silly, and true to what Caivan's teams do. */
 
-export type Speaker = "Maya" | "You" | "Priya Patel" | "Arjun Patel" | "Raj" | "Gail" | "The Nguyens" | "Rosa" | "Jordan" | "Daniel" | "Mei" | "Lucas" | "Sofia" | "Phone" | "Elias" | "Ms. Tran" | "Sam" | "Marco" | "Crew" | "Clerk";
+export type Speaker = "Maya" | "You" | "Priya Patel" | "Arjun Patel" | "Raj" | "Gail" | "The Nguyens" | "Rosa" | "Jordan" | "Daniel" | "Mei" | "Lucas" | "Sofia" | "Phone" | "Elias" | "Ms. Tran" | "Sam" | "Marco" | "Crew" | "Clerk" | "Dev" | "Otto" | "Leo" | "Dr. Okafor" | "Noor" | "June" | "Tess" | "Ravi";
 
 export interface Choice {
   text: string;
@@ -60,7 +60,23 @@ export type DialogId =
   | "crew_1"
   | "crew_2"
   | "crew_3"
-  | "clerk_permit";
+  | "clerk_permit"
+  | "dev_ask"
+  | "dev_thanks"
+  | "otto_ask"
+  | "otto_thanks"
+  | "leo_ask"
+  | "leo_thanks"
+  | "okafor_ask"
+  | "okafor_thanks"
+  | "noor_ask"
+  | "noor_thanks"
+  | "june_ask"
+  | "june_thanks"
+  | "tess_ask"
+  | "tess_thanks"
+  | "ravi_ask"
+  | "ravi_thanks";
 
 export const DIALOGS: Record<DialogId, Line[]> = {
   maya_welcome: [
@@ -288,4 +304,76 @@ export const DIALOGS: Record<DialogId, Line[]> = {
     },
     { speaker: "Clerk", text: "Your permit is approved. Caivan's crew will start digging right away." },
   ],
+
+  // ── Locals around the map (locals.ts) ──
+  dev_ask: [
+    { speaker: "Dev", text: "Hey, you look like someone with a free afternoon. A suitcase bounced off my baggage cart." },
+    { speaker: "Dev", text: "It's somewhere at the south end of the runway. Planes are parked for the day, so it's safe to walk out." },
+    { speaker: "Dev", text: "Bring it back here and there's $220 in it for you. Follow the marker on your map." },
+  ],
+  dev_thanks: [{ speaker: "Dev", text: "The owner sent a postcard from the beach. Their sunscreen made it. Thanks again!" }],
+  otto_ask: [
+    { speaker: "Otto", text: "Forty years I've collected rail stamps. The Owawa Express is the last line missing from my card." },
+    {
+      speaker: "Otto",
+      text: "Do you know why a train is such a good way to get around a growing region?",
+      choices: [
+        { text: "One train carries hundreds of people, so fewer cars clog the roads.", good: true, reply: "Exactly. One train, a few hundred commuters, no traffic jam." },
+        { text: "Trains are faster than everything, always.", good: false, reply: "Not always. But they never get stuck behind a tractor." },
+        { text: "Because the seats are comfy.", good: false, reply: "They are comfy. That's not the reason, though." },
+      ],
+    },
+    { speaker: "Otto", text: "Ride to Ridge Centre, University and South Commons, step off at each one, then bring me the card. $300." },
+  ],
+  otto_thanks: [{ speaker: "Otto", text: "The card's framed above my fireplace. My grandkids think I'm a celebrity." }],
+  leo_ask: [
+    { speaker: "Leo", text: "I'm playing my first real show on Saturday, right here in the square. Problem: nobody knows." },
+    { speaker: "Leo", text: "Could you put up posters? Owawa Quay Station, the river quay, and the window at Owawa Shawarma." },
+    { speaker: "Leo", text: "Come back when they're up. It's $260, which is most of my tips this month." },
+  ],
+  leo_thanks: [{ speaker: "Leo", text: "Saturday was packed! The shawarma cook requested the same song four times." }],
+  okafor_ask: [
+    { speaker: "Dr. Okafor", text: "Hello! I study the ponds on Laurel Creek. Healthy ponds mean frogs, birds and clean water downstream." },
+    {
+      speaker: "Dr. Okafor",
+      text: "Why do new neighbourhoods build ponds like these?",
+      choices: [
+        { text: "They hold rainwater after storms, so streets and basements don't flood.", good: true, reply: "Precisely. Stormwater ponds slow the water down and clean it too." },
+        { text: "For swimming in the summer.", good: false, reply: "Please don't swim in them. They're for stormwater, not for people." },
+        { text: "They're just decoration.", good: false, reply: "They're pretty, but they do a very important job with rainwater." },
+      ],
+    },
+    { speaker: "Dr. Okafor", text: "Take a sample at the campus pond and one at the south campus pond, then drop both at the Energy Research Centre. $220." },
+  ],
+  okafor_thanks: [{ speaker: "Dr. Okafor", text: "Your samples came back clean. The frogs send their regards." }],
+  noor_ask: [
+    { speaker: "Noor", text: "I've hiked every trail around here. The best view is from the top of Mount Tamarack." },
+    { speaker: "Noor", text: "Go up and see it for yourself, then come back and tell me what you saw. I'll pay you $260 for the trail report." },
+  ],
+  noor_thanks: [{ speaker: "Noor", text: "Next time, try it at sunset. The lake turns gold." }],
+  june_ask: [
+    { speaker: "June", text: "Two new families just moved in on our street. Around here, we welcome people properly." },
+    { speaker: "June", text: "The Ridge Corner Market has two baskets waiting. Could you leave one on each new porch? Lots 33 and 46." },
+    { speaker: "June", text: "Then come tell me. $240, and you can keep a muffin." },
+  ],
+  june_thanks: [{ speaker: "June", text: "Both families came to the street barbecue. That's how a street becomes a neighbourhood." }],
+  tess_ask: [
+    { speaker: "Tess", text: "A gust took a kid's kite clear across the river. It came down on Riverside Beach." },
+    {
+      speaker: "Tess",
+      text: "Quick lifeguard question before you go: what should you do if you see someone struggling in the water?",
+      choices: [
+        { text: "Shout for a lifeguard, and throw them something that floats.", good: true, reply: "Right. Reach or throw, don't go. Get help first." },
+        { text: "Jump in right away.", good: false, reply: "Brave, but then there are two people in trouble. Shout and throw something that floats." },
+        { text: "Film it.", good: false, reply: "Please don't. Shout for help and throw something that floats." },
+      ],
+    },
+    { speaker: "Tess", text: "Use a bridge to cross, fetch the kite and bring it back. $200." },
+  ],
+  tess_thanks: [{ speaker: "Tess", text: "The kite's back in the air. I've told the kid to hold on tighter." }],
+  ravi_ask: [
+    { speaker: "Ravi", text: "I left my laptop in Ridge Centre Mall, and my train is in ten minutes. Mall Security has it." },
+    { speaker: "Ravi", text: "Could you grab it and bring it here? I'll wait by South Commons Station. $180." },
+  ],
+  ravi_thanks: [{ speaker: "Ravi", text: "The presentation went great. I even mentioned the stranger who saved it." }],
 };

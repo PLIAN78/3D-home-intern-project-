@@ -4,6 +4,8 @@ import {useGame} from "./store";
 import {BUSINESSES,COOPS,SUBJECTS,STATIONS,STATION_ACCESS,trainAt,V6_BUILDINGS} from "../world/v6";
 import {MALL_STORES,inMall} from "../world/mall";
 import {gigById} from "./gigs";
+import {LOCALS,LOCAL_REACH} from "./locals";
+import type {DialogId} from "./dialogs";
 import {host} from "../core/simHost";
 import {runtime} from "../core/runtime";
 import {buildingY} from "../world/v6Geometry";
@@ -99,6 +101,15 @@ export function v6Offer():{text:string;run:()=>void}|null{
   if(!v.gig)return {text:"Talk to the camp host · firewood job ($180)",run:()=>v.startGig("camp-firewood")};
   if(job?.chops)return {text:"Camp host: "+(job.chops-v.chopped)+" more marked trees to chop",run:()=>useGame.getState().toast("The ribboned trees are just east of the campfire.")};
   if(!job)return {text:"Camp host · finish your current side job first",run:()=>{}};
+ }
+ // Locals around the map ask a favour (locals.ts); after you've helped, they just chat.
+ for(const l of LOCALS){
+  if(Math.hypot(b.x-l.at[0],b.z-l.at[1])>LOCAL_REACH)continue;
+  const g=gigById(l.gig)!,talk=(id:DialogId,then?:()=>void)=>()=>useGame.getState().openDialog(id,false,then);
+  if(v.gigsDone.includes(l.gig))return {text:"Talk to "+l.name,run:talk(l.thanks)};
+  if(v.gig?.id===l.gig)return {text:l.name+": "+g.steps[v.gig.step].hint,run:()=>useGame.getState().toast(g.steps[v.gig!.step].hint+".")};
+  if(v.gig)return {text:"Talk to "+l.name+" · finish your current side job first",run:()=>useGame.getState().toast("Finish your current side job first (or drop it from its card on the left), then come back.")};
+  return {text:"Talk to "+l.name+" · "+g.title+" ($"+g.reward+")",run:talk(l.ask,()=>useV6.getState().startGig(l.gig))};
  }
  const trees=host.sim?.breakables.trees;
  for(let k=0;k<CAMP_TREES.length;k++){

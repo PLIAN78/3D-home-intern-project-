@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Environment as DreiEnvironment, Sky } from "@react-three/drei";
 import park from "@pmndrs/assets/hdri/park.exr";
 import * as THREE from "three";
+import { tracked } from "../assets/loader";
 import { runtime } from "../core/runtime";
 import { useQuality } from "../render/quality";
 import { SKY_BELOW, skyYaw } from "../render/sky";
@@ -123,7 +124,7 @@ function PhotoSky({ high }: { high: boolean }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let alive = true;
-    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/sky/${high ? "sky-4k" : "sky-2k"}.jpg`, (t) => {
+    void tracked(new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}textures/sky/${high ? "sky-4k" : "sky-2k"}.jpg`)).then((t) => {
       if (!alive) return t.dispose();
       t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = THREE.RepeatWrapping;
@@ -133,7 +134,7 @@ function PhotoSky({ high }: { high: boolean }) {
       material.uniforms.uSky.value = t;
       old?.dispose();
       setReady(true);
-    });
+    }, (e) => console.warn("sky texture failed to load", e));
     return () => {
       alive = false;
     };

@@ -8,6 +8,7 @@ import { BLUEPRINTS } from "../story/collectibles";
 import { DIALOGS } from "../story/dialogs";
 import { canBuy, GEAR, money, SHOP_ORDER } from "../story/economy";
 import { CheckIcon, CloseIcon, GearIcon } from "./icons";
+import { CheatStock } from "./CheatStock";
 import { useGame } from "../story/store";
 import { releaseAll } from "../core/input";
 
@@ -217,6 +218,7 @@ export function Shop() {
   const owned = useGame((s) => s.owned);
   const setShop = useGame((s) => s.setShop);
   const buyGear = useGame((s) => s.buyGear);
+  const unlimited = useGame((s) => s.unlimited);
   useEffect(() => {
     if (!open) return;
     releaseAll();
@@ -239,13 +241,13 @@ export function Shop() {
           </div>
           <div className="balance">
             <span className="eyebrow">Balance</span>
-            {money(cash)}
+            {unlimited ? "$ ∞" : money(cash)}
           </div>
         </div>
         <div className="items">
           {SHOP_ORDER.map((id, i) => {
             const g = GEAR[id];
-            const check = canBuy(cash, owned, id);
+            const check = canBuy(cash, owned, id, unlimited);
             return (
               <div key={id} className={`item ${owned[id] ? "owned" : ""}`}>
                 <div className="item-icon">
@@ -263,7 +265,7 @@ export function Shop() {
                   ) : (
                     <>
                       <button disabled={!check.ok} onClick={() => buyGear(id)}>
-                        <kbd>{i + 1}</kbd> Buy {money(g.price ?? 0)}
+                        <kbd>{i + 1}</kbd> {unlimited ? "Get it" : `Buy ${money(g.price ?? 0)}`}
                       </button>
                       {!check.ok && <div className="item-need">{check.reason}</div>}
                     </>
@@ -273,6 +275,7 @@ export function Shop() {
             );
           })}
         </div>
+        <CheatStock sells={SHOP_ORDER} open />
         <div className="card-foot muted">Peanut the elephant isn’t for sale. Ask around up in the hills.</div>
         <button className="icon-btn corner" aria-label="Close" onClick={() => setShop(false)}>
           <CloseIcon />

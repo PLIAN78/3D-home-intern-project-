@@ -5,7 +5,7 @@ import { CITY_STREET_NAMES } from "../world/owawaCity";
 import { BEACH, SHORES } from "../world/shoreline";
 import { bayDistance } from "../world/bay";
 import { isPaved } from "../world/paving";
-import { CAMP_TRAIL, CAMPGROUND, CREEKS, CREEK_WIDTH as WILD_CREEK_WIDTH, MOUNTAIN } from "../world/wilds";
+import { CAMP_HOST, CAMP_TRAIL, CAMPGROUND, CREEKS, CREEK_WIDTH as WILD_CREEK_WIDTH, MOUNTAIN } from "../world/wilds";
 
 /** Only four campus buildings are named on the map (all of them was too crowded): the ones you visit. */
 const CAMPUS_NAMED: Record<string, string> = { principal: "Needles Hall", cafeteria: "Student Centre", porter: "Library", engineering: "Engineering" };
@@ -20,10 +20,13 @@ import { DEPOT, ELEPHANT_SEARCH, ROSA, type Delivery, type ElephantQuest } from 
 import { PLACE_IDS, PLACES } from "../story/places";
 import { OFFICE } from "../world/office";
 import { CAIVAN_RIDGE, collisionBoxes, LANDMARKS, PAVED, PEN, STREETS, type V2 } from "../world/map";
-import { COTTAGE, COUNTRY_ROADS, FLAT_HALF, LAKE_Y, lakeRadius, OWAWA, PLAY_HALF, terrainHeight } from "../world/terrain";
+import { COTTAGE, COUNTRY_ROADS, FLAT_HALF, LAKE, LAKE_Y, lakeRadius, OWAWA, PLAY_HALF, terrainHeight } from "../world/terrain";
 import { CITY_HALL, CITY_PAVING, CITY_STREETS, OWAWA_ROADS, SHAWARMA, SQUARE } from "../world/owawa";
 import { ELIAS, TACKLE_SEARCH } from "../world/lake";
 import { activeQuests, TRAN } from "../story/quests";
+import { gigById } from "../story/gigs";
+import { LOCALS } from "../story/locals";
+import { useV6 } from "../story/v6Store";
 import type { CoopStep, EliasStep, GameState } from "../story/store";
 
 /**
@@ -33,34 +36,37 @@ import type { CoopStep, EliasStep, GameState } from "../story/store";
  */
 
 export const PALETTE = {
-  land: "#e3e6d6",
-  hillLow: [208, 218, 184],
-  hillHigh: [178, 180, 150],
-  woods: "rgba(112, 146, 92, 0.42)",
-  water: "#a7c4d6",
+  land: "#efece4",
+  hillLow: [229, 233, 216],
+  hillHigh: [199, 206, 182],
+  woods: "#bcd6a9",
+  water: "#a4cfe8",
   road: "#ffffff",
-  roadCase: "#c4bdae",
-  country: "#fbf6e9",
-  building: "#cfc8ba",
-  buildingEdge: "#a9a191",
-  construction: "#e6cf9f",
-  landmark: "#b9b1a1",
-  parking: "#dedad1",
-  field: "#c8d9b3",
-  track: "#d1a088",
-  pen: "#a07a52",
+  roadCase: "#dad4c7",
+  country: "#fdf5df",
+  building: "#e3ded3",
+  buildingEdge: "#d2cbbd",
+  construction: "#f2deb3",
+  landmark: "#d8d0c1",
+  parking: "#e8e5dd",
+  field: "#d5e7c4",
+  track: "#e5b8a0",
+  pen: "#b48d64",
+  rail: "#79b8cc",
   you: "#e0a43a",
   youEdge: "#1b1d21",
   objective: "#e0a43a",
   side: "#2f8f88",
+  shop: "#4a4f58",
+  pin: "#e5484d",
   vehicle: "#2a2e35",
   goat: "#ffffff",
   label: "#3c3a35",
 };
 
-const WATER_RGB = [167, 196, 214];
+const WATER_RGB = [164, 207, 232];
 /** The paved north shore on the map. */
-const PAVED_RGB = [214, 212, 205];
+const PAVED_RGB = [228, 226, 219];
 
 /** Base map resolution: pixels per metre. */
 const PPM = 1;
@@ -85,7 +91,7 @@ function hillshade(ctx: CanvasRenderingContext2D) {
       const dx = (H(i + 1, j) - H(i - 1, j)) / (2 * step);
       const dz = (H(i, j + 1) - H(i, j - 1)) / (2 * step);
       // Light from the north-west, a little above the horizon.
-      const shade = Math.max(0.55, Math.min(1.15, 0.92 - (dx * -0.7 + dz * -0.7) * 1.6));
+      const shade = Math.max(0.8, Math.min(1.07, 0.95 - (dx * -0.7 + dz * -0.7) * 1.1));
       const e = Math.min(1, H(i, j) / 90);
       const k = (j * n + i) * 4;
       // Heron Lake: below the waterline inside the basin.
@@ -108,9 +114,6 @@ function hillshade(ctx: CanvasRenderingContext2D) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(tmp, 0, 0, SIZE, SIZE);
-  // Contour-ish edge where the flat town meets the hills.
-  ctx.fillStyle = PALETTE.land;
-  ctx.fillRect(wx(-FLAT_HALF), wx(-FLAT_HALF), FLAT_HALF * 2 * PPM, FLAT_HALF * 2 * PPM);
 }
 
 function strokePath(ctx: CanvasRenderingContext2D, pts: V2[], width: number, color: string) {
@@ -131,13 +134,22 @@ function paintBase(stages: Record<string, string>) {
   for(let x=-1000;x<1000;x+=4){ctx.fillStyle=PALETTE.water;ctx.fillRect(wx(x),wx(riverZ(x)-riverWidth(x)/2),4*PPM,riverWidth(x)*PPM);}
   for(const island of ISLANDS){ctx.fillStyle=PALETTE.field;ctx.beginPath();ctx.ellipse(wx(island.at[0]),wx(island.at[1]),island.rx*PPM,island.rz*PPM,0,0,Math.PI*2);ctx.fill();}
   for(const w of ISLAND_WALKS)strokePath(ctx,w.points,w.width+.6,"#d5cdb9");
-  // Woods: every tree as a soft canopy dot.
-  ctx.fillStyle = PALETTE.woods;
+  // Woods: the canopies painted solid on a layer of their own, so neighbouring trees merge into one calm green;
+  // street trees in town stay small.
+  const canopy = document.createElement("canvas");
+  canopy.width = canopy.height = SIZE;
+  const cc = canopy.getContext("2d")!;
+  cc.fillStyle = PALETTE.woods;
   for (const t of TREES) {
-    ctx.beginPath();
-    ctx.arc(wx(t.position[0]), wx(t.position[1]), (2 + t.scale * 1.6) * PPM, 0, Math.PI * 2);
-    ctx.fill();
+    const [x, z] = t.position;
+    const town = Math.abs(x) < FLAT_HALF && Math.abs(z) < FLAT_HALF;
+    cc.beginPath();
+    cc.arc(wx(x), wx(z), (town ? 2 + t.scale : 4.5 + t.scale * 2.2) * PPM, 0, Math.PI * 2);
+    cc.fill();
   }
+  ctx.globalAlpha = 0.9;
+  ctx.drawImage(canopy, 0, 0);
+  ctx.globalAlpha = 1;
 
   // Park pond, parking lots, the school field and its track.
   const [px, pz] = LANDMARKS.park.position;
@@ -218,8 +230,8 @@ function paintBase(stages: Record<string, string>) {
     for (const p of [a.path, ...a.extra]) strokePath(ctx, p, STATION_PATH_WIDTH + 0.6, "#d5cdb9");
   }
   const streets = [...CAIVAN_RIDGE.roads, ...OWAWA_ROADS, ...NORTH_ROADS];
-  for (const r of streets) strokePath(ctx, [r.from as V2, r.to as V2], r.width + 2.4, PALETTE.roadCase);
-  for (const r of COUNTRY_ROADS) strokePath(ctx, r.points, r.width + 2.4, PALETTE.roadCase);
+  for (const r of streets) strokePath(ctx, [r.from as V2, r.to as V2], r.width + 1.8, PALETTE.roadCase);
+  for (const r of COUNTRY_ROADS) strokePath(ctx, r.points, r.width + 1.8, PALETTE.roadCase);
   for (const r of streets) strokePath(ctx, [r.from as V2, r.to as V2], r.width, PALETTE.road);
   for (const r of COUNTRY_ROADS) strokePath(ctx, r.points, r.width, PALETTE.country);
 
@@ -228,7 +240,7 @@ function paintBase(stages: Record<string, string>) {
     if (b.id === "parked" || b.id === "sign" || b.id === "rock" || b.id === "porch" || b.id === "office" || b.id === "river-bridge" || b.id === "bridge-rail" || b.id?.startsWith("station-") || b.id === "rail-post" || b.id === "mall-counter" || b.id === "mall-shelf") continue;
     ctx.fillStyle = b.kind === "frame" ? PALETTE.construction : b.kind === "landmark" || b.kind === "post" ? PALETTE.landmark : PALETTE.building;
     ctx.strokeStyle = PALETTE.buildingEdge;
-    ctx.lineWidth = 0.8 * PPM;
+    ctx.lineWidth = 0.5 * PPM;
     if (b.rot) {
       // Turned boxes (the campus): drawn about their centre.
       ctx.save();
@@ -267,7 +279,7 @@ function paintBase(stages: Record<string, string>) {
   ctx.strokeRect(wx(PEN.centre[0] - PEN.half), wx(PEN.centre[1] - PEN.half), PEN.half * 2 * PPM, PEN.half * 2 * PPM);
   ctx.fillStyle = PALETTE.landmark;
   ctx.fillRect(wx(COTTAGE.position[0] - 23), wx(COTTAGE.position[1] - 2), 10 * PPM, 8 * PPM);
-  strokePath(ctx,RAIL_PATH,3,"#37a6bd");
+  strokePath(ctx,RAIL_PATH,2.4,PALETTE.rail);
   // Stations: the platform along the track, the lift and entrance, and the stop marker.
   for(const a of STATION_ACCESS){
     const [tx,tz]=a.tangent,hl=STATION_PLATFORM.length/2,hw=STATION_PLATFORM.width/2;
@@ -277,7 +289,7 @@ function paintBase(stages: Record<string, string>) {
     ctx.fillStyle="#317986";ctx.fillRect(wx(a.lift[0]-2.3),wx(a.lift[1]-2.3),4.6*PPM,4.6*PPM);
     const [fx,fz]=a.face,dw=Math.abs(fx)*7+Math.abs(fz)*6.3,dd=Math.abs(fz)*7+Math.abs(fx)*6.3;
     ctx.fillStyle="#2b6d7c";ctx.fillRect(wx(a.door[0]-dw/2),wx(a.door[1]-dd/2),dw*PPM,dd*PPM);
-    ctx.fillStyle="#e9f6f5";ctx.strokeStyle="#237e97";ctx.lineWidth=2;ctx.beginPath();ctx.arc(wx(a.at[0]),wx(a.at[1]),7,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#ffffff";ctx.strokeStyle="#3d8fa8";ctx.lineWidth=2;ctx.beginPath();ctx.arc(wx(a.at[0]),wx(a.at[1]),6,0,Math.PI*2);ctx.fill();ctx.stroke();
   }
   for(const w of CAMPUS_WALKWAYS)strokePath(ctx,w.points,w.width+1,"#d5cdb9");
   ctx.fillStyle=PALETTE.parking;ctx.fillRect(wx(-896),wx(-275),42*PPM,550*PPM);
@@ -312,6 +324,8 @@ export interface MapState {
   elias: EliasStep;
   coop: CoopStep;
   land: GameState["land"];
+  /** The spot you marked on the map. */
+  pin: V2 | null;
 }
 
 /** Where a world point lands on the canvas (CSS pixels). */
@@ -319,12 +333,18 @@ export function toScreen(v: MapView, w: number, h: number, x: number, z: number)
   return [w / 2 + (x - v.cx) / v.mpp, h / 2 + (z - v.cz) / v.mpp];
 }
 
-function marker(ctx: CanvasRenderingContext2D, x: number, y: number, kind: "objective" | "side" | "shop" | "vehicle", r = 6) {
+type MarkerKind = "objective" | "side" | "quest" | "shop" | "vehicle" | "pin";
+
+/** A map marker centred on (x, y): the pin's tip is at (x, y) instead. */
+function marker(ctx: CanvasRenderingContext2D, x: number, y: number, kind: MarkerKind, r = 6) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+  ctx.shadowBlur = 3;
+  ctx.shadowOffsetY = 1;
   if (kind === "objective") {
     const pulse = 1 + Math.sin(performance.now() / 260) * 0.12;
-    ctx.fillStyle = "rgba(224,164,58,0.22)";
+    ctx.fillStyle = "rgba(224,164,58,0.25)";
     ctx.beginPath();
     ctx.arc(0, 0, r * 2.1 * pulse, 0, Math.PI * 2);
     ctx.fill();
@@ -335,28 +355,73 @@ function marker(ctx: CanvasRenderingContext2D, x: number, y: number, kind: "obje
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.shadowColor = "transparent";
     ctx.fillStyle = PALETTE.youEdge;
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
     ctx.fill();
   } else if (kind === "side") {
+    // The next spot of the side job you're on.
+    const pulse = 1 + Math.sin(performance.now() / 300) * 0.1;
+    ctx.fillStyle = "rgba(47,143,136,0.22)";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.9 * pulse, 0, Math.PI * 2);
+    ctx.fill();
     ctx.rotate(Math.PI / 4);
     ctx.fillStyle = PALETTE.side;
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.8;
     ctx.fillRect(-r * 0.75, -r * 0.75, r * 1.5, r * 1.5);
     ctx.strokeRect(-r * 0.75, -r * 0.75, r * 1.5, r * 1.5);
+  } else if (kind === "quest") {
+    // Someone with a job for you: "!" in a teal disc.
+    ctx.fillStyle = PALETTE.side;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-r * 0.13, -r * 0.58, r * 0.26, r * 0.7);
+    ctx.fillRect(-r * 0.13, r * 0.3, r * 0.26, r * 0.26);
   } else if (kind === "shop") {
-    ctx.fillStyle = PALETTE.vehicle;
+    // A shopping bag.
+    ctx.fillStyle = PALETTE.shop;
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6, 2);
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.shadowColor = "transparent";
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(-r * 0.35, -r * 0.1, r * 0.7, r * 0.2);
-    ctx.fillRect(-r * 0.1, -r * 0.35, r * 0.2, r * 0.7);
+    ctx.fillRect(-r * 0.42, -r * 0.18, r * 0.84, r * 0.62);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = Math.max(1, r * 0.16);
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.18, r * 0.24, Math.PI, 0);
+    ctx.stroke();
+  } else if (kind === "pin") {
+    // A drop pin standing on its point.
+    const R = r;
+    ctx.fillStyle = PALETTE.pin;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-R * 0.35, -R * 0.9, -R, -R * 1.25, -R, -R * 1.85);
+    ctx.arc(0, -R * 1.85, R, Math.PI, 0);
+    ctx.bezierCurveTo(R, -R * 1.25, R * 0.35, -R * 0.9, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, -R * 1.85, R * 0.38, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     ctx.fillStyle = "#ffffff";
     ctx.strokeStyle = PALETTE.vehicle;
@@ -367,6 +432,29 @@ function marker(ctx: CanvasRenderingContext2D, x: number, y: number, kind: "obje
     ctx.stroke();
   }
   ctx.restore();
+}
+
+/** For a target off the edge of the map: a small arrow at the edge pointing at it. Returns false if it's on the map. */
+function edgeArrow(ctx: CanvasRenderingContext2D, w: number, h: number, tx: number, ty: number, color: string) {
+  const m = 12;
+  if (tx >= m && ty >= m && tx <= w - m && ty <= h - m) return false;
+  const ang = Math.atan2(ty - h / 2, tx - w / 2);
+  const k = Math.min((w / 2 - m) / Math.abs(Math.cos(ang) || 1e-6), (h / 2 - m) / Math.abs(Math.sin(ang) || 1e-6));
+  ctx.save();
+  ctx.translate(w / 2 + Math.cos(ang) * k, h / 2 + Math.sin(ang) * k);
+  ctx.rotate(ang);
+  ctx.fillStyle = color;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(7, 0);
+  ctx.lineTo(-5, -6);
+  ctx.lineTo(-5, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  return true;
 }
 
 /** The player: an arrow pointing the way they face. */
@@ -389,41 +477,57 @@ function you(ctx: CanvasRenderingContext2D, x: number, y: number, heading: numbe
   ctx.restore();
 }
 
-const LABELS: { text: string; at: V2; minScale?: number }[] = [
-  { text: "Sales Centre", at: [LANDMARKS.sales.position[0], LANDMARKS.sales.position[1] + 14] },
-  { text: "Panel Factory", at: [LANDMARKS.factory.position[0], LANDMARKS.factory.position[1] - 26] },
-  { text: "Water Tower", at: [LANDMARKS.tower.position[0], LANDMARKS.tower.position[1] - 12] },
-  { text: "Goat Farm", at: [LANDMARKS.farm.position[0], LANDMARKS.farm.position[1] - 12] },
-  { text: "Ridge Park", at: [LANDMARKS.park.position[0] - 14, LANDMARKS.park.position[1] + 18] },
-  { text: "Corner Market", at: [LANDMARKS.shop.position[0], LANDMARKS.shop.position[1] + 15] },
-  { text: "Public School", at: [LANDMARKS.school.position[0], LANDMARKS.school.position[1] + 22] },
-  { text: "Ridge Centre Mall", at: [LANDMARKS.mall.position[0], LANDMARKS.mall.position[1] + 36] },
-  { text: "Rosa's Cottage", at: [COTTAGE.position[0], COTTAGE.position[1] + 16] },
-  { text: "Caivan Office", at: [OFFICE.centre[0], OFFICE.centre[1] - 16] },
-  { text: "Ridge Motors", at: [LANDMARKS.dealer.position[0], LANDMARKS.dealer.position[1] + 15] },
-  { text: "Bank", at: [LANDMARKS.bank.position[0], LANDMARKS.bank.position[1] - 12] },
-  { text: "Outfitters", at: [LANDMARKS.clothing.position[0], LANDMARKS.clothing.position[1] - 11] },
-  { text: "Subs", at: [LANDMARKS.subs.position[0], LANDMARKS.subs.position[1] + 10] },
-  { text: "Burgers", at: [LANDMARKS.burger.position[0], LANDMARKS.burger.position[1] + 11] },
-  {text:"Heron Gardens Island",at:[ISLANDS[0].at[0],ISLANDS[0].at[1]-45]},
-  {text:"North Meadows",at:[165,-270]},
-  {text:"Heron Fields",at:[-76,-270]},
-  { text: "Boat Dock", at: [-575, -520] },
-  { text: "City Hall", at: [CITY_HALL.at[0], CITY_HALL.at[1] - 20] },
-  { text: "Owawa Square", at: [650, -612] },
-  { text: "Shawarma", at: [SHAWARMA.at[0], SHAWARMA.at[1] - 11] },
-  // The lake's marina and the island harbour share the busy top-left corner with the dock, the island and the station: only those three are named there.
-  ...PORTS.filter(p=>p.id==="river").map(p=>({text:p.name,at:[p.at[0],p.at[1]-16] as V2})),
-  ...STATION_ACCESS.map(a=>({text:a.name+" Station",at:[a.at[0]-a.normal[0]*16,a.at[1]-a.normal[1]*16] as V2})),
-  ...CAMPUS_LABELS,
-  ...[{text:"UNIVERSITY OF VATALOO",at:[700,503] as V2},{text:"Owawa River",at:[70,riverZ(70)] as V2},{text:"Regional Airport",at:[-800,0] as V2},{text:"Riverbank Financial",at:[-410,-830] as V2},{text:"Northshore Condos",at:[-170,-830] as V2}],
-  { text: "DOWNTOWN", at: [OWAWA.centre[0], OWAWA.centre[1] - OWAWA.half + 4] },
-  { text: "OWAWA", at: [-170, -885] },
-  { text: "Meadows Beach", at: [245, -440] },
-  { text: "Pine Hollow Campground", at: [CAMPGROUND.at[0], CAMPGROUND.at[1] + 20] },
-  { text: "Mount Tamarack", at: [MOUNTAIN.at[0], MOUNTAIN.at[1] - 30] },
-  { text: "Riverside Beach", at: [(NORTH_BEACH.x0 + NORTH_BEACH.x1) / 2, riverZ((NORTH_BEACH.x0 + NORTH_BEACH.x1) / 2) - riverWidth((NORTH_BEACH.x0 + NORTH_BEACH.x1) / 2) / 2 - 12] },
+/**
+ * Place names in three sizes: regions (shown when zoomed out), places, and
+ * small ones (shown close in). Water is named in blue italics.
+ */
+type Label = { text: string; at: V2; tier: 0 | 1 | 2; water?: boolean };
+const LABELS: Label[] = [
+  // Regions.
+  { text: "Caivan Ridge", at: [0, 175], tier: 0 },
+  { text: "Owawa", at: [-300, -862], tier: 0 },
+  { text: "Downtown Owawa", at: [OWAWA.centre[0], OWAWA.centre[1] - 40], tier: 0 },
+  { text: "University of Vataloo", at: [700, 690], tier: 0 },
+  { text: "Heron Lake", at: [LAKE.centre[0] + 60, LAKE.centre[1] + 50], tier: 0, water: true },
+  { text: "Owawa River", at: [70, riverZ(70)], tier: 0, water: true },
+  { text: "Mount Tamarack", at: [MOUNTAIN.at[0], MOUNTAIN.at[1] - 30], tier: 0 },
+  { text: "Regional Airport", at: [-800, 0], tier: 0 },
+  // Places.
+  { text: "North Meadows", at: [165, -270], tier: 1 },
+  { text: "Heron Fields", at: [-76, -270], tier: 1 },
+  { text: "Sales Centre", at: [LANDMARKS.sales.position[0], LANDMARKS.sales.position[1] + 14], tier: 1 },
+  { text: "Panel Factory", at: [LANDMARKS.factory.position[0], LANDMARKS.factory.position[1] - 26], tier: 1 },
+  { text: "Ridge Centre Mall", at: [LANDMARKS.mall.position[0], LANDMARKS.mall.position[1] + 36], tier: 1 },
+  { text: "Public School", at: [LANDMARKS.school.position[0], LANDMARKS.school.position[1] + 22], tier: 1 },
+  { text: "Caivan Office", at: [OFFICE.centre[0], OFFICE.centre[1] - 16], tier: 1 },
+  { text: "Ridge Motors", at: [LANDMARKS.dealer.position[0], LANDMARKS.dealer.position[1] + 15], tier: 1 },
+  { text: "Rosa's Cottage", at: [COTTAGE.position[0], COTTAGE.position[1] + 16], tier: 1 },
+  { text: "Pine Hollow Campground", at: [CAMPGROUND.at[0], CAMPGROUND.at[1] + 20], tier: 1 },
+  { text: "Meadows Beach", at: [245, -440], tier: 1 },
+  { text: "Riverside Beach", at: [(NORTH_BEACH.x0 + NORTH_BEACH.x1) / 2, riverZ((NORTH_BEACH.x0 + NORTH_BEACH.x1) / 2) - riverWidth((NORTH_BEACH.x0 + NORTH_BEACH.x1) / 2) / 2 - 12], tier: 1 },
+  { text: "Heron Gardens Island", at: [ISLANDS[0].at[0], ISLANDS[0].at[1] - 45], tier: 1 },
+  { text: "City Hall", at: [CITY_HALL.at[0], CITY_HALL.at[1] - 20], tier: 1 },
+  { text: "Owawa Square", at: [650, -640], tier: 1 },
+  { text: "Riverbank Financial", at: [-410, -830], tier: 1 },
+  { text: "Northshore Condos", at: [-170, -830], tier: 1 },
+  ...PORTS.filter((p) => p.id === "river").map((p) => ({ text: p.name, at: [p.at[0], p.at[1] - 16] as V2, tier: 1 as const })),
+  ...STATION_ACCESS.map((a) => ({ text: a.name + " Station", at: [a.at[0] - a.normal[0] * 16, a.at[1] - a.normal[1] * 16] as V2, tier: 1 as const })),
+  // Small places.
+  { text: "Water Tower", at: [LANDMARKS.tower.position[0], LANDMARKS.tower.position[1] - 12], tier: 2 },
+  { text: "Goat Farm", at: [LANDMARKS.farm.position[0], LANDMARKS.farm.position[1] - 12], tier: 2 },
+  { text: "Ridge Park", at: [LANDMARKS.park.position[0] - 14, LANDMARKS.park.position[1] + 18], tier: 2 },
+  { text: "Corner Market", at: [LANDMARKS.shop.position[0], LANDMARKS.shop.position[1] + 15], tier: 2 },
+  { text: "Bank", at: [LANDMARKS.bank.position[0], LANDMARKS.bank.position[1] - 12], tier: 2 },
+  { text: "Outfitters", at: [LANDMARKS.clothing.position[0], LANDMARKS.clothing.position[1] - 11], tier: 2 },
+  { text: "Subs", at: [LANDMARKS.subs.position[0], LANDMARKS.subs.position[1] + 10], tier: 2 },
+  { text: "Burgers", at: [LANDMARKS.burger.position[0], LANDMARKS.burger.position[1] + 11], tier: 2 },
+  { text: "Boat Dock", at: [-575, -520], tier: 2 },
+  { text: "Shawarma", at: [SHAWARMA.at[0], SHAWARMA.at[1] - 11], tier: 2 },
+  ...CAMPUS_LABELS.map((l) => ({ ...l, tier: 2 as const })),
 ];
+/** The zoom (metres per pixel) each kind of label is shown up to, and from. */
+const TIER_SHOWN: Record<Label["tier"], [number, number]> = { 0: [1.3, Infinity], 1: [0, 2.6], 2: [0, 1.15] };
+const STREETS_SHOWN = 0.85;
 
 const STREET_LABELS: { text: string; at: V2; vertical?: boolean }[] = [
   { text: STREETS.boulevard.name, at: [-300, 0] },
@@ -468,11 +572,61 @@ const STREET_LABELS: { text: string; at: V2; vertical?: boolean }[] = [
   { text: "Heron Bridge Road", at: [BRIDGES[0].x, -420], vertical: true },
 ];
 
+const FONT = '"Inter", "Segoe UI", system-ui, sans-serif';
+
+/** Place and street names for the zoom level, larger ones first, skipping any that would overlap one already drawn. */
+function drawLabels(ctx: CanvasRenderingContext2D, w: number, h: number, v: MapView, P: (x: number, z: number) => [number, number]) {
+  const taken: [number, number, number, number][] = [];
+  const claim = (x0: number, y0: number, x1: number, y1: number) => {
+    if (x1 < 0 || y1 < 0 || x0 > w || y0 > h) return false;
+    for (const r of taken) if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) return false;
+    taken.push([x0, y0, x1, y1]);
+    return true;
+  };
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  const write = (text: string, x: number, y: number, fill: string) => {
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(249, 248, 244, 0.92)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y);
+  };
+  for (const tier of [0, 1, 2] as const) {
+    const [from, to] = TIER_SHOWN[tier];
+    if (v.mpp < from || v.mpp > to) continue;
+    const size = [15, 12, 11][tier];
+    for (const l of LABELS) {
+      if (l.tier !== tier) continue;
+      ctx.font = `${l.water ? "italic " : ""}${tier === 2 ? 500 : 600} ${size}px ${FONT}`;
+      const [x, y] = P(...l.at);
+      const half = ctx.measureText(l.text).width / 2 + 3;
+      if (!claim(x - half, y - size / 2 - 2, x + half, y + size / 2 + 2)) continue;
+      write(l.text, x, y, l.water ? "#3c7ea6" : ["#34312b", PALETTE.label, "#5d5950"][tier]);
+    }
+  }
+  if (v.mpp > STREETS_SHOWN) return;
+  ctx.font = `600 9.5px ${FONT}`;
+  for (const l of STREET_LABELS) {
+    const text = l.text.toUpperCase();
+    const [x, y] = P(...l.at);
+    const half = ctx.measureText(text).width / 2 + 2;
+    if (!(l.vertical ? claim(x - 6, y - half, x + 6, y + half) : claim(x - half, y - 6, x + half, y + 6))) continue;
+    ctx.save();
+    ctx.translate(x, y);
+    if (l.vertical) ctx.rotate(-Math.PI / 2);
+    write(text, 0, 0.5, "#7a7468");
+    ctx.restore();
+  }
+}
+
 /** Draws the map for a view. `full` adds place and street names. */
 export function drawMap(ctx: CanvasRenderingContext2D, w: number, h: number, v: MapView, st: MapState, full: boolean) {
   const img = baseMap(st.stages);
   ctx.save();
-  ctx.fillStyle = "#d6d6c6";
+  // Beyond the edge of the region: the same quiet countryside.
+  ctx.fillStyle = `rgb(${PALETTE.hillLow.map((c) => Math.round(c * 0.95)).join(",")})`;
   ctx.fillRect(0, 0, w, h);
   // Base layer: world metres → canvas pixels.
   const s = 1 / (v.mpp * PPM);
@@ -480,57 +634,18 @@ export function drawMap(ctx: CanvasRenderingContext2D, w: number, h: number, v: 
   ctx.drawImage(img, w / 2 - (v.cx + PLAY_HALF) * PPM * s, h / 2 - (v.cz + PLAY_HALF) * PPM * s, SIZE * s, SIZE * s);
 
   const P = (x: number, z: number) => toScreen(v, w, h, x, z);
+  if (full) drawLabels(ctx, w, h, v, P);
 
-  // Labels (full map only, once there's room for them).
-  if (full) {
-    ctx.font = '600 11px "Inter", "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    if (v.mpp < 1.6) {
-      ctx.fillStyle = "rgba(90, 86, 78, 0.9)";
-      for (const l of STREET_LABELS) {
-        const [x, y] = P(...l.at);
-        ctx.save();
-        ctx.translate(x, y);
-        if (l.vertical) ctx.rotate(-Math.PI / 2);
-        ctx.fillText(l.text.toUpperCase(), 0, 0.5);
-        ctx.restore();
-      }
-    }
-    ctx.font = '600 12px "Inter", "Segoe UI", system-ui, sans-serif';
-    for (const l of LABELS) {
-      const [x, y] = P(...l.at);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(240,238,232,0.9)";
-      ctx.strokeText(l.text, x, y);
-      ctx.fillStyle = PALETTE.label;
-      ctx.fillText(l.text, x, y);
-    }
-  }
-
-  // Elephant search area once Rosa has asked.
-  if (st.elephant === "asked") {
-    const [x, y] = P(...ELEPHANT_SEARCH.centre);
+  // Search areas: Peanut in the hills once Rosa has asked, and where Elias's tackle box drifted.
+  for (const area of [st.elephant === "asked" && ELEPHANT_SEARCH, st.elias === "asked" && TACKLE_SEARCH]) {
+    if (!area) continue;
+    const [x, y] = P(...area.centre);
     ctx.setLineDash([6, 5]);
     ctx.strokeStyle = PALETTE.side;
     ctx.fillStyle = "rgba(47,143,136,0.1)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(x, y, ELEPHANT_SEARCH.radius / v.mpp, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  // Where Elias's tackle box drifted.
-  if (st.elias === "asked") {
-    const [x, y] = P(...TACKLE_SEARCH.centre);
-    ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = PALETTE.side;
-    ctx.fillStyle = "rgba(47,143,136,0.1)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y, TACKLE_SEARCH.radius / v.mpp, 0, Math.PI * 2);
+    ctx.arc(x, y, area.radius / v.mpp, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.setLineDash([]);
@@ -557,48 +672,49 @@ export function drawMap(ctx: CanvasRenderingContext2D, w: number, h: number, v: 
     for (const [id, a] of Object.entries(sim.animals)) if (a && (id !== "elephant" || st.owned.elephant)) spots.push([a.x, a.z]);
     if (sim.heli) spots.push([sim.heli.x, sim.heli.z]);
     for (const h of Object.values(sim.helis)) spots.push([h.x, h.z]);
-    for(const b of Object.values(sim.boats))spots.push([b.x,b.z]);
-    for(const p of Object.values(sim.planes))spots.push([p.x,p.z]);
+    for (const b of Object.values(sim.boats)) spots.push([b.x, b.z]);
+    for (const p of Object.values(sim.planes)) spots.push([p.x, p.z]);
     const b = runtime.body;
     for (const [x, z] of spots) if (Math.hypot(x - b.x, z - b.z) > 3) marker(ctx, ...P(x, z), "vehicle");
   }
 
-  // Side jobs and the Gear Garage.
-  marker(ctx, ...P(...GEAR_GARAGE), "shop", 6);
-  for (const id of PLACE_IDS) marker(ctx, ...P(...PLACES[id].door), "shop", 6);
-  marker(ctx, ...P(OFFICE.centre[0], OFFICE.centre[1] + OFFICE.d / 2 + 1), "shop", 6);
-  if (st.delivery) marker(ctx, ...P(...st.delivery.drop.at), "side", 7);
-  else marker(ctx, ...P(...DEPOT), "side", 6);
-  if (st.elephant === "none") marker(ctx, ...P(...ROSA.position), "side", 6);
-  if (st.elias === "none") marker(ctx, ...P(...ELIAS.at), "side", 6);
-  if (st.coop === "none") marker(ctx, ...P(...TRAN.at), "side", 6);
-  for (const q of activeQuests(st)) if (q.label !== "Tackle box") marker(ctx, ...P(...q.at), "side", 7);
+  // Shops and services, once you're zoomed in far enough to tell them apart.
+  if (v.mpp < 2.6) {
+    marker(ctx, ...P(...GEAR_GARAGE), "shop", 6);
+    for (const id of PLACE_IDS) marker(ctx, ...P(...PLACES[id].door), "shop", 6);
+    marker(ctx, ...P(OFFICE.centre[0], OFFICE.centre[1] + OFFICE.d / 2 + 1), "shop", 6);
+  }
 
-  // The story objective: on the map, or pinned to the edge pointing at it.
+  // People with a job for you (a "!"), then where the jobs you're on go next.
+  const v6 = useV6.getState();
+  const free = (gig: string) => !v6.gigsDone.includes(gig) && v6.gig?.id !== gig;
+  if (!st.delivery) marker(ctx, ...P(...DEPOT), "quest", 7);
+  if (st.elephant === "none") marker(ctx, ...P(...ROSA.position), "quest", 7);
+  if (st.elias === "none") marker(ctx, ...P(...ELIAS.at), "quest", 7);
+  if (st.coop === "none") marker(ctx, ...P(...TRAN.at), "quest", 7);
+  if (free("camp-firewood")) marker(ctx, ...P(...CAMP_HOST), "quest", 7);
+  for (const l of LOCALS) if (free(l.gig)) marker(ctx, ...P(...l.at), "quest", 7);
+  const targets: V2[] = [];
+  if (st.delivery) targets.push(st.delivery.drop.at);
+  for (const q of activeQuests(st)) if (q.label !== "Tackle box") targets.push(q.at);
+  const gigStep = v6.gig ? gigById(v6.gig.id)?.steps[v6.gig.step] : undefined;
+  if (gigStep) targets.push(gigStep.at);
+  for (const t of targets) {
+    const [x, y] = P(...t);
+    if (!edgeArrow(ctx, w, h, x, y, PALETTE.side)) marker(ctx, x, y, "side", 7);
+  }
+
+  // Your pin.
+  if (st.pin) {
+    const [x, y] = P(...st.pin);
+    if (!edgeArrow(ctx, w, h, x, y, PALETTE.pin)) marker(ctx, x, y, "pin", full ? 8 : 6.5);
+  }
+
+  // The story objective: on the map, or an arrow at the edge pointing at it.
   const step = currentStep(st.progress);
   if (step) {
-    const [tx, ty] = P(...stepTarget(step));
-    const m = 12;
-    if (tx < m || ty < m || tx > w - m || ty > h - m) {
-      const ang = Math.atan2(ty - h / 2, tx - w / 2);
-      const k = Math.min((w / 2 - m) / Math.abs(Math.cos(ang) || 1e-6), (h / 2 - m) / Math.abs(Math.sin(ang) || 1e-6));
-      const ex = w / 2 + Math.cos(ang) * k;
-      const ey = h / 2 + Math.sin(ang) * k;
-      ctx.save();
-      ctx.translate(ex, ey);
-      ctx.rotate(ang);
-      ctx.fillStyle = PALETTE.objective;
-      ctx.strokeStyle = PALETTE.youEdge;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(7, 0);
-      ctx.lineTo(-5, -6);
-      ctx.lineTo(-5, 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    } else marker(ctx, tx, ty, "objective", 6);
+    const [x, y] = P(...stepTarget(step));
+    if (!edgeArrow(ctx, w, h, x, y, PALETTE.objective)) marker(ctx, x, y, "objective", 6);
   }
 
   const b = runtime.body;
@@ -619,7 +735,13 @@ export function drawLegendSymbol(ctx: CanvasRenderingContext2D, kind: string, w:
       marker(ctx, cx, cy, "objective", 5);
       break;
     case "side":
-      marker(ctx, cx, cy, "side", 6);
+      marker(ctx, cx, cy, "side", 5);
+      break;
+    case "quest":
+      marker(ctx, cx, cy, "quest", 7);
+      break;
+    case "pin":
+      marker(ctx, cx, cy + 8, "pin", 4.6);
       break;
     case "shop":
       marker(ctx, cx, cy, "shop", 6);

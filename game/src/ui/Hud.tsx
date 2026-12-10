@@ -7,7 +7,7 @@ import { currentStep, stepTarget } from "../story/missions";
 import { DEPOT } from "../story/sidequests";
 import { activeQuests } from "../story/quests";
 import { objective, useGame } from "../story/store";
-import { GearIcon, LockIcon, MapIcon, MusicIcon, NextIcon, SpeakerIcon } from "./icons";
+import { CloseIcon, GearIcon, LockIcon, MapIcon, MusicIcon, NextIcon, SpeakerIcon } from "./icons";
 import { useAudio } from "../core/audio";
 import { music, useMusic } from "../audio/music";
 import { trackAuthor } from "../audio/catalog";
@@ -142,10 +142,35 @@ function SideGig() {
   if (!g || !st) return null;
   return (
     <div className="panel side-job">
-      <div className="eyebrow">Side job · {g.title} · ${g.reward}</div>
+      <div className="card-row">
+        <div className="eyebrow">Side job · {g.title} · ${g.reward}</div>
+        <button className="hud-x" aria-label={`Drop the side job: ${g.title}`} title="Drop this side job" onClick={(e) => { useV6.getState().dropGig(); e.currentTarget.blur(); }}>
+          <CloseIcon size={11} />
+        </button>
+      </div>
       <div className="task">
         {st.hint}
         {st.visits ? ` (${visits}/${st.visits})` : st.chops ? <> ({chopped}/{st.chops})<Distance target={st.at} /></> : <Distance target={st.at} />}
+      </div>
+    </div>
+  );
+}
+
+/** The pin you dropped on the map, with how far it is. */
+function PinCard() {
+  const pin = useGame((s) => s.pin);
+  const setPin = useGame((s) => s.setPin);
+  if (!pin) return null;
+  return (
+    <div className="panel pin-card">
+      <div className="card-row">
+        <div className="eyebrow">Your pin</div>
+        <button className="hud-x" aria-label="Remove the pin" title="Remove the pin" onClick={(e) => { setPin(null); e.currentTarget.blur(); }}>
+          <CloseIcon size={11} />
+        </button>
+      </div>
+      <div className="task">
+        Follow the red beam <Distance target={pin} />
       </div>
     </div>
   );
@@ -231,6 +256,7 @@ export function Hud() {
         </div>
         <SideJobs />
         <SideGig />
+        <PinCard />
         {mode==="plane"&&<div className="panel hint">Hold W to take off · S slows, then reverses on the ground · A/D steer · Space climb · Shift descend · F exit when stopped</div>}
         {!delivery && deliveries === 0 && obj && progress.mission >= 2 && (
           <div className="hint">

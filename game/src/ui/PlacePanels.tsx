@@ -12,6 +12,7 @@ import { useGame, type PanelId } from "../story/store";
 import { earnedRank, LAND_STAGES, MEALS, PARCEL_PRICES, RANKS, RENT, RENT_SECONDS, RESUMES, type Kitchen } from "../story/work";
 import { lotById, PARCELS, STREETS } from "../world/map";
 import { CheckIcon, CloseIcon, GearIcon } from "./icons";
+import { CheatStock } from "./CheatStock";
 
 /**
  * The town's places, used from the door: Ridge Motors, the bank, the clothing
@@ -35,6 +36,7 @@ export function PlacePanel() {
     <div className={`modal ${panel === "clothing" ? "side" : ""}`}>
       <div className={`card place ${panel}`}>
         <PanelBody panel={panel} />
+        {SHOPS.includes(panel) && <CheatStock sells={panel === "dealer" ? DEALER_ORDER : []} open={panel === "dealer"} />}
         <button className="icon-btn corner" aria-label="Close" onClick={() => setPanel(null)}>
           <CloseIcon />
         </button>
@@ -42,6 +44,9 @@ export function PlacePanel() {
     </div>
   );
 }
+
+/** The places that sell things: with unlimited money they sell every ride and piece of gear too. */
+const SHOPS: PanelId[] = ["dealer", "clothing", "subs", "burger", "shawarma"];
 
 function PanelBody({ panel }: { panel: PanelId }) {
   switch (panel) {
@@ -144,7 +149,7 @@ function Dealer() {
                 ) : (
                   <>
                     <button disabled={!check.ok} onClick={() => buyGear(id)}>
-                      <kbd>{i + 1}</kbd> Buy {money(g.price ?? 0)}
+                      <kbd>{i + 1}</kbd> {unlimited ? "Get it" : `Buy ${money(g.price ?? 0)}`}
                     </button>
                     {!check.ok && <div className="item-need">{check.reason}</div>}
                   </>

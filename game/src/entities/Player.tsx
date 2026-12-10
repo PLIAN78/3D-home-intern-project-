@@ -231,7 +231,7 @@ function handleControls(s: Simulation, g: ReturnType<typeof useGame.getState>, b
     }
     if (!slotOwned(slot, owned)) {
       const gear = GEAR[slot];
-      g.toast(gear.price === null ? `Find ${gear.name} first` : `Buy the ${gear.name} at the Gear Garage first`);
+      g.toast(gear.price === null ? `Find ${gear.name} first` : g.unlimited ? `Unlimited money is on: get the ${gear.name} at any shop` : `Buy the ${gear.name} at the Gear Garage first`);
       return;
     }
     if (slot === "jetpack") {
