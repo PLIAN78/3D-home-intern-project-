@@ -1,4 +1,5 @@
 import type { Community, Lot, PlaceholderStyle, Road, Tree } from "@/lib/models/community";
+import { MODEL_HOME_DESIGN, walkInBoxes, type GarageSide } from "../houses/design";
 import type { LotProgress, StageId } from "@/lib/models/construction";
 import { placeholderFor, storeysFor } from "@/lib/geometry/placeholderHouse";
 import { placeholderScale } from "@/lib/geometry/siteGeometry";
@@ -406,11 +407,20 @@ export function houseBox(lot: Lot, stage: StageId | undefined): Box | null {
   return { x0: Math.min(a[0], b[0]), z0: Math.min(a[2], b[2]), x1: Math.max(a[0], b[0]), z1: Math.max(a[2], b[2]), h: storeysFor(lot) * 2.9 + 3 };
 }
 
-/** Everything the player bumps into, for the current construction stages. */
-export function collisionBoxes(stages: Record<string, StageId>): Box[] {
+/**
+ * Everything the player bumps into, for the current construction stages.
+ * Walk-in homes (the model home, and your own once it's finished; `homes`
+ * gives your lot's garage side) are walls with doorways instead of a block.
+ */
+export function collisionBoxes(stages: Record<string, StageId>, homes: Record<string, GarageSide> = {}): Box[] {
   const boxes: Box[] = [];
+  const walkIn: Record<string, GarageSide> = { [MODEL_HOME_LOT_ID]: MODEL_HOME_DESIGN.garage, ...homes };
   for (const lot of CAIVAN_RIDGE.lots) {
     const stage = stages[lot.id];
+    if (walkIn[lot.id] && houseBox(lot, stage)) {
+      boxes.push(...walkInBoxes(lot, walkIn[lot.id]));
+      continue;
+    }
     const b = houseBox(lot, stage);
     if (b) boxes.push({ ...b, kind: stage === "framing" ? "frame" : "house", id: lot.id });
   }

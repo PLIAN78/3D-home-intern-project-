@@ -6,6 +6,7 @@
  */
 
 import { MEADOW_WAY_Z } from "./meadows";
+import { DECK_Y, JETTIES, jettyDistance } from "./jetties";
 import { BAY_SHORE, BAY_SLOPE, bayDistance } from "./bay";
 import { CAMP_APRON, CAMP_TREES, CAMPGROUND, clearOfWildsFeatures, mountainHeight } from "./wilds";
 import { ISLANDS, ISLAND_SHIFT, RIVERSIDE_TREE_SPOTS, onNorthBeach, riverZ, riverWidth, riverDistance, islandRadius, inRiver, inNorthCity, nearV6Development, CAMPUS, AIRPORT, SUBURBS, SUBURB_ROADS, distanceToSegment, V6_BUILDINGS, BRIDGES, BRIDGEHEAD_STUB, NORTH_SHORE_Z, WATER_LEVEL, STATION_ACCESS, onStationAccess, onIslandWalk } from "./v6";
@@ -81,6 +82,12 @@ const RAMP_SHOULDER = 18;
 /** Abutment fill under each deck end (m along the deck): full height to here (past the next
  * terrain grid row), then a 1.5 m face, still well clear of the shipping channel. */
 export const ABUTMENT = 10;
+/** The abutment fill's sides: from the deck edge + 2 m out to here, a slope of about 27°. */
+const ABUTMENT_FLANK = 10;
+/** Shore graded to a jetty's deck within this distance of where it starts (m). */
+const JETTY_LANDING = 4;
+/** Every jetty lies between these lines, so most of the map skips the jetty grading at once. */
+const JETTY_ZONE = { z0: Math.min(...JETTIES.map((j) => j.z0)) - JETTY_LANDING, z1: Math.max(...JETTIES.map((j) => j.z1)) + JETTY_LANDING };
 /** Level road on the bank at each end of a deck, at deck height. */
 const LANDING = 10;
 
@@ -349,6 +356,7 @@ function shapedHeight(x:number,z:number) {
  // the embankment. Each deck end sits on an abutment fill reaching just under the deck,
  // so the ramp runs straight onto the deck with no slot and the bank meets the bridge;
  // between the abutments the river stays open.
+ // Either side of the concrete face the fill falls away as an embankment you can climb out on.
  for(const road of BRIDGE_ROADS){
   const n=road.nearest(x,z);
   if(n.d>=RAMP_SHOULDER)continue;
@@ -356,8 +364,18 @@ function shapedHeight(x:number,z:number) {
   if(!deck){h+=(road.heightAt(n.s)-h)*smoothstep(RAMP_SHOULDER,road.width/2+2,n.d);continue;}
   const into=Math.min(n.s-deck.s0,deck.s1-n.s);
   if(into>=ABUTMENT+1.5)continue;
-  const w=smoothstep(road.width/2+7,road.width/2+2,n.d)*smoothstep(ABUTMENT+1.5,ABUTMENT,into);
+  const w=smoothstep(road.width/2+ABUTMENT_FLANK,road.width/2+2,n.d)*smoothstep(ABUTMENT+1.5,ABUTMENT,into);
   h=Math.max(h,h+(deck.y-.1-h)*w);
+ }
+ // Jetties and piers: where a deck starts on the shore or in the shallows, the ground is graded
+ // to the deck's height, so you walk onto the planks with no step up or down. Out in deep water
+ // the posts stand in the lake as before.
+ if(z>JETTY_ZONE.z0&&z<JETTY_ZONE.z1)for(const j of JETTIES){
+  if(x<j.x0-JETTY_LANDING||x>j.x1+JETTY_LANDING||z<j.z0-JETTY_LANDING||z>j.z1+JETTY_LANDING)continue;
+  const d=jettyDistance(j,x,z);
+  if(d>=JETTY_LANDING)continue;
+  const w=smoothstep(JETTY_LANDING,1,d)*smoothstep(LAKE_Y-1.2,LAKE_Y-.2,h);
+  h+=(DECK_Y-.03-h)*w;
  }
  return h;
 }

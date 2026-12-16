@@ -1,7 +1,7 @@
 import type {Box} from "./map";
 import {CITY_Y,LAKE_Y,groundAt} from "./terrain";
 import {V6_BUILDINGS,RAIL_Y,BRIDGES,STATION_ACCESS,STATION_LIFT,STATION_PLATFORM} from "./v6";
-import {railPosts,RAIL_POST_SIZE} from "./railPosts";
+import {railPosts,railPostFooting,RAIL_FOOTING_SIZE,RAIL_POST_SIZE} from "./railPosts";
 import {SKYBRIDGE,SKYBRIDGES} from "./campus";
 export const buildingY=(b:typeof V6_BUILDINGS[number])=>b.level==="city"?CITY_Y:b.level==="island"?LAKE_Y+2.5:0;
 export {BRIDGES};
@@ -32,7 +32,7 @@ export function v6Boxes():Box[]{
   // Pavilion side walls: across the doorway (local x) and 5 m deep along the face.
   for(const s of [-1,1])add(a.door[0]+fz*2.2*s,a.door[1]-fx*2.2*s,Math.abs(fx)*5+Math.abs(fz)*.3,Math.abs(fz)*5+Math.abs(fx)*.3,3.5,y,"station-entrance");
  }
- for(const p of railPosts())add(p.x,p.z,RAIL_POST_SIZE,RAIL_POST_SIZE,p.height,p.ground,"rail-post");
+ for(const p of railPosts()){add(p.x,p.z,RAIL_POST_SIZE,RAIL_POST_SIZE,p.height,p.ground,"rail-post");const f=railPostFooting(p);if(f)add(p.x,p.z,RAIL_FOOTING_SIZE,RAIL_FOOTING_SIZE,f.height,f.y,"rail-post");}
  add(-735,-30,45,38,13.5,0,"terminal-b");
  add(-735,-235,55,40,11,0,"hangar");
  add(-725,-170,40,35,11,0,"hangar");

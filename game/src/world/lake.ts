@@ -1,5 +1,5 @@
 import type { Box, V2 } from "./map";
-import {riverZ,riverWidth,ISLAND_SHIFT} from "./v6";
+import { ISLAND_SHIFT } from "./v6";
 import { groundAt, LAKE, LAKE_Y } from "./terrain";
 
 /**
@@ -8,23 +8,9 @@ import { groundAt, LAKE, LAKE_Y } from "./terrain";
  * tackle box drifted. Shared by the physics and the renderer.
  */
 
-/** Plank decks: axis-aligned, walkable, standing on posts in the water. */
-export const JETTIES:{x0:number;z0:number;x1:number;z1:number}[]=[
- {x0:-561.6,z0:-570,x1:-558.4,z1:-520},
- {x0:-551,z0:-570,x1:-549,z1:-542},
- {x0:-562,z0:-544,x1:-548,z1:-542},
- {x0:-564,z0:-526,x1:-548,z1:-523},
- // On Heron Gardens Island (laid out where it used to be, then moved with it): Elias's jetty and the harbour piers.
- ...[
-  {x0:-789,z0:-657,x1:-757,z1:-654},
-  {x0:-620,z0:-620,x1:-618,z1:-577},
-  {x0:-610,z0:-604,x1:-608,z1:-577},
-  {x0:-621,z0:-604,x1:-607,z1:-602},
- ].map(j=>({x0:j.x0+ISLAND_SHIFT[0],x1:j.x1+ISLAND_SHIFT[0],z0:j.z0+ISLAND_SHIFT[1],z1:j.z1+ISLAND_SHIFT[1]})),
- ...[418,424].map(x=>({x0:x-1,z0:riverZ(420)-riverWidth(420)/2-12,x1:x+1,z1:riverZ(420)-riverWidth(420)/2+32})),
- {x0:417,z0:riverZ(420)-riverWidth(420)/2+5,x1:425,z1:riverZ(420)-riverWidth(420)/2+7},
-];
-export const DECK_Y = LAKE_Y + 0.9;
+// The jetties and their deck height live in jetties.ts (the terrain grades the shore to meet them).
+import { DECK_Y, JETTIES } from "./jetties";
+export { DECK_Y, JETTIES };
 
 /** Where the boat is moored (beside the dock's end) and its heading. */
 export const BOAT_SPOT = { at: [-555.8, -564] as V2, heading: -Math.PI / 2 };

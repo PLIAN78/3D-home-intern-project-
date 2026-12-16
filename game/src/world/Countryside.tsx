@@ -1,12 +1,11 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { groundHills, mat, setHillsWoods, roadPaint } from "../render/materials";
+import { groundHills, mat, setHillsWoods } from "../render/materials";
 import { MOUNTAIN } from "./wilds";
 import { gridHeight, horizonHeight } from "./horizon";
 import { noise3, woodsDensity } from "./natureGeometry";
 import { HAZE } from "./Environment";
-import { CAIVAN_RIDGE } from "./map";
 import { CAMP_WOODLOT, fbm, FLAT_HALF, HILL_TREES, PLAY_HALF, TERRAIN_STEP } from "./terrain";
 
 /**
@@ -194,30 +193,4 @@ export function Countryside() {
   );
 }
 
-/** Painted road markings: dashed yellow centre lines on every street. */
-export function RoadMarkings() {
-  const geo = useMemo(() => {
-    const parts: THREE.BufferGeometry[] = [];
-    const dash = 3;
-    const gap = 6;
-    // (Ring Road draws its own centre line.)
-    for (const r of CAIVAN_RIDGE.roads.filter((x) => !x.id.startsWith("vataloo-ring"))) {
-      const dx = r.to[0] - r.from[0];
-      const dz = r.to[1] - r.from[1];
-      const L = Math.hypot(dx, dz);
-      const ang = Math.atan2(dz, dx);
-      for (let s = 6; s < L - 6; s += dash + gap) {
-        const g = new THREE.PlaneGeometry(dash, 0.14);
-        g.rotateX(-Math.PI / 2);
-        g.rotateY(-ang);
-        const t = (s + dash / 2) / L;
-        g.translate(r.from[0] + dx * t, 0.028, r.from[1] + dz * t);
-        parts.push(g);
-      }
-    }
-    return mergeGeometries(parts, false);
-  }, []);
-  if (!geo) return null;
-  return <mesh geometry={geo} material={roadPaint("#e0ad2a")} receiveShadow />;
-}
 

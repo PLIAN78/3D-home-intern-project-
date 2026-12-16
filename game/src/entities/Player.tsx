@@ -1,7 +1,9 @@
 import { useRef } from "react";
+import { actionKey } from "../core/settings";
+import { useDesigner } from "../houses/designer";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { simInput, wasPressed } from "../core/input";
+import { actionPressed, simInput, wasPressed } from "../core/input";
 import { runtime } from "../core/runtime";
 import { sfx } from "../core/sfx";
 import { host, useSim } from "../core/simHost";
@@ -20,8 +22,14 @@ import { useV6 } from "../story/v6Store";
 import { LAKE_Y } from "../world/terrain";
 
 /** Anything that takes over the screen (dialogs, panels, mini-games, the map) pauses the controls. */
+/** Swimming: how far the body leans forward (rad), and where the hips sit (m) above the feet when lying flat. */
+const SWIM_TILT = 1.3;
+const SWIM_HIPS = 0.65;
+/** ...and the height the hips float at: just under the surface, so the head and shoulders are out. */
+const FLOAT_HIPS = LAKE_Y - 0.2;
+
 export function isBusy(g: GameState) {
-  return useV6.getState().panel !== null || useV6.getState().ride !== null || g.phase !== "playing" || g.dialog !== null || g.minigame !== null || g.shopOpen || g.mapOpen || g.panel !== null || g.job !== null;
+  return useDesigner.getState().open || useV6.getState().panel !== null || useV6.getState().ride !== null || g.phase !== "playing" || g.dialog !== null || g.minigame !== null || g.shopOpen || g.mapOpen || g.panel !== null || g.job !== null;
 }
 
 /** What the hotbar shows as active, from what the player is controlling. */
@@ -141,12 +149,18 @@ export function Player() {
       grp.quaternion.set(pose.q.x, pose.q.y, pose.q.z, pose.q.w);
     }
     if (tilt.current) {
-      // Swimming: lie flat in the water (head forward), bobbing a little.
+      // Swimming: lie flat in the water (head forward), bobbing a little. Standing up again on the
+      // shore takes a little longer than diving in, and both ease in and out.
       const swim = s.player.swimming && s.control.kind === "foot";
-      swimBlend.current += ((swim ? 1 : 0) - swimBlend.current) * Math.min(1, dt * 5);
-      const k = swimBlend.current, bob = Math.sin(performance.now() / 420) * 0.05 * k;
-      tilt.current.rotation.set(-s.player.roll * (1 - k), 0, -s.player.pitch * (1 - k) - 1.38 * k);
-      tilt.current.position.set(0, bob - 0.35 * k, 0);
+      swimBlend.current += ((swim ? 1 : 0) - swimBlend.current) * Math.min(1, dt * (swim ? 5 : 3));
+      const b = swimBlend.current, k = b * b * (3 - 2 * b), bob = Math.sin(performance.now() / 420) * 0.05 * k;
+      // Float at the surface: the feet rest on the wading floor a metre down, so lift the body until
+      // the back breaks the water and the head is just clear. Near the shore the bed rises under you
+      // and the lift runs out by itself, so you stand up at the same height you were swimming.
+      const hips = (root.current?.position.y ?? 0) + SWIM_HIPS;
+      const lift = THREE.MathUtils.clamp(FLOAT_HIPS - hips, -0.15, 0.6) * k;
+      tilt.current.rotation.set(-s.player.roll * (1 - k), 0, -s.player.pitch * (1 - k) - SWIM_TILT * k);
+      tilt.current.position.set(0, bob - 0.35 * k + lift, 0);
       if (swim && !wasSwimming.current) g.toast("Swimming · Shift to swim faster");
       wasSwimming.current = swim;
     }
@@ -196,16 +210,20 @@ function handleControls(s: Simulation, g: ReturnType<typeof useGame.getState>, b
   let c = s.control;
   const owned = g.owned as Owned;
 
-  if (wasPressed("KeyF")) {
+  if (actionPressed("enter")) {
     if (c.kind !== "foot") {
       const f = s.focus();
       const airborne = (c.kind === "heli"||c.kind==="plane") && !f.grounded;
-      if (Math.abs(f.speed) < 6 && !airborne) {
-        if (s.exit()) {
+      // Get off at any speed (only aircraft in the air have to land first). From a boat: ashore if
+      // there's land close by, else over the side to swim. A car you jump out of brakes to a stop.
+      const boat = c.kind === "boat";
+      if (!airborne) {
+        if (s.exit({ intoWater: true })) {
           sfx("blip");
           bump();
-        } else g.toast("Steer up to the shore or a jetty to get off");
-      } else g.toast(airborne ? "Land first" : "Slow down to get out");
+          if (boat && s.player.y < LAKE_Y - 0.5) g.toast(`Over the side! Swim ashore, or climb back aboard with ${actionKey("enter")}.`);
+        } else g.toast("There's no room to get off here");
+      } else g.toast("Land first");
     } else {
       const ride = s.nearestRide((r) => canRide(r, g));
       if (ride && s.board(ride)) {

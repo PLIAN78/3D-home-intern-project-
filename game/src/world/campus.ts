@@ -7,15 +7,15 @@ import { CAMPUS_DATA, CAMPUS_PATH_DATA, CAMPUS_STREETS, CAMPUS_TREE_DATA, CREEK_
  *
  * - Columbia Street runs along the north edge and carries on west to South
  *   Commons; University Avenue runs down the east side.
- * - Ring Road is a loop inside them, joined to Columbia by Hagey Boulevard and
+ * - Ring Road is a loop inside them, joined to Columbia by Hawthorn Boulevard and
  *   a short north link, and to University Avenue on the east.
- * - Inside the ring, north to south: Applied Health, Matthews Hall, the
+ * - Inside the ring, north to south: Applied Health, Birchwood Hall, the
  *   athletics complex and the student centre in the north-west; the Commissary,
  *   General Services and Mathematics 3 in the north; Mathematics & Computer,
- *   the Davis Centre, Chemistry 2, Earth Sciences and the engineering
- *   buildings through the middle; the Science Teaching Complex, Needles Hall,
- *   the Dana Porter Library and Physics below them; the arts buildings,
- *   Environment 1-3, Hagey Hall and PAS in the south.
+ *   the Dovetail Centre, Chemistry 2, Earth Sciences and the engineering
+ *   buildings through the middle; the Science Teaching Complex, Northgate Hall,
+ *   the Willowbank Library and Physics below them; the arts buildings,
+ *   Environment 1-3, Hawthorn Hall and PAS in the south.
  * - Outside the ring: Engineering 5, 6 and 7, East Campus Hall and the East
  *   Campus buildings to the north-east; Laurel Creek and its ponds to the west.
  *
@@ -112,7 +112,7 @@ export const CAMPUS_LOOPS: Point[][] = [RING_WALK, ...CAMPUS_WALKS.map(there), R
 /** Lawn trees (and along the creek). */
 export const CAMPUS_TREE_SPOTS = CAMPUS_TREE_DATA;
 
-/** Where Principal Chen waits and where the co-op students stand: outside Needles Hall. */
+/** Where Principal Chen waits and where the co-op students stand: outside Northgate Hall. */
 const nh = campusBuilding("principal")!;
 export const PRINCIPAL_SPOT: Point = [nh.door[0] + nh.doorOut[0] * 4 - nh.doorOut[1] * 3, nh.door[1] + nh.doorOut[1] * 4 + nh.doorOut[0] * 3];
 export const COOP_SPOT: Point = [nh.door[0] + nh.doorOut[0] * 5 + nh.doorOut[1] * 3, nh.door[1] + nh.doorOut[1] * 5 - nh.doorOut[0] * 3];
@@ -126,7 +126,7 @@ export const FLOWER_BEDS: Point[] = ["math", "porter", "cafeteria", "davis", "ar
 /**
  * Ring Road is drawn as one continuous loop (VatalooCampus RingRoad): mitred
  * asphalt, curbs and sidewalks, so its many short pieces join without gaps.
- * The streets that meet it (Hagey Boulevard, the north link, University
+ * The streets that meet it (Hawthorn Boulevard, the north link, University
  * Avenue's link) stop just short of its asphalt, an apron fills the rest, and
  * the ring's outer curb and sidewalk open where each one joins.
  */

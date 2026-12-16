@@ -5,6 +5,9 @@ import { logs, metricBox, seamRoof } from "../render/architecture";
 import { glass, groundAsphalt, groundDirt, lumber, mat, roadPaint } from "../render/materials";
 import { COTTAGE, COTTAGE_ROAD, COTTAGE_Y, COUNTRY_ROADS, groundAt, roadSurfaceAt, type CountryRoad } from "./terrain";
 import { B } from "./props";
+import { CAIVAN_RIDGE } from "./map";
+import { OWAWA_ROADS } from "./owawa";
+import { distanceToSegment, NORTH_ROADS } from "./v6";
 
 /**
  * Cottage Road and Rosa's cottage: a two-lane country road climbing from the
@@ -116,6 +119,12 @@ function markings(road: CountryRoad, gaps: Gaps) {
   return { centre: parts.length ? mergeGeometries(parts, false) : null, edges: edges.length ? mergeGeometries(edges, false) : null };
 }
 
+/** Is a country road's end at a town street (within 12 m of one)? */
+const TOWN_STREETS = [...CAIVAN_RIDGE.roads, ...NORTH_ROADS, ...OWAWA_ROADS];
+function joinsStreet(p: [number, number]) {
+  return TOWN_STREETS.some((r) => distanceToSegment(p[0], p[1], r.from as [number, number], r.to as [number, number]) < 12);
+}
+
 /**
  * One country road: gravel shoulders outside the asphalt (none on bridge
  * decks or inside junctions), asphalt, and paint. Where it crosses a road
@@ -126,9 +135,13 @@ function CountryRoadMesh({ road, index }: { road: CountryRoad; index: number }) 
   const geo = useMemo(() => {
     const junctions = crossings(road, COUNTRY_ROADS, SHOULDER + 0.5);
     const decks: Gaps = road.decks.map((d) => [d.s0 - 0.5, d.s1 + 0.5]);
+    // No gravel where the road joins a town street (it would poke over the curb and sidewalk).
+    const ends: Gaps = [];
+    if (joinsStreet(road.points[0])) ends.push([-1, 9]);
+    if (joinsStreet(road.points[road.points.length - 1])) ends.push([road.length - 9, road.length + 1]);
     return {
       road: band(road, 0, road.width / 2, 0.06),
-      shoulder: band(road, road.width / 2 - 0.2, road.width / 2 + SHOULDER, 0.045, [...junctions, ...decks]),
+      shoulder: band(road, road.width / 2 - 0.2, road.width / 2 + SHOULDER, 0.045, [...junctions, ...decks, ...ends]),
       lines: markings(road, junctions),
     };
   }, [road]);

@@ -255,7 +255,8 @@ describe("v6.5 wildlife", () => {
     const cub = WILD_ANIMALS.findIndex((a) => a.kind === "cub");
     const mother = states[WILD_ANIMALS[cub].follows!];
     expect(Math.hypot(states[cub].x - mother.x, states[cub].z - mother.z)).toBeLessThan(8);
-  });
+    // A long walk (3 simulated minutes for every animal): it takes about 5 s, so it gets the same room as the other long runs here.
+  }, 30000);
 
   it("deer, foxes and rabbits bolt when you come close; bears don't", () => {
     for (const kind of ["deer", "stag", "fox", "rabbit", "bear"] as const) {

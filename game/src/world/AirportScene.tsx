@@ -44,6 +44,9 @@ function Helipad(){
   <Sign text="HELIPAD" sub="F - OWAWA AIR HELICOPTER" at={[size/2+3,0]} heading={0} width={6}/>
  </group>;
 }
+/** The airport's road signs, by Airport Drive (x = −680): on the verge west of its sidewalk, facing the road. */
+export const AIRPORT_SIGNS = { planes: [-692, -125] as [number, number], terminals: [-692, 192] as [number, number] };
+
 export function AirportScene(){
  const lights=useMemo(()=>Array.from({length:48},(_,i)=>({z:-270+i*11,x:-875+(i%2?21:-21)})),[]);
  return <group name="Owawa Regional Airport - expanded">
@@ -68,8 +71,9 @@ export function AirportScene(){
   {[[-665,19],[-657,19],[-645,19],[-633,19],[-665,44],[-649,44],[-637,44]].map(([x,z],i)=><ParkedCar key={i} n={i} x={x} z={z} color={["#d7d4cb","#36546a","#6d7779","#9a5140"][i%4]}/>)}
   <B size={[28,3,5]} position={[-680,7,130]} color="#537b84"/><B size={[29,.25,6]} position={[-680,8.6,130]} color="#c4cdc6"/>
   {[70,145].map(z=><group key={z}><group position={[-770,0,z]}><AirlinerModel/></group><B size={[25,2.5,3.8]} position={[-742.5,4,z]} color="#bbc7c4"/><B size={[25.1,1.2,3.9]} position={[-742.5,4.2,z]} color="#486874"/></group>)}
-  <Sign text="AIRPORT - TRAINING PLANES" sub="F to board - W/S throttle - Space lift - Shift descend" at={[-688,-125]} heading={Math.PI/2} width={15}/>
-  <Sign text="TERMINALS A / B - PARKING" sub="Express rail connection" at={[-671,218]} heading={Math.PI/2} width={12}/>
+  {/* Beside Airport Drive (not across it), facing the road: west of its sidewalk, and short of the turning circle. */}
+  <Sign text="AIRPORT - TRAINING PLANES" sub="F to board - W/S throttle - Space lift - Shift descend" at={AIRPORT_SIGNS.planes} heading={0} width={15}/>
+  <Sign text="TERMINALS A / B - PARKING" sub="Express rail connection" at={AIRPORT_SIGNS.terminals} heading={0} width={12}/>
  </group>;
 }
 

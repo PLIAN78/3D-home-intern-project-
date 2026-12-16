@@ -9,6 +9,8 @@ import { Human, TOWNSFOLK } from "../models/human";
 import { host, FIRST_CAMP_TREE } from "../core/simHost";
 import { B, Sign } from "./props";
 import { Walkway } from "./Walkways";
+import { FloatingSign } from "./Greeters";
+import { useV6 } from "../story/v6Store";
 import { groundAt } from "./terrain";
 import { PLACED_BUSHES, PLACED_ROCKS } from "./wildsBoxes";
 import { CAMP_HOST, CAMP_TRAIL, CAMP_TREES, CAMPFIRE, CAMPGROUND, CREEK_WIDTH, CREEKS, LOG_PILE, MOUNTAIN, PICNIC_TABLES, SUMMIT, TENTS } from "./wilds";
@@ -186,10 +188,15 @@ function CampHost() {
   useFrame(() => {
     if (ref.current) ref.current.visible = Math.hypot(camera.position.x - CAMP_HOST[0], camera.position.z - CAMP_HOST[1]) < 160;
   });
+  const work = useV6((s) => !s.gigsDone.includes("camp-firewood") && s.gig?.id !== "camp-firewood");
+  const p = at(CAMP_HOST);
   return (
-    <group ref={ref} position={at(CAMP_HOST)} rotation={[0, Math.PI * 0.8, 0]} name="Camp host">
-      <Human outfit={TOWNSFOLK[3]} pose="wave" />
-    </group>
+    <>
+      <group ref={ref} position={p} rotation={[0, Math.PI * 0.8, 0]} name="Camp host">
+        <Human outfit={TOWNSFOLK[3]} pose="wave" />
+      </group>
+      <FloatingSign kind="job" at={[p[0], p[1] + 2.5, p[2]]} show={work} />
+    </>
   );
 }
 

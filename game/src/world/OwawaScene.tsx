@@ -14,6 +14,9 @@ import { angleDelta } from "../sim/math";
 import { B } from "./props";
 import { BENCHES, CITY_BUILDINGS, CITY_HALL, CITY_PAVING, CITY_SIGN, CITY_STREETS, FOUNTAIN, OWAWA_ROADS, PORTICO, SHAWARMA, SQUARE, SQUARE_PEOPLE, type CityBuilding } from "./owawa";
 import { CITY_Y, groundAt } from "./terrain";
+import { riverfrontTrim } from "./riverfront";
+import { StreetDetails } from "./StreetDetails";
+import type { V6Road } from "./v6";
 
 /**
  * Downtown Owawa on its plateau: Home Studio's street builder for the grid
@@ -26,6 +29,8 @@ export function OwawaScene() {
     <group name="Owawa">
       <group position={[0, CITY_Y + 0.03, 0]}>
         <Streets />
+        {/* Centre lines stop clear of the crosswalks; corners and stop bars where streets end at another. */}
+        <StreetDetails streets={DOWNTOWN_STREETS} clear={7} />
         <Markings />
         <Signals />
       </group>
@@ -48,9 +53,12 @@ const XS = [CITY_STREETS.lyon.x, CITY_STREETS.elgin.x, CITY_STREETS.kent.x];
 const ZS = [CITY_STREETS.wellington.z, CITY_STREETS.rideau.z, CITY_STREETS.queen.z];
 const { x0: X0, x1: X1, z0: Z0, z1: Z1 } = CITY_PAVING;
 
+/** Downtown's streets as drawn: Lyon, Elgin and Kent stop at the riverfront's edge (it draws the rest). */
+const DOWNTOWN_STREETS = riverfrontTrim(OWAWA_ROADS as V6Road[]);
+
 function Streets() {
   const site = useMemo(() => {
-    const city: Community = { id: "owawa", name: "Owawa", lots: [], roads: OWAWA_ROADS, trees: [] } as unknown as Community;
+    const city: Community = { id: "owawa", name: "Owawa", lots: [], roads: DOWNTOWN_STREETS, trees: [] } as unknown as Community;
     return buildSite(city, [], { ground: false });
   }, []);
   useEffect(() => () => Object.values(site).forEach((g) => g.dispose()), [site]);
@@ -63,28 +71,16 @@ function Streets() {
   );
 }
 
-/** Dashed centre lines between intersections and zebra crosswalks on every arm. */
+/** Zebra crosswalks and stop bars on every arm of the signalled crossings (centre lines: StreetDetails). */
 function Markings() {
   const geo = useMemo(() => {
-    const yellow: THREE.BufferGeometry[] = [];
     const white: THREE.BufferGeometry[] = [];
-    const inJunction = (x: number, z: number) => XS.some((sx) => Math.abs(x - sx) < 10) && ZS.some((sz) => Math.abs(z - sz) < 10);
     const strip = (list: THREE.BufferGeometry[], x: number, z: number, len: number, w: number, alongX: boolean) => {
       const g = new THREE.PlaneGeometry(alongX ? len : w, alongX ? w : len);
       g.rotateX(-Math.PI / 2);
       g.translate(x, 0.04, z);
       list.push(g);
     };
-    for (const r of OWAWA_ROADS) {
-      const alongX = r.from[1] === r.to[1];
-      const a = alongX ? r.from[0] : r.from[1];
-      const b = alongX ? r.to[0] : r.to[1];
-      for (let s = Math.min(a, b) + 4; s < Math.max(a, b) - 4; s += 9) {
-        const x = alongX ? s : r.from[0];
-        const z = alongX ? r.from[1] : s;
-        if (!inJunction(x, z)) strip(yellow, x, z, 3, 0.14, alongX);
-      }
-    }
     // Zebra crosswalks: stripes parallel to the traffic, across the full carriageway.
     for (const sx of XS)
       for (const sz of ZS)
@@ -104,11 +100,10 @@ function Markings() {
           if (dx !== 0) strip(white, sx + dx * 9.6, sz + (dx > 0 ? -2.25 : 2.25), 0.4, 4.5, true);
           else strip(white, sx + (dz > 0 ? 2.25 : -2.25), sz + dz * 9.6, 0.4, 4.5, false);
         }
-    return { yellow: mergeGeometries(yellow, false), white: mergeGeometries(white, false) };
+    return { white: mergeGeometries(white, false) };
   }, []);
   return (
     <>
-      {geo.yellow && <mesh geometry={geo.yellow} material={roadPaint("#e0ad2a")} receiveShadow />}
       {geo.white && <mesh geometry={geo.white} material={roadPaint("#ecebe4")} receiveShadow />}
     </>
   );

@@ -1,7 +1,7 @@
 import type { Road } from "@/lib/models/community";
 import type { Box, V2 } from "./map";
-import { RIVER_WALK } from "./v6";
-import { CITY_Y, groundAt, OWAWA } from "./terrain";
+import { RIVER_WALK, riverfrontZ } from "./v6";
+import { CITY_Y, groundAt } from "./terrain";
 
 /**
  * Downtown Owawa, on its plateau in the north-east hills: a three-by-three
@@ -19,6 +19,7 @@ export const CITY_STREETS = {
   lyon: { name: "Lyon Street", x: 610 },
   elgin: { name: "Elgin Street", x: 690 },
   kent: { name: "Kent Street", x: 770 },
+  bank: { name: "Bank Street", x: 840 },
 } as const;
 
 /** Shared footprint for downtown paving in the world, map and grass mask. */
@@ -29,10 +30,14 @@ export const OWAWA_ROADS: Road[] = [
   road("wellington", [X0, CITY_STREETS.wellington.z], [X1, CITY_STREETS.wellington.z]),
   road("rideau", [X0, CITY_STREETS.rideau.z], [X1, CITY_STREETS.rideau.z]),
   road("queen", [X0, CITY_STREETS.queen.z], [X1, CITY_STREETS.queen.z]),
-  road("lyon", [CITY_STREETS.lyon.x, Z0], [CITY_STREETS.lyon.x, Z1]),
-  // Elgin runs on to the edge of the plateau, where Owawa Road arrives.
-  road("elgin", [CITY_STREETS.elgin.x, Z0], [CITY_STREETS.elgin.x, OWAWA.centre[1] + OWAWA.half]),
-  road("kent", [CITY_STREETS.kent.x, Z0], [CITY_STREETS.kent.x, Z1]),
+  // Lyon, Elgin and Kent run down to the riverfront street (Owawa Road arrives across it, at Elgin).
+  road("lyon", [CITY_STREETS.lyon.x, Z0], [CITY_STREETS.lyon.x, riverfrontZ(CITY_STREETS.lyon.x)]),
+  road("elgin", [CITY_STREETS.elgin.x, Z0], [CITY_STREETS.elgin.x, riverfrontZ(CITY_STREETS.elgin.x)]),
+  road("kent", [CITY_STREETS.kent.x, Z0], [CITY_STREETS.kent.x, riverfrontZ(CITY_STREETS.kent.x)]),
+  // The grid closes round Downtown: the north avenue carries on east along the top, and Bank Street
+  // runs down the east side to the riverfront, so no street ends at the edge of the paving.
+  road("owawa-av-920-east", [520, Z0], [X1, Z0]),
+  road("bank", [X1, Z0], [X1, riverfrontZ(X1)]),
 ];
 
 export type BuildingKind = "tower" | "midrise" | "lowrise";

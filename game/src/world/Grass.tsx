@@ -10,6 +10,8 @@ import { useQuality } from "../render/quality";
 import { useGame } from "../story/store";
 import { CAIVAN_RIDGE, collisionBoxes, LANDMARKS, PAVED } from "./map";
 import {CITY_PAVING,OWAWA_ROADS} from "./owawa";
+import {RIDGE_BULBS,RIDGE_NODES} from "./ridgeStreets";
+import {bulbRadius} from "./streetJunctions";
 import { MEADOW_PAVING } from "./meadows";
 import { BAY_OUTLINE } from "./bay";
 import { CREEK_WIDTH, LAUREL_CREEK, PLAZA_POLYGON, PONDS, RING_POINTS, RING_RESERVE } from "./campus";
@@ -77,6 +79,18 @@ function paintMask(stages: Record<string, string>) {
       ctx.lineTo(X(r.to[0] + nx * off), Z(r.to[1] + nz * off));
       ctx.stroke();
     }
+  }
+  // Corners and turning circles (StreetDetails): their pavement, curbs and sidewalks.
+  for (const n of RIDGE_NODES) {
+    const r = Math.max(...n.arms.map((a) => a.width / 2 + (a.walk ? a.walk.boulevard + a.walk.sidewalk + 0.3 : 0.5)));
+    ctx.beginPath();
+    ctx.arc(X(n.at[0]), Z(n.at[1]), r * k, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const b of RIDGE_BULBS) {
+    ctx.beginPath();
+    ctx.arc(X(b.at[0]), Z(b.at[1]), (bulbRadius(b.width) + b.boulevardWidth + b.sidewalkWidth + 0.3) * k, 0, Math.PI * 2);
+    ctx.fill();
   }
   // Buildings and dig sites
   for (const b of collisionBoxes(stages as never)) {

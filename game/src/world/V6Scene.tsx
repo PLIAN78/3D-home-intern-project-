@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef} from "react";
+import { DISTRICT_BOUNDS, Streamed } from "./Streamed";
 import {Wildlife} from "./Wildlife";
 import {useFrame,useThree} from "@react-three/fiber";
 import * as THREE from "three";
@@ -19,16 +20,18 @@ import {Armchair,Bed,Bookshelf,Chair,Counter,DiningSet,FloorLamp,Kitchen,LiftDoo
 import {Shores} from "./Shores";
 import {OwawaBlocks} from "./OwawaBlocks";
 import {TrafficLights} from "./TrafficLights";
+import {RibbonStreet,StreetDetails} from "./StreetDetails";
+import {RIVERFRONT_DIMS,RIVERFRONT_JUNCTIONS,riverfrontTrim} from "./riverfront";
 import {Walkway} from "./Walkways";
 import {deckAt} from "./lake";
 import {JetSkiRider} from "../models/jetski";
 import {MEADOW_PAVING} from "./meadows";
-import {railPosts,RAIL_POST_SIZE} from "./railPosts";
+import {railPosts,railPostFooting,RAIL_FOOTING_SIZE,RAIL_POST_SIZE} from "./railPosts";
 import {B,Sign} from "./props";
 import {Building,facade} from "./OwawaScene";
 import {ABUTMENT,CITY_Y,LAKE_Y,groundAt} from "./terrain";
 import {buildingY,BRIDGES} from "./v6Geometry";
-import {V6_BUILDINGS,NORTH_ROADS,PORTS,PORT_SIGN_WIDTH,portSignBase,RAIL_PATH,RAIL_Y,STATION_ACCESS,TRAIN_COUNT,trainAt,pathPoint,ISLAND_WALKS,NPC_JETSKIS,npcJetSki,STUDENT_LOOPS,COOPS,type V6Building} from "./v6";
+import {RIVER_WALK,V6_BUILDINGS,NORTH_ROADS,PORTS,PORT_SIGN_WIDTH,portSignBase,RAIL_PATH,RAIL_Y,STATION_ACCESS,TRAIN_COUNT,trainAt,pathPoint,ISLAND_WALKS,NPC_JETSKIS,npcJetSki,STUDENT_LOOPS,COOPS,type V6Building} from "./v6";
 
 /** Walkways on Heron Gardens Island follow the ground, and the pier decks where they run onto them. */
 const islandSurface=(x:number,z:number)=>Math.max(groundAt(x,z),deckAt(x,z)??-Infinity);
@@ -47,9 +50,10 @@ function Bridge({b}:{b:typeof BRIDGES[number]}){
    <B size={[.4,1,b.length]} position={[s*(b.width/2-.2),.5,0]} color="#c1c3bd"/>
    <B size={[.12,.12,b.length]} position={[s*(b.width/2-.2),1.06,0]} color="#8d9496"/>
    {piers.map(z=><B key={z} size={[1.1,rise+1.5,1.4]} position={[s*b.width*.3,-(rise+1.5)/2-.6,z]} color="#a5a49b"/>)}
-   {/* Abutment: a concrete face where the fill under each deck end meets the river. */}
-   <B size={[b.width+8,rise+4.6,1.4]} position={[0,-(rise+4.6)/2-.6,s*(b.length/2-ABUTMENT-.9)]} color="#a9a79f"/>
-   <B size={[b.width+8.4,.4,1.8]} position={[0,-.75,s*(b.length/2-ABUTMENT-.9)]} color="#9a9b95"/>
+   {/* Abutment: a concrete face where the fill under each deck end meets the river, as wide as
+      the fill is full height (so no end of it stands out over the water); the fill's sides slope away. */}
+   <B size={[b.width+4,rise+4.6,1.4]} position={[0,-(rise+4.6)/2-.6,s*(b.length/2-ABUTMENT-.9)]} color="#a9a79f"/>
+   <B size={[b.width+4.4,.4,1.8]} position={[0,-.75,s*(b.length/2-ABUTMENT-.9)]} color="#9a9b95"/>
   </group>)}
   {piers.map(z=><B key={z} size={[b.width*.72,.8,1.2]} position={[0,-1.2,z]} color="#9a9b95"/>)}
  </group>;
@@ -77,10 +81,15 @@ function RiverJetSki({index}:{index:number}){
   if(tilt.current)tilt.current.rotation.set(Math.max(-.35,Math.min(.35,turn*1.4)),0,.06);});
  return <group ref={ref} name="River jet ski"><group ref={tilt}><JetSkiRider outfit={index} color={["#e0a43a","#2f8f9d","#c2463a","#4f7d3a","#7a5aa6"][index%5]} speed={speed}/></group></group>;
 }
+/** Owawa's streets (site builder), the riverfront as one bending street, and the junction details. */
+const CIVIC_STREETS=riverfrontTrim(NORTH_ROADS);
 function CivicRoads(){
- const site=useMemo(()=>buildSite({id:"north",name:"North Shore",lots:[],trees:[],roads:NORTH_ROADS} as unknown as Community,[],{ground:false}),[]);
+ const site=useMemo(()=>buildSite({id:"north",name:"North Shore",lots:[],trees:[],roads:CIVIC_STREETS} as unknown as Community,[],{ground:false}),[]);
  useEffect(()=>()=>Object.values(site).forEach(g=>g.dispose()),[site]);
- return <group position={[0,CITY_Y+.03,0]}><mesh geometry={site.asphalt} material={groundAsphalt()} receiveShadow/><mesh geometry={site.concrete} material={groundConcrete()} receiveShadow/><mesh geometry={site.curb} material={concreteSurface()} receiveShadow/></group>;
+ return <group position={[0,CITY_Y+.03,0]}><mesh geometry={site.asphalt} material={groundAsphalt()} receiveShadow/><mesh geometry={site.concrete} material={groundConcrete()} receiveShadow/><mesh geometry={site.curb} material={concreteSurface()} receiveShadow/>
+  <RibbonStreet name="Riverfront" points={RIVER_WALK} closed={false} dims={RIVERFRONT_DIMS} junctions={RIVERFRONT_JUNCTIONS}/>
+  <StreetDetails streets={CIVIC_STREETS}/>
+ </group>;
 }
 function CivicBuilding({b}:{b:V6Building}){
  const group=useRef<THREE.Group>(null),camera=useThree(s=>s.camera);
@@ -190,7 +199,7 @@ function Coop({id,index}:{id:string;index:number}){
 function Rail(){
  const structure=useMemo(()=>{const deck:THREE.BufferGeometry[]=[],rails:THREE.BufferGeometry[]=[],posts:THREE.BufferGeometry[]=[];
  for(let i=0;i<RAIL_PATH.length-1;i++){const a=RAIL_PATH[i],b=RAIL_PATH[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.01)continue;const h=Math.atan2(b[1]-a[1],b[0]-a[0]);const part=(w:number,y:number,z:number,target:THREE.BufferGeometry[])=>{const g=new THREE.BoxGeometry(L+.04,y,w);g.translate(0,0,z);g.rotateY(-h);g.translate((a[0]+b[0])/2,RAIL_Y-1,(a[1]+b[1])/2);target.push(g);};part(5,.6,0,deck);part(.16,.85,-1.2,rails);part(.16,.85,1.2,rails);}
- for(const p of railPosts()){const g=new THREE.BoxGeometry(RAIL_POST_SIZE,p.height,RAIL_POST_SIZE);g.translate(p.x,p.ground+p.height/2,p.z);posts.push(g);}
+ for(const p of railPosts()){const g=new THREE.BoxGeometry(RAIL_POST_SIZE,p.height,RAIL_POST_SIZE);g.translate(p.x,p.ground+p.height/2,p.z);posts.push(g);const f=railPostFooting(p);if(f){const s=RAIL_FOOTING_SIZE,c=new THREE.BoxGeometry(s,f.height,s);c.translate(p.x,f.y+f.height/2,p.z);posts.push(c);}}
  const merge=(a:THREE.BufferGeometry[])=>{const g=mergeGeometries(a,false);a.forEach(g=>g.dispose());return g;};return {deck:merge(deck),rails:merge(rails),posts:merge(posts)};},[]);
  useEffect(()=>()=>Object.values(structure).forEach(g=>g?.dispose()),[structure]);
  return <group name="Owawa Express">{Object.entries(structure).map(([key,g])=>g&&<mesh key={key} geometry={g} material={mat(key==="rails"?"#839397":"#a8aaa0")} castShadow receiveShadow/>)}
@@ -204,7 +213,7 @@ function Train({index}:{index:number}){
  return <group name={"Express "+(index+1)}>{[0,1,2].map(k=><group key={k} ref={r=>{refs.current[k]=r;}}><B size={[15,3.1,3.2]} position={[0,1.5,0]} color="#d9e1dc"/><B size={[14.2,1.2,3.25]} position={[0,2,0]} color="#274652"/><B size={[15,.5,3.28]} position={[0,.6,0]} color="#398c99"/><B size={[14,.3,3]} position={[0,3.2,0]} color="#bcc9c5"/>{[-5,-1,3].map(x=><B key={x} size={[.16,1.3,3.3]} position={[x,2,0]} color="#c5d2ce"/>)}{[-5,5].map(x=><B key={x} size={[2,.65,2.8]} position={[x,-.1,0]} color="#333c40"/>)}</group>)}</group>;
 }
 export function V6Dynamics(){
- useFrame((_,rawDt)=>{const v=useV6.getState();v.tick(Math.min(rawDt,.1));if(v.ride!==null&&host.sim){const t=trainAt(useV6.getState().time,v.ride);host.sim.teleport(t.x,t.z,RAIL_Y+1-groundAt(t.x,t.z),t.heading);runtime.body=host.sim.focus();runtime.body.speed=t.speed;}},-25);
+ useFrame((_,rawDt)=>{const v=useV6.getState();v.tick(Math.min(rawDt,.5));if(v.ride!==null&&host.sim){const t=trainAt(useV6.getState().time,v.ride);host.sim.teleport(t.x,t.z,RAIL_Y+1-groundAt(t.x,t.z),t.heading);runtime.body=host.sim.focus();runtime.body.speed=t.speed;}},-25);
  return null;
 }
 /** North Meadows parking courts: asphalt with a row of stalls along each side and an aisle between. */
@@ -217,5 +226,5 @@ function MeadowParking(){
   </group>;})}</group>;
 }
 export function V6Scene(){
- return <group name="V6 River City"><River/><CivicRoads/><OwawaBlocks/><TrafficLights/><MeadowParking/>{V6_BUILDINGS.map(b=><CivicBuilding key={b.id} b={b}/>)}<Campus/><AirportScene/><Rail/><Wildlife/><V6Dynamics/></group>;
+ return <group name="V6 River City"><River/><CivicRoads/><OwawaBlocks/><TrafficLights/><MeadowParking/>{V6_BUILDINGS.map(b=><CivicBuilding key={b.id} b={b}/>)}<Streamed bounds={DISTRICT_BOUNDS.campus}><Campus/></Streamed><Streamed bounds={DISTRICT_BOUNDS.airport}><AirportScene/></Streamed><Rail/><Wildlife/><V6Dynamics/></group>;
 }

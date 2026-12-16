@@ -9,7 +9,7 @@
  */
 import { CAIVAN_RIDGE, LANDMARKS } from "./map";
 import { OWAWA_ROADS } from "./owawa";
-import { COUNTRY_ROADS, terrainHeight } from "./terrain";
+import { COUNTRY_ROADS, LAKE_Y, terrainHeight } from "./terrain";
 import { JETTIES } from "./lake";
 import {
   NORTH_ROADS, RAIL_LENGTH, RAIL_PATH, RAIL_Y, STATION_DISTANCES, STATION_PLATFORM, V6_BUILDINGS,
@@ -50,6 +50,16 @@ export function railPostClear(x: number, z: number, avoidLots = true) {
 }
 
 export interface RailPost { x: number; z: number; ground: number; height: number }
+
+/** Columns standing in the river get a wide concrete footing that breaks the surface, like a bridge pier. */
+export const RAIL_FOOTING_SIZE = 2.8;
+
+/** The footing under a column, or null when the column stands on dry ground. */
+export function railPostFooting(p: RailPost): { y: number; height: number } | null {
+  if (p.ground > LAKE_Y + 0.2) return null;
+  const top = LAKE_Y + 0.45;
+  return { y: p.ground - 0.3, height: top - p.ground + 0.3 };
+}
 let posts: RailPost[] | null = null;
 
 export function railPosts(): RailPost[] {

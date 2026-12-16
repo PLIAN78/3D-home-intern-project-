@@ -1,4 +1,6 @@
 import { useEffect, useMemo } from "react";
+import { DesignedHomes, useDesignedLots } from "./DesignedHomes";
+import { DISTRICT_BOUNDS, Streamed } from "./Streamed";
 import { buildSite, GrowIn, type DrivewaySpec } from "@/components/viewer/CommunityScene";
 import { House3D, useHouseGeometry } from "@/components/viewer/House3D";
 import { ViewerContextProvider } from "@/components/viewer/ViewerContext";
@@ -14,10 +16,11 @@ import { CaivanHomes, type HouseState } from "../houses/CaivanHomes";
 import { REALISTIC } from "../assets/crowd";
 import { buildState, type StageId } from "@/lib/models/construction";
 import { Grass } from "./Grass";
-import { siteRoads } from "./campus";
 import { Landmarks } from "./Landmarks";
 import { CAIVAN_RIDGE, collisionBoxes, HERO_LOT_ID, lotById, progressFor } from "./map";
-import { Countryside, RoadMarkings } from "./Countryside";
+import { Countryside } from "./Countryside";
+import { StreetDetails } from "./StreetDetails";
+import { COUNTRY_ENDS, RIDGE_BULBS, RIDGE_STREETS } from "./ridgeStreets";
 import { Vegetation } from "./Vegetation";
 import { CottageScene } from "./Cottage";
 import { District } from "./District";
@@ -29,7 +32,7 @@ import { V6Scene } from "./V6Scene";
 import { WildsScene } from "./WildsScene";
 import { EastPhase } from "./EastPhase";
 
-/** Lawns, roads, curbs, sidewalks and driveways from Home Studio's community site builder, with PBR surfaces. */
+/** Lawns, roads, curbs, sidewalks and driveways from Home Studio's community site builder, with PBR surfaces; corners, tapers and paint from StreetDetails. */
 function Ground() {
   const site = useMemo(() => {
     const driveways: DrivewaySpec[] = CAIVAN_RIDGE.lots.map((lot) => {
@@ -38,7 +41,7 @@ function Ground() {
       return { lot, start: [g.garageDoor.x + off[0], g.garageDoor.y + off[2]], startY: 0.05, width: 5.4 };
     });
     // Ring Road is drawn by the campus as one loop; its side streets stop at its edge (campus.ts siteRoads).
-    return buildSite({ ...CAIVAN_RIDGE, roads: siteRoads(CAIVAN_RIDGE.roads) }, driveways);
+    return buildSite({ ...CAIVAN_RIDGE, roads: RIDGE_STREETS }, driveways);
   }, []);
   useEffect(() => () => Object.values(site).forEach((g) => g.dispose()), [site]);
   return (
@@ -47,7 +50,7 @@ function Ground() {
       <mesh geometry={site.asphalt} material={groundAsphalt()} receiveShadow />
       <mesh geometry={site.concrete} material={groundConcrete()} receiveShadow />
       <mesh geometry={site.curb} material={concreteSurface()} receiveShadow />
-      <RoadMarkings />
+      <StreetDetails streets={RIDGE_STREETS} roadEnds={COUNTRY_ENDS} bulbs={RIDGE_BULBS} />
     </group>
   );
 }
@@ -99,18 +102,21 @@ function Homes() {
   const stages = useGame((s) => s.stages);
   const heroRevealed = useGame((s) => s.heroRevealed);
   const broken = useSimVersion((s) => s.brokenFrames);
+  // The model home, your home and the designer's preview are drawn from their designs (DesignedHomes).
+  const designed = useDesignedLots();
   const { solid, frames, caivan } = useMemo(() => {
-    const frames = CAIVAN_RIDGE.lots.filter((l) => stages[l.id] === "framing");
+    const lots = CAIVAN_RIDGE.lots.filter((l) => !designed[l.id]);
+    const frames = lots.filter((l) => stages[l.id] === "framing");
     const caivan = new Map<string, HouseState>();
     if (REALISTIC)
-      for (const l of CAIVAN_RIDGE.lots) {
+      for (const l of lots) {
         if (heroRevealed && l.id === HERO_LOT_ID) continue;
         const st = lotState(l, stages);
         if (st === "complete" || st === "closed-in") caivan.set(l.id, st);
       }
-    const solid = CAIVAN_RIDGE.lots.filter((l) => stages[l.id] !== "framing" && !caivan.has(l.id));
+    const solid = lots.filter((l) => stages[l.id] !== "framing" && !caivan.has(l.id));
     return { solid, frames, caivan };
-  }, [stages, heroRevealed]);
+  }, [stages, heroRevealed, designed]);
   return (
     <group name="Homes">
       <HomeBatch lots={solid} stages={stages} skip={heroRevealed ? HERO_LOT_ID : undefined} />
@@ -148,6 +154,7 @@ export function World() {
       <Countryside />
       <Homes />
       <HeroHouse />
+      <DesignedHomes />
       <Vegetation />
       <Grass />
       <Landmarks />
@@ -156,10 +163,15 @@ export function World() {
       <CottageScene />
       <StreetLights />
       <LakeScene />
-      <OwawaScene />
+      {/* Downtown and the south-west woods are drawn only while the camera is in reach (world/Streamed.tsx). */}
+      <Streamed bounds={DISTRICT_BOUNDS.downtown}>
+        <OwawaScene />
+      </Streamed>
       <EastPhase />
       <V6Scene />
-      <WildsScene />
+      <Streamed bounds={DISTRICT_BOUNDS.woods}>
+        <WildsScene />
+      </Streamed>
     </group>
   );
 }

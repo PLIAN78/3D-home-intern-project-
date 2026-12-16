@@ -211,7 +211,8 @@ export const STATIONS=[
 export const RAIL_Y=32;
 export const TRAIN_MAX_SPEED=250/3.6;
 export const TRAIN_ACCEL=4.5;
-export const TRAIN_DWELL=10;
+/** Seconds a train waits at every platform (long enough to walk on). */
+export const TRAIN_DWELL=12;
 /** Centripedal-looking rounded track sampled once, shared by drawing and simulation. */
 export const RAIL_PATH:Point[]=[];
 export const STATION_DISTANCES:number[]=[];
@@ -243,9 +244,26 @@ function travelProfile(length:number){
 }
 export const RAIL_LEGS=STATIONS.map((_,i)=>travelProfile((i===STATIONS.length-1?RAIL_LENGTH:STATION_DISTANCES[i+1])-STATION_DISTANCES[i]));
 export const TRAIN_PERIOD=RAIL_LEGS.reduce((s,l)=>s+l.time+TRAIN_DWELL,0);
-export const TRAIN_COUNT=6;
+/** Ten trains, evenly spaced round the loop: one at every station about every 24 seconds. */
+export const TRAIN_COUNT=10;
+/** Where a train is in its own trip round the loop (s). */
+const loopTime=(time:number,index:number)=>((time+index*TRAIN_PERIOD/TRAIN_COUNT)%TRAIN_PERIOD+TRAIN_PERIOD)%TRAIN_PERIOD;
+/** When each station's stop begins, in a train's loop time (Ridge West at 0). */
+export const STATION_ARRIVALS:number[]=RAIL_LEGS.reduce<number[]>((out,_,i)=>(out.push(i?out[i-1]+TRAIN_DWELL+RAIL_LEGS[i-1].time:0),out),[]);
+/** The next train to stop at a station, and how long until it does (eta 0: it's at the platform, leaving in `left` s). */
+export function nextTrain(time:number,station:number){
+ let best={train:0,eta:Infinity,left:0};
+ for(let i=0;i<TRAIN_COUNT;i++){
+  const since=((loopTime(time,i)-STATION_ARRIVALS[station])%TRAIN_PERIOD+TRAIN_PERIOD)%TRAIN_PERIOD;
+  const eta=since<TRAIN_DWELL?0:TRAIN_PERIOD-since;
+  if(eta<best.eta)best={train:i,eta,left:eta?0:TRAIN_DWELL-since};
+ }
+ return best;
+}
+/** Riding time from one station to another round the loop: doors closing to doors opening (s). */
+export function rideTime(from:number,to:number){return ((STATION_ARRIVALS[to]-STATION_ARRIVALS[from]-TRAIN_DWELL)%TRAIN_PERIOD+TRAIN_PERIOD)%TRAIN_PERIOD;}
 export function trainAt(time:number,index:number){
- let t=((time+index*TRAIN_PERIOD/TRAIN_COUNT)%TRAIN_PERIOD+TRAIN_PERIOD)%TRAIN_PERIOD;
+ let t=loopTime(time,index);
  for(let i=0;i<RAIL_LEGS.length;i++){
   const l=RAIL_LEGS[i];
   if(t<TRAIN_DWELL)return {...pathPoint(RAIL_PATH,STATION_DISTANCES[i],true),speed:0,station:i,next:(i+1)%STATIONS.length,distance:STATION_DISTANCES[i]};
