@@ -1,5 +1,6 @@
 /** Tiny synthesized sound effects (no audio files). Silent wherever Web Audio isn't available. */
 import { audible, audio } from "./audio";
+import { caption } from "./captions";
 
 type Sound = "cash" | "blip" | "good" | "bad" | "step" | "fanfare" | "switch" | "pickup" | "crash" | "thud";
 
@@ -57,6 +58,7 @@ export function setMuted(m: boolean) {
 }
 
 export function sfx(sound: Sound) {
+  caption(sound);
   if (muted || !audible()) return;
   const a = audio();
   if (!a) return;

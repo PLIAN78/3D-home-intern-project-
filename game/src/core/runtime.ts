@@ -40,6 +40,10 @@ export const runtime = {
   goats: startGoats(),
   /** Seconds since the game started (for animations). */
   time: 0,
+  /** Where a continued game puts you once the physics is ready (story/save.ts). */
+  resume: null as null | { x: number; z: number; heading: number },
+  /** Development only (set it from the console): a fixed camera h metres above (x, z), looking straight down, or at `look` [x, y, z]. */
+  aerial: null as null | { x: number; z: number; h: number; look?: [number, number, number] },
 };
 
 export function resetRuntime() {

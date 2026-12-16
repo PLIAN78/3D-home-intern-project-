@@ -7,6 +7,7 @@ import { mat } from "../render/materials";
 import { angleDelta } from "../sim/math";
 import { GREETERS, type Greeter, type GreeterKind } from "../story/greeters";
 import { groundAt } from "./terrain";
+import { Bumpable } from "./Bumpable";
 
 /** How far away greeters are drawn (m); their signs show from further. */
 const SHOW = 170;
@@ -112,7 +113,9 @@ function GreeterPerson({ greeter: g }: { greeter: Greeter }) {
     <group name={`${g.name} · ${g.place}`}>
       <group ref={root} position={[x, y, z]}>
         <group ref={body} rotation={[0, -g.facing, 0]}>
-          <Human outfit={g.outfit} pose={() => (near.current ? "wave" : "auto")} />
+          <Bumpable maxPush={g.indoors ? 0.9 : 1.4}>
+            <Human outfit={g.outfit} pose={() => (near.current ? "wave" : "auto")} />
+          </Bumpable>
         </group>
       </group>
       {!g.indoors && <FloatingSign kind={g.kind} at={[x, y + 2.5, z]} />}

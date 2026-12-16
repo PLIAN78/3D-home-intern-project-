@@ -1,10 +1,11 @@
 import {create} from "zustand";
 import {persist} from "zustand/middleware";
 import {useGame} from "./store";
-import {BUSINESSES,COOPS,SUBJECTS,STATIONS,STATION_ACCESS,trainAt,V6_BUILDINGS} from "../world/v6";
+import {BUSINESSES,COOPS,nextTrain,rideTime,SUBJECTS,STATIONS,STATION_ACCESS,trainAt,V6_BUILDINGS} from "../world/v6";
 import {MALL_STORES,inMall} from "../world/mall";
 import {gigById} from "./gigs";
 import {LOCALS,LOCAL_REACH} from "./locals";
+import {greet,nearGreeter} from "./greeters";
 import type {DialogId} from "./dialogs";
 import {host} from "../core/simHost";
 import {runtime} from "../core/runtime";
@@ -15,11 +16,16 @@ import {CAMP_HOST,CAMP_TREES} from "../world/wilds";
 export type V6Panel = {kind:"station";id:string}|{kind:"building";id:string}|{kind:"lesson";id:string}|{kind:"principal"}|{kind:"shop";id:string}|{kind:"business";id:string};
 interface V6State {
  panel:V6Panel|null; ride:number|null;time:number; interior:string|null;
+ /** A trip you asked for at a station (indices into STATIONS): you board the next train there, and get off at `to`. */
+ trip:{from:number;to:number}|null;
+ /** Where you get off, while riding a trip. */
+ dest:number|null;
+ planTrip:(from:number,to:number)=>void;cancelTrip:()=>void;
  lessons:string[];coops:Record<string,"following"|"office">;workSeconds:number;
  loanVisit:"none"|"documents"|"approved";condo:boolean;rentSeconds:number;
  setPanel:(p:V6Panel|null)=>void;answer:(id:string,index:number)=>boolean;
  hire:(id:string)=>void;assign:(id:string,mode:"following"|"office")=>void;
- tick:(dt:number)=>void;board:(id:number)=>void;leaveTrain:()=>void;
+ tick:(dt:number)=>void;board:(id:number,dest?:number)=>void;leaveTrain:()=>void;
  visit:(id:string)=>void;exit:()=>void;buyCondo:()=>void;loanAction:()=>void;
  /** The side job you're on (see gigs.ts), and the step you're at; jobs finished; mall shops visited for the survey. */
  gig:{id:string;step:number}|null;gigsDone:string[];mallVisits:string[];
@@ -42,7 +48,7 @@ export function migrateV6(persisted: unknown, version: number) {
  return (version < 7 ? { ...p, condo: false, rentSeconds: 0 } : p) as V6State;
 }
 export const useV6=create<V6State>()(persist((set,get)=>({
- panel:null,ride:null,time:0,interior:null,lessons:[],coops:{},workSeconds:0,loanVisit:"none",condo:false,rentSeconds:0,
+ panel:null,ride:null,time:0,interior:null,trip:null,dest:null,lessons:[],coops:{},workSeconds:0,loanVisit:"none",condo:false,rentSeconds:0,
  gig:null,gigsDone:[],mallVisits:[],chopped:0,investments:0,
  startGig:id=>{const g=gigById(id);if(!g)return;set({gig:{id,step:0},mallVisits:[],chopped:0});useGame.getState().toast(g.title+": "+g.steps[0].hint+".");},
  dropGig:()=>{if(get().gig)useGame.getState().toast("Side job dropped.");set({gig:null});},
@@ -76,10 +82,21 @@ export const useV6=create<V6State>()(persist((set,get)=>({
   if(s.gig){const g=gigById(s.gig.id),st=g?.steps[s.gig.step],b=runtime.body;
    const reached=st&&(st.chops?s.chopped>=st.chops:st.visits?s.mallVisits.length>=st.visits:Math.hypot(b.x-st.at[0],b.z-st.at[1])<st.radius&&b.control.kind==="foot");
    if(g&&st&&reached){useGame.getState().toast(st.done);if(s.gig.step+1>=g.steps.length){set(x=>({gig:null,gigsDone:[...x.gigsDone,g.id]}));useGame.getState().pay(g.reward,g.title);}else{set({gig:{id:g.id,step:s.gig.step+1}});useGame.getState().toast(g.steps[s.gig.step+1].hint+".");}}}
-  set({time:s.time+dt,workSeconds:work,rentSeconds:rent});
+  const time=s.time+dt;
+  set({time,workSeconds:work,rentSeconds:rent});
+  // Trips: board when the train pulls in (if you're still at the station); get off at your stop.
+  if(s.trip&&s.ride===null){
+   const a=STATION_ACCESS[s.trip.from],b=runtime.body,away=Math.hypot(b.x-(a.door[0]+a.exit[0])/2,b.z-(a.door[1]+a.exit[1])/2);
+   if(away>40||b.control.kind!=="foot"){set({trip:null});useGame.getState().toast("You left the station, so the trip is off.");}
+   else{const n=nextTrain(time,s.trip.from);if(n.eta===0)get().board(n.train,s.trip.to);}
+  }
+  if(s.ride!==null&&s.dest!==null&&trainAt(time,s.ride).station===s.dest){const name=STATIONS[s.dest].name;get().leaveTrain();useGame.getState().toast("Arrived at "+name+".");}
  },
- board:id=>{const s=get();const t=trainAt(s.time,id);if(t.station<0)return;set({ride:id,panel:null});useGame.getState().toast("On board · E to leave at a station. Next: "+STATIONS[t.next].name);},
- leaveTrain:()=>{const s=get();if(s.ride===null)return;const t=trainAt(s.time,s.ride);if(t.station<0){useGame.getState().toast("Wait until the train stops at a station.");return;}const a=STATION_ACCESS[t.station];set({ride:null});host.sim?.teleport(a.exit[0],a.exit[1],0,Math.atan2(a.face[1],a.face[0]));runtime.cameraDistance=1;},
+ board:(id,dest)=>{const s=get();const t=trainAt(s.time,id);if(t.station<0)return;set({ride:id,panel:null,trip:null,dest:dest??null});useGame.getState().toast(dest!==undefined?"All aboard! Off at "+STATIONS[dest].name+" in about "+Math.round(rideTime(t.station,dest))+" s.":"On board · E to leave at a station. Next: "+STATIONS[t.next].name);},
+ leaveTrain:()=>{const s=get();if(s.ride===null)return;const t=trainAt(s.time,s.ride);if(t.station<0){useGame.getState().toast("Wait until the train stops at a station.");return;}const a=STATION_ACCESS[t.station];set({ride:null,dest:null});host.sim?.teleport(a.exit[0],a.exit[1],0,Math.atan2(a.face[1],a.face[0]));runtime.cameraDistance=1;},
+ // Pick a stop at a station: on the train now if one is at the platform, otherwise on the next one (tick boards you).
+ planTrip:(from,to)=>{const n=nextTrain(get().time,from);if(n.eta===0&&n.left>1.5){get().board(n.train,to);return;}set({trip:{from,to},panel:null});useGame.getState().toast("Your train to "+STATIONS[to].name+" comes in "+Math.ceil(n.eta)+" s. Wait here on the platform.");},
+ cancelTrip:()=>set({trip:null}),
  visit:id=>{const b=V6_BUILDINGS.find(b=>b.id===id);if(!b)return;set({panel:null,interior:id});host.sim?.teleport(b.at[0],b.at[1]+3,buildingY(b)+48.35-groundAt(b.at[0],b.at[1]+3));runtime.cameraDistance=.45;},
  exit:()=>{const b=V6_BUILDINGS.find(b=>b.id===get().interior);if(!b)return;set({interior:null,panel:null});host.sim?.teleport(b.at[0],b.at[1]+b.size[1]/2+4,buildingY(b)-groundAt(b.at[0],b.at[1]+b.size[1]/2+4));runtime.cameraDistance=1;},
  buyCondo:()=>{if(get().condo)return;if(!useGame.getState().spend(14000))return;set({condo:true});useGame.getState().toast("Northshore suite purchased. Rent: $325 every 2 minutes of play.");},
@@ -118,17 +135,21 @@ export function v6Offer():{text:string;run:()=>void}|null{
   return {text:"Marked for firewood · ask the camp host",run:()=>{}};
  }
  // The mall's shops and info desk, and Owawa's businesses.
- if(inMall(b.x,b.z))for(const m of MALL_STORES)if(Math.hypot(b.x-m.spot[0],b.z-m.spot[1])<2.6)return {text:"Visit "+m.name.charAt(0)+m.name.slice(1).toLowerCase(),run:()=>{v.visited(m.id);v.setPanel({kind:"business",id:m.id});}};
- for(const s of BUSINESSES)if(Math.hypot(b.x-s.door[0],b.z-s.door[1])<4)return {text:"Enter "+s.name,run:()=>{v.visited(s.id);v.setPanel({kind:"business",id:s.id});}};
- for(const a of STATION_ACCESS)if(Math.hypot(b.x-(a.door[0]+a.exit[0])/2,b.z-(a.door[1]+a.exit[1])/2)<5.5)return {text:"Express rail · "+a.name,run:()=>v.setPanel({kind:"station",id:a.id})};
+ // Each has someone at the front to talk to (greeters.ts): the prompt names them.
+ if(inMall(b.x,b.z))for(const m of MALL_STORES)if(Math.hypot(b.x-m.spot[0],b.z-m.spot[1])<2.6)return {text:greet("mall:"+m.id,"Visit "+m.name.charAt(0)+m.name.slice(1).toLowerCase()),run:()=>{v.visited(m.id);v.setPanel({kind:"business",id:m.id});}};
+ for(const s of BUSINESSES)if(Math.hypot(b.x-s.door[0],b.z-s.door[1])<4||nearGreeter("biz:"+s.id,b.x,b.z))return {text:greet("biz:"+s.id,"Enter "+s.name),run:()=>{v.visited(s.id);v.setPanel({kind:"business",id:s.id});}};
+ for(const [k,a] of STATION_ACCESS.entries())if(Math.hypot(b.x-(a.door[0]+a.exit[0])/2,b.z-(a.door[1]+a.exit[1])/2)<5.5||nearGreeter("station:"+a.id,b.x,b.z)){
+  if(v.trip?.from===k)return {text:"Your train to "+STATIONS[v.trip.to].name+" · "+Math.ceil(nextTrain(v.time,k).eta)+" s",run:()=>v.setPanel({kind:"station",id:a.id})};
+  return {text:greet("station:"+a.id,"Express rail · "+a.name),run:()=>v.setPanel({kind:"station",id:a.id})};
+ }
  for(const x of V6_BUILDINGS){
   if(Math.abs(b.y-buildingY(x))>5)continue;
   // At the door: campus buildings know theirs; the rest open in the south wall.
   const [dx,dz]=x.door??[x.at[0],x.at[1]+x.size[1]/2+3];
-  if(Math.hypot(b.x-dx,b.z-dz)>5)continue;
+  if(Math.hypot(b.x-dx,b.z-dz)>5&&!nearGreeter("v6:"+x.id,b.x,b.z))continue;
   if(x.id==="principal")return {text:"Meet Principal Chen · university co-ops",run:()=>v.setPanel({kind:"principal"})};
   if(SUBJECTS.some(q=>q.id===x.id))return {text:"Learn · "+x.name,run:()=>v.setPanel({kind:"lesson",id:x.id})};
   if(x.id==="loan-tower"||x.id==="condo-tower")return {text:"Enter "+x.name+" · elevator to floor 16",run:()=>v.visit(x.id)};
-  if(x.kind==="shop"||x.id==="terminal"||x.id==="gym")return {text:"Visit "+x.name,run:()=>v.setPanel({kind:"shop",id:x.id})};
+  if(x.kind==="shop"||x.id==="terminal"||x.id==="gym")return {text:greet("v6:"+x.id,"Visit "+x.name),run:()=>v.setPanel({kind:"shop",id:x.id})};
  }return null;
 }

@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {useV6,approveLoan} from "../story/v6Store";
 import {useGame} from "../story/store";
-import {BUSINESSES,COOPS,SUBJECTS,STATIONS,TRAIN_COUNT,TRAIN_PERIOD,trainAt,V6_BUILDINGS} from "../world/v6";
+import {BUSINESSES,COOPS,nextTrain,rideTime,SUBJECTS,STATIONS,V6_BUILDINGS} from "../world/v6";
 import {MALL_STORES} from "../world/mall";
 import {GIGS,gigById} from "../story/gigs";
 import type {Service} from "../world/owawaCity";
@@ -20,6 +20,8 @@ const MALL_SERVICES:Record<string,Service[]>={
  "mall-market":[{kind:"meal",label:"Deli sandwich",kitchen:"subs"},{kind:"buy",label:"Flowers · $12",price:12,toast:"Fresh flowers. Maybe for Rosa?"}],
  "mall-home":[{kind:"buy",label:"Potted plant · $22",price:22,toast:"A potted plant for the office."},{kind:"buy",label:"Paint and brushes · $35",price:35,toast:"Paint and brushes. Something needs a fresh coat."}],
 };
+/** "about 40 s", "about 2 min". */
+const tripTime=(s:number)=>s<90?"about "+Math.max(10,Math.round(s/10)*10)+" s":"about "+Math.round(s/60)+" min";
 export function V6Panel(){const p=useV6(s=>s.panel);return p?<V6PanelContent key={p.kind+('id' in p?p.id:'')} />:null;}
 function V6PanelContent(){
  const panel=useV6(s=>s.panel),lessons=useV6(s=>s.lessons),coops=useV6(s=>s.coops),owned=useV6(s=>s.condo),loan=useV6(s=>s.loanVisit);
@@ -30,9 +32,15 @@ function V6PanelContent(){
  const v=useV6.getState(),g=useGame.getState(),b="id" in panel?V6_BUILDINGS.find(b=>b.id===panel.id):null;
  let content;
  if(panel.kind==="station"){
-  const index=STATIONS.findIndex(s=>s.id===panel.id);
-  const trains=Array.from({length:TRAIN_COUNT},(_,i)=>{const t=trainAt(v.time,i);let eta=0;if(t.station!==index){for(eta=1;eta<TRAIN_PERIOD;eta++)if(trainAt(v.time+eta,i).station===index)break;}return {i,t,eta};}).sort((a,b)=>a.eta-b.eta);
-  content=<><p className="v6-eyebrow">OWAWA EXPRESS · FREE TRANSIT</p><h2>{STATIONS[index].name}</h2><p>Six trains serve the loop. Trains accelerate smoothly up to 250 km/h and stop for ten seconds at every station.</p><div className="v6-route">{STATIONS.map(s=><span key={s.id} className={s.id===panel.id?"active":""}>{s.name}</span>)}</div>{trains.slice(0,3).map(({i,t,eta})=><div className="v6-row" key={i}><div><strong>Express {i+1}</strong><small>{eta===0?"Doors open":("Arrives in "+eta+" s")} · clockwise service</small></div><button disabled={t.station!==index} onClick={()=>v.board(i)}>Board train</button></div>)}<p className="v6-muted">Use E at a station to leave the train. The next stop appears while you ride.</p></>;
+  // Pick a stop: you get on the next train and off at your stop by yourself.
+  const index=STATIONS.findIndex(s=>s.id===panel.id),n=nextTrain(v.time,index),trip=v.trip?.from===index?v.trip:null;
+  const stops=STATIONS.map((_,k)=>(index+1+k)%STATIONS.length).filter(k=>k!==index);
+  content=<><p className="v6-eyebrow">OWAWA EXPRESS · FREE</p><h2>{STATIONS[index].name}</h2>
+   <p className="v6-next">{n.eta===0?"A train is at the platform now.":"Next train in "+Math.ceil(n.eta)+" s"}</p>
+   {trip?<div className="v6-row"><div><strong>Your train to {STATIONS[trip.to].name}</strong><small>Comes in {Math.ceil(n.eta)} s. Stay on the platform: you get on and off by yourself.</small></div><button onClick={v.cancelTrip}>Cancel</button></div>
+   :<><p className="v6-muted">Where to? You get on the next train and off at your stop.</p>
+    <div className="v6-stops">{stops.map(k=><button key={k} onClick={()=>v.planTrip(index,k)}><strong>{STATIONS[k].name}</strong><small>{tripTime(n.eta+rideTime(index,k))}</small></button>)}</div></>}
+  </>;
  }else if(panel.kind==="lesson"){
   const q=SUBJECTS.find(q=>q.id===panel.id)!;
   content=<><p className="v6-eyebrow">UNIVERSITY OF VATALOO · FIELD LESSON</p><h2>{b?.name}</h2><p>{q.question}</p>{q.choices.map((c,i)=><button className="v6-choice" key={c} onClick={()=>{setAnswer(v.answer(q.id,i)?q.explanation:"That answer needs another look. Try again.");}}>{c}</button>)}{answer&&<p className="v6-feedback">{answer}</p>}<p className="v6-muted">{lessons.includes(q.id)?"Lesson completed · visit Principal Chen to recruit a co-op.":"First completion earns $180 and unlocks a student in this subject."}</p></>;

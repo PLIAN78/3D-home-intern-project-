@@ -80,7 +80,7 @@ export type DialogId =
 
 export const DIALOGS: Record<DialogId, Line[]> = {
   maya_welcome: [
-    { speaker: "Maya", text: "Welcome to Caivan Ridge! I'm Maya, project lead. Families move in this summer and we need every hand." },
+    { speaker: "Maya", text: "Welcome to Caivan Ridge, {name}! I'm Maya, project lead. Families move in this summer and we need every hand." },
     { speaker: "Maya", text: "First job: Lot 113 on Ridgeview Crescent was just surveyed. Check the three survey stakes before we dig." },
     { speaker: "Maya", text: "Press 2 to hop in the company truck. Follow the yellow marker on your map. Go get 'em!" },
   ],
@@ -181,7 +181,7 @@ export const DIALOGS: Record<DialogId, Line[]> = {
     { speaker: "Raj", text: "Deliveries pay $400, plus $150 if you're quick. Drive carefully, but not too carefully." },
   ],
   jordan_welcome: [
-    { speaker: "Jordan", text: "Welcome to the Caivan office! You must be the new site coordinator. Your desk is the first one on the left." },
+    { speaker: "Jordan", text: "Welcome to the Caivan office, {name}! You must be the new site coordinator. Your desk is the first one on the left." },
     { speaker: "Jordan", text: "Sit down and pick a task: estimating, the lunch-and-learn quiz, or a build schedule. Every task pays, and Daniel notices hard work." },
   ],
   jordan_again: [{ speaker: "Jordan", text: "Coffee's fresh in the kitchen. Daniel's in the glass office if you need him." }],

@@ -184,6 +184,12 @@ export const groundAsphalt = () => scanned(surface("asphalt", asphaltMaps(), met
 /** Sidewalks and driveways: weathered concrete (scanned colour) over the painted 1.6 m slab joints and broom finish. */
 export const groundConcrete = () => scanned(surface("concrete", concreteMaps(), 1.6, { normalScale: 0.6, macro: 0.12 }), "concrete-worn", "#d2cfc8", undefined, "color");
 export const groundDirt = () => scanned(surface("dirt", dirtMaps(), metres("dirt", 3), { normalScale: 1, macro: 0.25 }), "dirt");
+/** Grey interlocking concrete pavers (the campus plazas): the scan's warm grey, lightened and cooled a little. */
+export const groundPavers = () => {
+  const m = scanned(surface("pavers", concreteMaps(), metres("pavers", 1.92), { normalScale: 0.8, macro: 0.1 }), "pavers");
+  m.color.setRGB(1.12, 1.17, 1.24);
+  return m;
+};
 
 /** Loads one map of a scanned set into a shader uniform (or anything else) when it arrives. */
 function scannedInto(id: string, file: "color" | "normal" | "arm", apply: (tex: THREE.Texture) => void) {

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { actionKey } from "../core/settings";
 import { useFrame } from "@react-three/fiber";
 import { loadingStatus, type LoadKind } from "../assets/loader";
 import { releaseAll } from "../core/input";
 import { startTrack, stepTrack } from "./loadingProgress";
+import { Scenery } from "./Scenery";
 
 /** Frames the world has drawn since it was put in the scene (the loading screen waits for a few). */
 let frames = 0;
@@ -25,16 +27,20 @@ const LABEL: Record<LoadKind, string> = {
   animals: "Loading animals",
 };
 
-const TIPS = [
-  "Hold Shift to run.",
-  "Walk up to someone and press E to talk.",
-  "Press F next to a car to get in, and again to get out.",
-  "Press M for the map, and click on it to drop a pin.",
-  "People with a teal ! over their head have a job for you.",
-  "Keys 1 to 6 pick your gear.",
-  "Press G to switch between high and fast graphics.",
-  "Press H to hide the list of controls.",
-  "Press V to turn the sound off, B for the music and N for the next track.",
+/** Loading tips, with the keys the player has chosen. */
+const TIPS: (() => string)[] = [
+  () => `Hold ${actionKey("sprint")} to run.`,
+  () => `Walk up to someone and press ${actionKey("use")} to talk.`,
+  () => `Press ${actionKey("enter")} next to a car to get in, and again to get out.`,
+  () => `Press ${actionKey("map")} for the map, and click on it to drop a pin.`,
+  () => "People with a teal ! over their head have a job for you.",
+  () => "A gold coin over someone's head means a shop: talk to them to buy. A blue coin is a station.",
+  () => "Your game saves itself on this device. Pick it up again with Continue on the title screen.",
+  () => "Keys 1 to 6 pick your gear.",
+  () => `Press ${actionKey("graphics")} to switch between high and fast graphics.`,
+  () => `Press ${actionKey("help")} to hide the list of controls.`,
+  () => `Press ${actionKey("mute")} to turn the sound off, ${actionKey("music")} for the music and ${actionKey("nextTrack")} for the next track.`,
+  () => "Press Escape for settings: keys, text size, sound captions and more.",
 ];
 
 /** Offered after this long (s): start before everything near you has loaded. */
@@ -42,10 +48,10 @@ const SKIP_AFTER = 10;
 const TIP_EVERY = 6;
 
 /**
- * The loading screen, between the title and the first frame of play. It keeps
- * the title's black and white split and wordmark where they were, fills a bar
- * up to the seam as the textures and the models around you arrive, then opens
- * the split like a pair of doors onto Caivan Ridge.
+ * The loading screen, between the title and the first frame of play: the
+ * title's drifting scenes carry on behind the wordmark, a gold bar along the
+ * bottom fills as the textures and the models around you arrive, and the
+ * screen fades away onto Caivan Ridge.
  */
 export function LoadingScreen({ onDone }: { onDone: () => void }) {
   const [view, setView] = useState<{ progress: number; kind: LoadKind | null; ready: boolean; skip: boolean }>({ progress: 0, kind: null, ready: false, skip: false });
@@ -76,7 +82,7 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
         finish = window.setTimeout(() => {
           releaseAll();
           done.current();
-        }, still ? 300 : 950);
+        }, still ? 300 : 900);
       }, 500);
     }, 100);
     return () => {
@@ -103,50 +109,38 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
 
   const pct = Math.round(view.progress * 100);
   const label = view.ready ? "Ready" : view.kind ? LABEL[view.kind] : "Setting up Caivan Ridge";
-  const layout = (main: boolean) => (
-    <div className="title-screen load-layout" aria-hidden={!main}>
-      {main ? (
+  return (
+    <div className={`load-screen${opening ? " opening" : ""}`} aria-busy={!view.ready}>
+      <Scenery />
+      <div className="load-main">
         <h1 className="wordmark">
           <span className="wm-caivan">Caivan</span>
           <span className="wm-go">Go</span>
         </h1>
-      ) : (
-        <div className="wordmark">
-          <span className="wm-caivan">Caivan</span>
-          <span className="wm-go">Go</span>
-        </div>
-      )}
-      <div className="load-copy">
-        <p className="load-status">
-          <span role={main ? "status" : undefined}>{label}</span>
-          <span className="load-pct" aria-hidden="true">
-            {pct}%
-          </span>
-        </p>
-        <div className="load-bar" role={main ? "progressbar" : undefined} aria-label={main ? "Loading the game" : undefined} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-          <span style={{ transform: `scaleX(${view.progress})` }} />
-        </div>
-        {view.skip && !view.ready && (
-          <p className="load-skip">
-            <button tabIndex={main ? 0 : -1} onClick={() => (force.current = true)}>
-              Start now
-            </button>
-            <span>The rest loads as you play.</span>
-          </p>
-        )}
       </div>
       <div className="load-tip">
         <p className="load-tip-label">Tip</p>
         <p key={tip} className="load-tip-text">
-          {TIPS[tip]}
+          {TIPS[tip]()}
         </p>
       </div>
-    </div>
-  );
-  return (
-    <div className={`load-screen${opening ? " opening" : ""}`} aria-busy={!view.ready}>
-      <div className="load-door load-door-black">{layout(true)}</div>
-      <div className="load-door load-door-white">{layout(false)}</div>
+      <div className="load-copy">
+        <p className="load-status">
+          <span role="status">{label}</span>
+          <span className="load-pct" aria-hidden="true">
+            {pct}%
+          </span>
+        </p>
+        {view.skip && !view.ready && (
+          <p className="load-skip">
+            <button onClick={() => (force.current = true)}>Start now</button>
+            <span>The rest loads as you play.</span>
+          </p>
+        )}
+      </div>
+      <div className="load-bar" role="progressbar" aria-label="Loading the game" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <span style={{ transform: `scaleX(${view.progress})` }} />
+      </div>
     </div>
   );
 }

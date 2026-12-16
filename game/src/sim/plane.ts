@@ -2,9 +2,10 @@ import type {Collider,KinematicCharacterController,RigidBody,World} from "@dimfo
 import {groups,LAYER,type Rapier} from "./rapier";
 import {approach,clamp,damp,quatFromHeading,type Vec3} from "./math";
 import {terrainHeight,LAKE_Y} from "../world/terrain";
-export const PLANE_SPOTS={
- trainer:{name:"Vataloo Air C-172",x:-790,z:-180,heading:Math.PI/2,color:"#e6e1cf"},
- scout:{name:"Heron Scout",x:-765,z:-150,heading:Math.PI/2,color:"#bfcbd2"},
+/** The two training planes. color: the code-built plane's paint; paint: the realistic model's paint variant (none: its own). */
+export const PLANE_SPOTS:Record<"trainer"|"scout",{name:string;x:number;z:number;heading:number;color:string;paint?:string}>={
+ trainer:{name:"Vataloo Air trainer",x:-790,z:-180,heading:Math.PI/2,color:"#e6e1cf"},
+ scout:{name:"Heron Scout",x:-765,z:-150,heading:Math.PI/2,color:"#bfcbd2",paint:"scout"},
 };
 export type PlaneId=keyof typeof PLANE_SPOTS;
 /** The airport's own helicopter: free to fly, parked on the helipad by the control tower. */

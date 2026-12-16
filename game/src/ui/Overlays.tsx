@@ -10,7 +10,12 @@ import { canBuy, GEAR, money, SHOP_ORDER } from "../story/economy";
 import { CheckIcon, CloseIcon, GearIcon } from "./icons";
 import { CheatStock } from "./CheatStock";
 import { useGame } from "../story/store";
+import { continueGame, DEFAULT_NAME, playerName, readSave, useProfile } from "../story/save";
+import { Creator } from "./Creator";
+import { Scenery } from "./Scenery";
+import { useTitle } from "./titleState";
 import { releaseAll } from "../core/input";
+import { isKey, useSettings } from "../core/settings";
 
 /** Talking: Space/Enter/E/click continues; 1–3 picks an answer. */
 export function DialogBox() {
@@ -26,7 +31,7 @@ export function DialogBox() {
         if (n >= 1 && n <= line.choices.length) choose(n - 1);
         return;
       }
-      if (["Space", "Enter", "KeyE"].includes(e.code)) {
+      if (["Space", "Enter"].includes(e.code) || isKey("use", e.code)) {
         e.preventDefault();
         nextLine();
       }
@@ -39,8 +44,8 @@ export function DialogBox() {
   const waiting = line.choices && dialog.reply === null;
   return (
     <div className="dialog" onClick={() => !waiting && nextLine()}>
-      <div className="speaker">{line.speaker}</div>
-      <div className={`line ${line.speaker === "Phone" ? "call" : ""}`}>{line.text}</div>
+      <div className="speaker">{line.speaker === "You" ? playerName() : line.speaker}</div>
+      <div className={`line ${line.speaker === "Phone" ? "call" : ""}`}>{line.text.replaceAll("{name}", playerName())}</div>
       {line.choices && dialog.reply === null && (
         <div className="choices">
           {line.choices.map((c, i) => (
@@ -223,7 +228,7 @@ export function Shop() {
     if (!open) return;
     releaseAll();
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Escape" || e.code === "KeyE") setShop(false);
+      if (e.code === "Escape" || isKey("use", e.code)) setShop(false);
       const n = Number(e.key);
       if (n >= 1 && n <= SHOP_ORDER.length) buyGear(SHOP_ORDER[n - 1]);
     };
@@ -328,25 +333,28 @@ function Credits({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** The keys a new player needs, shown on the title's white side. */
-const TITLE_KEYS: [string[], string][] = [
-  [["W", "A", "S", "D"], "Move, drive, fly"],
-  [["Space"], "Jump"],
-  [["E"], "Talk or use"],
-  [["F"], "Get in or out"],
-  [["1–6"], "Your gear"],
-  [["M"], "Map"],
-  [["B"], "Music on or off"],
-];
+/** "today at 9:41 AM", "Dec 12 at 4:05 PM". */
+function savedWhen(t: number) {
+  const d = new Date(t), now = new Date();
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return d.toDateString() === now.toDateString() ? `today at ${time}` : `${d.toLocaleDateString([], { month: "short", day: "numeric" })} at ${time}`;
+}
 
 /**
- * The title screen: the Caivan Go wordmark straddles a black and white split,
- * "Caivan" in white on black and "Go" in black on white. index.html shows the
- * same split (with "Loading") until the game's code arrives.
+ * The title screen: scenes from around the game drifting by behind the Caivan
+ * Go wordmark, and one button. New players press Enter and make their
+ * character (ui/Creator.tsx); with a saved game it's Continue, with New game
+ * and "Change name or look" beside it. index.html shows the same wordmark
+ * (with "Loading") until the game's code arrives.
  */
 export function Title() {
-  const start = useGame((s) => s.start);
   const [credits, setCredits] = useState(false);
+  const name = useProfile((s) => s.name);
+  const [save] = useState(readSave);
+  const [confirmNew, setConfirmNew] = useState(false);
+  const creator = useTitle((s) => s.creator);
+  const openCreator = useTitle((s) => s.open);
+  const closeCreator = useTitle((s) => s.close);
   if (credits)
     return (
       <div className="title-screen credits-screen">
@@ -355,33 +363,67 @@ export function Title() {
         </div>
       </div>
     );
+  if (creator)
+    return (
+      <Creator
+        mode={creator}
+        hasSave={!!save}
+        onBack={() => {
+          setConfirmNew(false);
+          closeCreator();
+        }}
+      />
+    );
   return (
     <div className="title-screen">
-      <h1 className="wordmark">
-        <span className="wm-caivan">Caivan</span>
-        <span className="wm-go">Go</span>
-      </h1>
-      <div className="title-copy">
-        <p>A day on the job in Caivan Ridge. Check the survey stakes, help a family choose their home, pour a foundation and hand over the keys. Then take the express downtown, to the university or out to the airport.</p>
-        <button className="title-start" onClick={start} autoFocus>
-          Start your first day
-        </button>
-        <button className="title-credits" onClick={() => setCredits(true)}>
-          Credits
-        </button>
+      <Scenery />
+      <div className="title-main">
+        <h1 className="wordmark">
+          <span className="wm-caivan">Caivan</span>
+          <span className="wm-go">Go</span>
+        </h1>
+        <p className="title-tagline">A day on the job in Caivan Ridge. Check the survey stakes, help a family choose their home, pour a foundation and hand over the keys.</p>
       </div>
-      <dl className="title-keys">
-        {TITLE_KEYS.map(([keys, what]) => (
-          <div key={what}>
-            <dt>
-              {keys.map((k) => (
-                <kbd key={k}>{k}</kbd>
-              ))}
-            </dt>
-            <dd>{what}</dd>
+      <div className="title-actions">
+        {confirmNew ? (
+          <>
+            <p className="title-who">Start over? Your saved game on this device is erased when you play. Your name stays.</p>
+            <div className="title-buttons">
+              <button className="title-enter" onClick={() => openCreator("new")} autoFocus>
+                Start over
+              </button>
+              <button className="title-second" onClick={() => setConfirmNew(false)}>
+                Keep my game
+              </button>
+            </div>
+          </>
+        ) : save ? (
+          <>
+            <p className="title-who">
+              Welcome back, <strong>{name ?? DEFAULT_NAME}</strong>. Saved {savedWhen(save.savedAt)}.
+            </p>
+            <div className="title-buttons">
+              <button className="title-enter" onClick={continueGame} autoFocus>
+                Continue
+              </button>
+              <button className="title-second" onClick={() => setConfirmNew(true)}>
+                New game
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="title-buttons">
+            <button className="title-enter" onClick={() => openCreator("new")} autoFocus>
+              Enter
+            </button>
           </div>
-        ))}
-      </dl>
+        )}
+        <div className="title-links">
+          {save && !confirmNew && <button onClick={() => openCreator("edit")}>Change name or look</button>}
+          <button onClick={() => useSettings.getState().set({ open: true })}>Settings</button>
+          <button onClick={() => setCredits(true)}>Credits</button>
+        </div>
+      </div>
       <p className="title-version">Version 7</p>
     </div>
   );

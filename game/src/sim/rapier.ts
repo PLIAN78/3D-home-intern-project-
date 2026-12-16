@@ -1,18 +1,21 @@
-import RAPIER from "@dimforge/rapier3d-compat";
+import type RAPIER from "@dimforge/rapier3d-compat";
 
 /**
  * Rapier (MIT, https://rapier.rs) is the physics engine. The "-compat" build
  * embeds its WebAssembly, so the same code runs in the browser and in Node
- * (the unit tests drive the real simulation).
+ * (the unit tests drive the real simulation). It is about 2 MB, so it's
+ * loaded on its own when the game first needs it, not with the title screen.
  */
 export type Rapier = typeof RAPIER;
-export { RAPIER };
 
 let ready: Promise<Rapier> | null = null;
 
 /** Loads Rapier's WebAssembly once; every caller gets the same module. */
 export function loadRapier(): Promise<Rapier> {
-  ready ??= RAPIER.init().then(() => RAPIER);
+  ready ??= import("@dimforge/rapier3d-compat").then(async ({ default: R }) => {
+    await R.init();
+    return R;
+  });
   return ready;
 }
 

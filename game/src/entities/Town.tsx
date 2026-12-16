@@ -1,9 +1,12 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { FloatingSign } from "../world/Greeters";
+import { useGame } from "../story/store";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { runtime } from "../core/runtime";
 import { useSim } from "../core/simHost";
-import { Human, OUTFITS, TOWNSFOLK } from "../models/human";
+import { Human, OUTFITS, ReactionContext, TOWNSFOLK } from "../models/human";
+import { Bumpable, SpeechBubble, useReactionSound } from "../world/Bumpable";
 import { CarBody, TruckBody, Wheel } from "../models/vehicles";
 import { ModelCar } from "../models/cars";
 import { RealCar, trafficModel, useCarReady, type CarEntry } from "../models/carModels";
@@ -192,21 +195,40 @@ function PoliceKit({ car }: { car: TrafficCar }) {
   );
 }
 
+const leanAxis = new THREE.Vector3();
+
+/** Someone walking the sidewalk. Bumps and dodges (sim/people.ts) lean them, lift them and put words in their mouth. */
 function WalkerView({ walker, y = 0 }: { walker: Walker; y?: number }) {
   const root = useRef<THREE.Group>(null);
+  const lean = useRef<THREE.Group>(null);
+  const turn = useRef<THREE.Group>(null);
   const camera = useThree((s) => s.camera);
+  const sound = useReactionSound();
+  const motion = useMemo(() => ({ speed: () => walker.moving * walker.speed }), [walker]);
   useFrame(() => {
     const g = root.current;
-    if (!g) return;
+    if (!g || !lean.current || !turn.current) return;
     const far = Math.hypot(camera.position.x - walker.x, camera.position.z - walker.z) > DRAW_WALKER;
     g.visible = !far;
     if (far) return;
-    g.position.set(walker.x, y, walker.z);
-    g.rotation.y = -walker.heading;
+    const r = walker.react;
+    sound(r, walker.x, walker.z, camera);
+    g.position.set(walker.x, y + r.hop, walker.z);
+    leanAxis.set(r.lz, 0, -r.lx);
+    if (leanAxis.lengthSq() < 1e-6) leanAxis.set(0, 0, 1);
+    lean.current.quaternion.setFromAxisAngle(leanAxis.normalize(), r.lean);
+    turn.current.rotation.y = -walker.heading;
   });
   return (
     <group ref={root}>
-      <Human outfit={TOWNSFOLK[walker.outfit % TOWNSFOLK.length]} motion={{ speed: () => walker.moving * walker.speed }} />
+      <group ref={lean}>
+        <group ref={turn}>
+          <ReactionContext.Provider value={walker.react}>
+            <Human outfit={TOWNSFOLK[walker.outfit % TOWNSFOLK.length]} motion={motion} />
+          </ReactionContext.Provider>
+        </group>
+      </group>
+      <SpeechBubble r={walker.react} />
     </group>
   );
 }
@@ -254,12 +276,19 @@ function Rosa() {
     const cur = -g.rotation.y;
     g.rotation.y = -(cur + angleDelta(cur, want) * Math.min(1, dt * 4));
   });
+  const lost = useGame((s) => s.elephant !== "found");
   return (
-    <group position={[ROSA.position[0], ROSA.y, ROSA.position[1]]}>
-      <group ref={ref} rotation={[0, -ROSA.facing, 0]}>
-        <Human outfit={OUTFITS.rosa} pose={() => (near.current ? "wave" : "auto")} />
+    <>
+      <group position={[ROSA.position[0], ROSA.y, ROSA.position[1]]}>
+        <group ref={ref} rotation={[0, -ROSA.facing, 0]}>
+          <Bumpable maxPush={0.8}>
+            <Human outfit={OUTFITS.rosa} pose={() => (near.current ? "wave" : "auto")} />
+          </Bumpable>
+        </group>
       </group>
-    </group>
+      {/* Her elephant is missing: a side job. */}
+      <FloatingSign kind="job" at={[ROSA.position[0], ROSA.y + 2.5, ROSA.position[1]]} show={lost} />
+    </>
   );
 }
 
@@ -288,7 +317,13 @@ function Staff({ id }: { id: StaffId }) {
   return (
     <group position={[st.at[0], 0, st.at[1]]}>
       <group ref={ref} rotation={[0, -st.facing, 0]}>
-        <Human outfit={STAFF_LOOKS[id]} pose={st.sitting ? "sit" : "auto"} />
+        {st.sitting ? (
+          <Human outfit={STAFF_LOOKS[id]} pose="sit" />
+        ) : (
+          <Bumpable maxPush={0.9}>
+            <Human outfit={STAFF_LOOKS[id]} />
+          </Bumpable>
+        )}
       </group>
     </group>
   );

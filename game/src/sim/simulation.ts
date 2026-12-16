@@ -1,9 +1,10 @@
 import type { Collider, EventQueue, RigidBody, World } from "@dimforge/rapier3d-compat";
 import type { StageId } from "@/lib/models/construction";
+import type { GarageSide } from "../houses/design";
 import { collisionBoxes, FLAT_GROUND_HALF, LANDMARKS, ROAD, TOWER, TRAFFIC_LOOPS, WALK_LOOPS, type Box } from "../world/map";
 import { CITY_Y, inLake, LAKE, LAKE_Y, PLAY_HALF, TERRAIN_STEP, terrainHeight } from "../world/terrain";
 import { BAY_BOUNDS } from "../world/bay";
-import { SWIM_DEPTH } from "./character";
+import { SWIM_DEPTH, SWIM_OUT } from "./character";
 import { riverZ,riverWidth,PORTS } from "../world/v6";
 import { CITY_TRAFFIC, CITY_WALKS, OWAWA_ROADS } from "../world/owawa";
 import { CITY_LOOPS, NORTH_ROADS } from "../world/v6";
@@ -19,6 +20,7 @@ import { HelicopterController } from "./helicopter";
 import { quatFromHeading, rotate, type Quat, type Vec3 } from "./math";
 import { groups, LAYER, loadRapier, type Rapier } from "./rapier";
 import { Town, type Obstacle } from "./town";
+import { focusThreat } from "./people";
 import { PARKED, VEHICLES, VehicleController, type VehicleId } from "./vehicle";
 
 /** Who the player is controlling right now. */
@@ -187,10 +189,11 @@ export class Simulation {
   }
 
   /** Rebuilds house colliders for new construction stages (framing lots become breakable frames). */
-  setStages(stages: Record<string, StageId>) {
+  /** Rebuilds the homes' colliders for these stages (and the walk-in homes' garage sides). */
+  setStages(stages: Record<string, StageId>, homes: Record<string, GarageSide> = {}) {
     for (const c of this.houseColliders) this.world.removeCollider(c, true);
     this.houseColliders = [];
-    const boxes = collisionBoxes(stages);
+    const boxes = collisionBoxes(stages, homes);
     for (const b of boxes) {
       if (b.kind === "frame") continue;
       this.houseColliders.push(this.addBox(b));
@@ -301,12 +304,17 @@ export class Simulation {
     return this.board({ kind: "animal", id: "horse" });
   }
 
-  /** Gets out at the driver's door (or the nearest free side). */
-  exit() {
+  /**
+   * Gets out at the driver's door (or the nearest free side). From a boat:
+   * ashore or onto a jetty if there's footing close by, else (with
+   * `intoWater`) over the side into the lake to swim.
+   */
+  exit(opts: { intoWater?: boolean } = {}) {
     const c = this.control;
     if (c.kind === "foot") return false;
-    if (c.kind === "boat") return this.exitBoat();
-    if(c.kind==="plane"&&(!this.planes[c.id].grounded||this.planes[c.id].speed>6))return false;
+    if (c.kind === "boat") return this.exitBoat(opts.intoWater ?? false);
+    // Out of a plane only on the ground (at any speed: it brakes to a stop without you).
+    if (c.kind === "plane" && !this.planes[c.id].grounded) return false;
     let origin: Vec3;
     let heading: number;
     let sides: Vec3[];
@@ -328,6 +336,11 @@ export class Simulation {
       origin = { x: body.x, y: body.y, z: body.z };
       heading = body.heading;
       if (c.kind === "animal") (body as AnimalController).speed = 0;
+      if (c.kind === "plane") {
+        const plane = body as PlaneController;
+        plane.speed = 0;
+        plane.throttle = 0;
+      }
       const out = c.kind==="plane"?7:c.kind === "animal" ? (body as AnimalController).spec.radius + 1.1 : 2.8;
       const l = { x: Math.sin(heading) * out, y: 0, z: -Math.cos(heading) * out };
       sides = [l, { x: -l.x, y: 0, z: -l.z }, { x: -Math.cos(heading) * (out + 1.5), y: 0, z: -Math.sin(heading) * (out + 1.5) }];
@@ -342,9 +355,17 @@ export class Simulation {
     return true;
   }
 
-  /** Steps ashore (or onto a jetty) from the boat, if there's dry footing close by. */
-  private exitBoat() {
+  /** Steps ashore (or onto a jetty) from the boat if there's dry footing close by; else, if allowed, over the side to swim. */
+  private exitBoat(intoWater: boolean) {
     const b = this.boat;
+    const leave = (x: number, z: number, y: number) => {
+      b.speed = 0;
+      this.player.setActive(true);
+      this.player.place(x, z, y, b.heading);
+      this.control = { kind: "foot" };
+      this.snapshot();
+      return true;
+    };
     for (const dist of [2.6, 3.6, 4.8, 6]) {
       for (let k = 0; k < 8; k++) {
         const a = b.heading + Math.PI / 2 + (k * Math.PI) / 4;
@@ -352,12 +373,19 @@ export class Simulation {
         const z = b.z + Math.sin(a) * dist;
         const ground = deckAt(x, z) ?? terrainHeight(x, z);
         if (ground < LAKE_Y + 0.15 || !this.isFree(x, z, ground)) continue;
-        b.speed = 0;
-        this.player.setActive(true);
-        this.player.place(x, z, ground, b.heading);
-        this.control = { kind: "foot" };
-        this.snapshot();
-        return true;
+        return leave(x, z, ground);
+      }
+    }
+    if (!intoWater) return false;
+    // Over the side, on the wading floor (or the lake bed where it's shallower): you're swimming.
+    for (const dist of [2.4, 3.2, 4.2]) {
+      for (let k = 0; k < 8; k++) {
+        const a = b.heading + Math.PI / 2 + (k * Math.PI) / 4;
+        const x = b.x + Math.cos(a) * dist;
+        const z = b.z + Math.sin(a) * dist;
+        if (!inLake(x, z) || deckAt(x, z) !== null) continue;
+        const y = Math.max(terrainHeight(x, z), LAKE_Y - 1.1);
+        if (this.isFree(x, z, y)) return leave(x, z, y);
       }
     }
     return false;
@@ -468,8 +496,14 @@ export class Simulation {
     for(const [id,p] of Object.entries(this.planes))p.step(dt,c.kind==="plane"&&c.id===id?{forward:input.forward,side:input.side,up:input.jumpHeld,down:input.sprint,brake:input.handbrake&&p.grounded&&input.forward<0}:null);
     if (c.kind === "foot") {
       // Swimming: in the lake, the bay or the river with the water above the waist (the wading floor holds you at the surface).
+      // You start swimming at SWIM_DEPTH and stand up again at SWIM_OUT, so the edge doesn't flicker between the two.
       const pl = this.player;
-      pl.swimming = pl.y < LAKE_Y - SWIM_DEPTH && terrainHeight(pl.x, pl.z) < LAKE_Y - SWIM_DEPTH && inLake(pl.x, pl.z);
+      const wet = inLake(pl.x, pl.z);
+      const depth = wet ? Math.max(0, LAKE_Y - pl.y) : 0;
+      const bed = LAKE_Y - terrainHeight(pl.x, pl.z);
+      const needs = pl.swimming ? SWIM_OUT : SWIM_DEPTH;
+      pl.swimming = wet && depth > needs && bed > needs;
+      pl.waterDepth = depth;
       pl.step(dt, input);
     }
     else this.syncRider();
@@ -553,8 +587,18 @@ export class Simulation {
   /** Things traffic waits for and pedestrians step around: the player and anything nobody is riding. */
   private obstacles(): Obstacle[] {
     const f = this.focus();
-    const out: Obstacle[] = [{ x: f.x, z: f.z, radius: this.control.kind === "foot" ? 0.6 : 2.5, speed: Math.abs(f.speed) }];
-    for (const v of Object.values(this.vehicles)) if (v) out.push({ x: v.position.x, z: v.position.z, radius: 2.4, speed: Math.abs(v.speed) });
+    const you = focusThreat(f);
+    // On foot, your actual velocity (you can be turning while you walk).
+    if (this.control.kind === "foot") {
+      you.vx = this.player.vel.x;
+      you.vz = this.player.vel.z;
+    }
+    const out: Obstacle[] = [{ x: f.x, z: f.z, radius: this.control.kind === "foot" ? 0.6 : 2.5, speed: Math.abs(f.speed), threat: you }];
+    for (const v of Object.values(this.vehicles)) {
+      if (!v || (this.control.kind === "vehicle" && v === this.vehicles[this.control.id])) continue;
+      const t = v.position, h = v.heading, sp = v.speed;
+      out.push({ x: t.x, z: t.z, radius: 2.4, speed: Math.abs(sp), threat: { x: t.x, y: t.y - v.spec.half[1] - v.spec.wheelRadius, z: t.z, vx: Math.cos(h) * sp, vz: Math.sin(h) * sp, half: v.spec.half[2], long: v.spec.half[0], onFoot: false } });
+    }
     return out;
   }
 

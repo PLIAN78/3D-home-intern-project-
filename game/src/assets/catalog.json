@@ -1,6 +1,223 @@
 {
- "generated": "2026-12-08",
+ "generated": "2026-12-15",
  "assets": {
+  "air-heli": {
+   "id": "air-heli",
+   "category": "aviation",
+   "kind": "static",
+   "name": "Light helicopter",
+   "source": "https://sketchfab.com/3d-models/helicopter-91366449ce6842f784748a914e29d641",
+   "creator": "irs1182",
+   "creatorUrl": "https://sketchfab.com/irs1182",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    9.439,
+    3.783,
+    9.06
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "Flyable aircraft keep their physics body (sim/plane.ts, sim/helicopter.ts); parked airliners have none."
+   },
+   "lods": [
+    {
+     "file": "models/aviation/air-heli/lod0.glb",
+     "distance": null,
+     "triangles": 24002,
+     "bytes": 2274212,
+     "texture": 2048
+    },
+    {
+     "file": "models/aviation/air-heli/lod1.glb",
+     "distance": 70,
+     "triangles": 5224,
+     "bytes": 308984,
+     "texture": 512
+    }
+   ],
+   "variants": [
+    {
+     "name": "owawa",
+     "color": "#b83a30",
+     "texture": "models/aviation/air-heli/paint-owawa.ktx2"
+    }
+   ],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "aircraft",
+    "heli"
+   ],
+   "title": "Helicopter",
+   "role": "heli",
+   "fit": {
+    "scale": 0.00771,
+    "spin": {
+     "rotor": {
+      "at": [
+       -0.15,
+       3.124,
+       0
+      ],
+      "axis": "y",
+      "radius": 5.3,
+      "tip": 0.188
+     },
+     "tail": {
+      "at": [
+       -6.123,
+       2.908,
+       0.12
+      ],
+      "axis": "z",
+      "radius": 0.953,
+      "tip": 0.072
+     }
+    },
+    "box": [
+     [
+      -6.632,
+      0,
+      -4.53
+     ],
+     [
+      2.807,
+      3.783,
+      4.53
+     ]
+    ]
+   }
+  },
+  "air-jet": {
+   "id": "air-jet",
+   "category": "aviation",
+   "kind": "static",
+   "name": "Airliner",
+   "source": "https://sketchfab.com/3d-models/commercial-jet-realistic-twin-engine-airliner-e7fb843420a4434181aaca032688cc93",
+   "creator": "Rogue Developer",
+   "creatorUrl": "https://sketchfab.com/rogue-dev-studio",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    37,
+    7.96,
+    34.059
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "Flyable aircraft keep their physics body (sim/plane.ts, sim/helicopter.ts); parked airliners have none."
+   },
+   "lods": [
+    {
+     "file": "models/aviation/air-jet/lod0.glb",
+     "distance": null,
+     "triangles": 59998,
+     "bytes": 354148,
+     "texture": 64
+    },
+    {
+     "file": "models/aviation/air-jet/lod1.glb",
+     "distance": 120,
+     "triangles": 7998,
+     "bytes": 60416,
+     "texture": 64
+    }
+   ],
+   "variants": [],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "aircraft",
+    "airliner"
+   ],
+   "title": "Commercial Jet - Realistic Twin-Engine Airliner",
+   "role": "airliner",
+   "fit": {
+    "scale": 0.88942,
+    "spin": {},
+    "box": [
+     [
+      -18.5,
+      0,
+      -17.03
+     ],
+     [
+      18.5,
+      7.96,
+      17.03
+     ]
+    ]
+   }
+  },
+  "air-trainer": {
+   "id": "air-trainer",
+   "category": "aviation",
+   "kind": "static",
+   "name": "Training plane",
+   "source": "https://sketchfab.com/3d-models/low-poly-airplane-65cc7c4349174f7bbb20ed70206377b5",
+   "creator": "MaX3Dd",
+   "creatorUrl": "https://sketchfab.com/MaX3Dd",
+   "license": "CC-BY-4.0",
+   "dimensions": [
+    8.279,
+    2.843,
+    11
+   ],
+   "collision": {
+    "shape": "existing",
+    "note": "Flyable aircraft keep their physics body (sim/plane.ts, sim/helicopter.ts); parked airliners have none."
+   },
+   "lods": [
+    {
+     "file": "models/aviation/air-trainer/lod0.glb",
+     "distance": null,
+     "triangles": 1114,
+     "bytes": 151660,
+     "texture": 1024
+    }
+   ],
+   "variants": [
+    {
+     "name": "scout",
+     "color": "#b8452f",
+     "texture": "models/aviation/air-trainer/paint-scout.ktx2"
+    }
+   ],
+   "animations": null,
+   "rig": null,
+   "tags": [
+    "aircraft",
+    "trainer"
+   ],
+   "title": "Low-poly Airplane",
+   "role": "trainer",
+   "fit": {
+    "scale": 0.08454,
+    "spin": {
+     "prop": {
+      "at": [
+       3.562,
+       1.307,
+       0.001
+      ],
+      "axis": "x",
+      "radius": 0.899,
+      "tip": -0.119
+     }
+    },
+    "box": [
+     [
+      -4.54,
+      0,
+      -5.5
+     ],
+     [
+      3.74,
+      2.843,
+      5.5
+     ]
+    ]
+   }
+  },
   "animal-bear": {
    "id": "animal-bear",
    "category": "animals",

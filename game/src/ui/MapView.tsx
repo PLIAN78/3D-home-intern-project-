@@ -3,7 +3,8 @@ import { releaseAll } from "../core/input";
 import { runtime } from "../core/runtime";
 import { useGame } from "../story/store";
 import { PLAY_HALF } from "../world/terrain";
-import { CloseIcon, CrosshairIcon, MinusIcon, PlusIcon } from "./icons";
+import { DESTINATION_GROUPS, fastTravel, findDestinations, type Destination } from "../story/destinations";
+import { ChevronIcon, CloseIcon, CrosshairIcon, MinusIcon, PinIcon, PlusIcon, SearchIcon } from "./icons";
 import { drawLegendSymbol, drawMap, type MapState, type MapView } from "./mapRender";
 
 /** Everything the map needs from the game store, read fresh each frame (no re-renders). */
@@ -133,12 +134,87 @@ function worldAt(canvas: HTMLCanvasElement, v: MapView, sx: number, sy: number):
 /** A drag shorter than this (px) is a click: it drops the pin. */
 const CLICK = 5;
 
-/** The full map (M): drag to move, scroll or +/− to zoom, click to drop a pin (click it again to remove it). */
+/**
+ * Find a place: a search box over a list of destinations (story/destinations.ts),
+ * grouped when there's nothing typed. Picking one moves the map to it and
+ * drops the pin there.
+ */
+/** Whether the place list is unfolded; kept while the game is open. Starts folded on small screens. */
+let listOpen = typeof window === "undefined" || window.innerWidth > 760;
+const small = () => typeof window !== "undefined" && window.innerWidth <= 760;
+
+function Destinations({ selected, onPick }: { selected: Destination | null; onPick: (d: Destination) => void }) {
+  const [query, setQuery] = useState("");
+  const [open, setOpenState] = useState(listOpen);
+  const setOpen = (v: boolean) => {
+    listOpen = v;
+    setOpenState(v);
+  };
+  const found = findDestinations(query);
+  const groups = query.trim() ? [null] : DESTINATION_GROUPS;
+  // On a phone, picking a place folds the list so the map shows.
+  const choose = (d: Destination) => {
+    onPick(d);
+    if (small()) setOpen(false);
+  };
+  return (
+    <section className={`fullmap-places${open ? "" : " folded"}`} aria-label="Find a place">
+      <div className="fullmap-searchrow">
+        <label className="fullmap-search">
+          <SearchIcon size={17} />
+          <input
+            value={query}
+            placeholder="Find a place"
+            aria-label="Find a place"
+            spellCheck={false}
+            onFocus={() => !open && setOpen(true)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (!open) setOpen(true);
+            }}
+            // Typing here isn't playing (M would close the map).
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === "Escape") (e.target as HTMLInputElement).blur();
+              if (e.key === "Enter" && found[0]) choose(found[0]);
+            }}
+          />
+        </label>
+        <button type="button" className="fullmap-fold" aria-expanded={open} aria-controls="fullmap-list" title={open ? "Hide the list" : "Show the list"} aria-label={open ? "Hide the list of places" : "Show the list of places"} onClick={() => setOpen(!open)}>
+          <ChevronIcon size={18} dir={open ? "up" : "down"} />
+        </button>
+      </div>
+      {open && (
+        <div id="fullmap-list" className="fullmap-list" role="list" aria-label="Destinations">
+          {!found.length && <p className="fullmap-none">Nothing called that. Try a shop, a building or a neighbourhood.</p>}
+          {groups.map((g) => {
+            const items = g ? found.filter((d) => d.group === g) : found;
+            if (!items.length) return null;
+            return (
+              <div key={g ?? "results"}>
+                {g && <p className="fullmap-group">{g}</p>}
+                {items.map((d) => (
+                  <button key={d.id} role="listitem" className={selected?.id === d.id ? "on" : undefined} onClick={() => choose(d)}>
+                    <span>{d.name}</span>
+                    {!g && <small>{d.group}</small>}
+                  </button>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The full map (M): drag to move, scroll or +/− to zoom, click to drop a pin (click it again to remove it), find a place and fast travel. */
 export function FullMap() {
   const open = useGame((s) => s.mapOpen);
   const setMap = useGame((s) => s.setMap);
   const pin = useGame((s) => s.pin);
   const setPin = useGame((s) => s.setPin);
+  const [selected, setSelected] = useState<Destination | null>(null);
   const ref = useRef<HTMLCanvasElement>(null);
   const view = useRef<MapView>({ cx: 0, cz: 0, mpp: 2 });
   const drag = useRef<{ x: number; y: number; cx: number; cz: number; moved: boolean } | null>(null);
@@ -174,12 +250,29 @@ export function FullMap() {
   }, [open, setMap]);
 
   if (!open) return null;
+  const pick = (d: Destination) => {
+    setSelected(d);
+    setPin(d.at);
+    view.current.cx = d.at[0];
+    view.current.cz = d.at[1];
+    view.current.mpp = Math.min(view.current.mpp, 0.9);
+    clampView(view.current, ref.current);
+  };
+  // Fast travel goes to the place you picked, or to your pin.
+  const target = selected && pin && pin[0] === selected.at[0] && pin[1] === selected.at[1] ? { at: selected.at, name: selected.name } : pin ? { at: pin, name: "your pin" } : null;
+  const travel = () => {
+    if (target && fastTravel(target.at, target.name)) {
+      setSelected(null);
+      setMap(false);
+    }
+  };
   const click = (sx: number, sy: number) => {
     const canvas = ref.current;
     if (!canvas) return;
     const at = worldAt(canvas, view.current, sx, sy);
     const current = useGame.getState().pin;
     // Clicking the pin (its head stands about 15 px above the point) takes it away.
+    setSelected(null);
     if (current && Math.hypot((current[0] - at[0]) / view.current.mpp, (current[1] - at[1]) / view.current.mpp - 12) < 14) setPin(null);
     else setPin([Math.min(PLAY_HALF, Math.max(-PLAY_HALF, at[0])), Math.min(PLAY_HALF, Math.max(-PLAY_HALF, at[1]))]);
   };
@@ -247,11 +340,21 @@ export function FullMap() {
             <CrosshairIcon />
           </button>
         </div>
-        {pin && (
-          <button className="fullmap-unpin" onClick={() => setPin(null)}>
-            Remove pin
+        <Destinations selected={selected} onPick={pick} />
+        <div className="fullmap-travel">
+          <p>
+            <PinIcon size={16} />
+            {target ? <strong>{target.name === "your pin" ? "Your pin" : target.name}</strong> : <span>Pick a place, or click the map to drop a pin</span>}
+          </p>
+          {pin && (
+            <button className="fullmap-unpin" onClick={() => (setPin(null), setSelected(null))}>
+              Remove pin
+            </button>
+          )}
+          <button className="fullmap-go" disabled={!target} onClick={travel}>
+            Fast travel
           </button>
-        )}
+        </div>
         <p className="fullmap-foot">
           <kbd>Drag</kbd> move <kbd>Scroll</kbd> zoom <kbd>M</kbd> close
         </p>

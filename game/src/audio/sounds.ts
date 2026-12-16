@@ -1,4 +1,5 @@
 import { audible, audioBuses } from "../core/audio";
+import { caption } from "../core/captions";
 import { AUDIO, audioUrl, type BankId, type LoopId } from "./catalog";
 
 /**
@@ -98,6 +99,7 @@ export interface PlayOptions {
 
 /** Plays a random variant from a bank (skipped, and the bank fetched, if it isn't loaded yet). */
 export function playSound(id: BankId, o: PlayOptions = {}) {
+  caption(id);
   if (!audible()) return;
   const clips = banks.get(id);
   if (!clips) {

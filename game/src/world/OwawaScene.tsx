@@ -10,6 +10,7 @@ import { chrome, concreteSurface, groundAsphalt, groundConcrete, groundGrass, ma
 import { waterNormalMap } from "../render/textures";
 import { runtime } from "../core/runtime";
 import { Human, TOWNSFOLK } from "../models/human";
+import { Bumpable } from "./Bumpable";
 import { angleDelta } from "../sim/math";
 import { B } from "./props";
 import { BENCHES, CITY_BUILDINGS, CITY_HALL, CITY_PAVING, CITY_SIGN, CITY_STREETS, FOUNTAIN, OWAWA_ROADS, PORTICO, SHAWARMA, SQUARE, SQUARE_PEOPLE, type CityBuilding } from "./owawa";
@@ -596,7 +597,13 @@ function Person({ p }: { p: (typeof SQUARE_PEOPLE)[number] }) {
   return (
     <group position={[p.at[0], CITY_Y, p.at[1]]}>
       <group ref={ref} rotation={[0, -p.facing, 0]}>
-        <Human outfit={TOWNSFOLK[p.outfit % TOWNSFOLK.length]} pose={p.pose} />
+        {p.pose === "sit" ? (
+          <Human outfit={TOWNSFOLK[p.outfit % TOWNSFOLK.length]} pose={p.pose} />
+        ) : (
+          <Bumpable>
+            <Human outfit={TOWNSFOLK[p.outfit % TOWNSFOLK.length]} pose={p.pose} />
+          </Bumpable>
+        )}
       </group>
     </group>
   );

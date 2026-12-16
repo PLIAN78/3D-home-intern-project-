@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { validDesign, type HomeDesign } from "../houses/design";
 import { registerPlayerOutfit } from "../assets/crowd";
 import type { StageId } from "@/lib/models/construction";
 import type { ModeId } from "./economy";
@@ -92,6 +93,8 @@ export interface GameState {
   coop: CoopStep;
   /** Your land in Caivan Ridge: which lot, how far along, and when the current step started (sim time). */
   land: { lot: string | null; step: LandStep; since: number; stage: number };
+  /** The home you designed for your land (plan, front and finishes); null until you design one. */
+  home: HomeDesign | null;
   rentLast: number;
   /** People you've already had a first chat with (side quests). */
   talked: string[];
@@ -150,6 +153,8 @@ export interface GameState {
   buyParcel: (lot: string, price: number, now: number) => void;
   surveyParcel: (now: number) => void;
   filePermit: (now: number) => void;
+  /** Keep a design for your home (it shows on your lot once it's built). */
+  setHome: (design: HomeDesign) => void;
   tickLand: (now: number) => void;
   buyGear: (id: GearId) => void;
   collectBlueprint: (id: string) => void;
@@ -193,6 +198,7 @@ const initial = () => ({
   elias: "none" as EliasStep,
   coop: "none" as CoopStep,
   land: { lot: null as string | null, step: "none" as LandStep, since: 0, stage: -1 },
+  home: null as HomeDesign | null,
   rentLast: 0,
   talked: [] as string[],
   stagesVersion: 0,
@@ -527,7 +533,12 @@ export const useGame = create<GameState>((set, get) => ({
     if (l.step !== "surveyed" || !l.lot) return;
     sfx("fanfare");
     set((s) => ({ land: { ...l, step: "building", since: now, stage: 0 }, stages: { ...s.stages, [l.lot!]: LAND_STAGES[0] }, stagesVersion: s.stagesVersion + 1 }));
-    get().toast("Permit approved. Caivan's crew has started digging. Watch your house go up.");
+    get().toast("Permit approved. Caivan's crew has started digging. Design your home while it goes up.");
+  },
+  setHome: (design) => {
+    set((s) => ({ home: validDesign(design), stagesVersion: s.stagesVersion + 1 }));
+    sfx("good");
+    get().toast("Your home's design is saved. It shows on your lot once the crew finishes.");
   },
   tickLand: (now) => {
     const s = get();

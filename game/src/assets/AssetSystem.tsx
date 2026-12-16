@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { initAssetLoader, assetStats, setAssetBudget } from "./loader";
 import { crowd } from "./crowd";
-import { useAssetTuning, useQuality } from "../render/quality";
+import { readDevice, startingQuality, useAssetTuning, useQuality } from "../render/quality";
+import { useSettings } from "../core/settings";
 
 /**
  * Sets up model loading for the renderer and runs the adaptive side of the
@@ -16,9 +17,11 @@ export function AssetSystem() {
   useEffect(() => {
     initAssetLoader(gl);
     // Integrated GPUs share memory with the system: keep model data modest there.
-    const info = gl.getContext().getExtension("WEBGL_debug_renderer_info");
-    const gpu = info ? String(gl.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    setAssetBudget(/intel|uhd|iris|apple m1|adreno|mali|swiftshader/i.test(gpu) ? 220 * 1024 * 1024 : 420 * 1024 * 1024);
+    const device = readDevice(gl.getContext());
+    const gpu = device.gpu;
+    setAssetBudget(/intel|uhd|iris|apple|adreno|mali|powervr|swiftshader/i.test(gpu) || device.touch ? 220 * 1024 * 1024 : 420 * 1024 * 1024);
+    // Automatic graphics start where this device can cope, rather than high everywhere.
+    if (useSettings.getState().graphics === "auto") useQuality.getState().set(startingQuality(device), true);
   }, [gl]);
 
   const fps = useRef({ frames: 0, time: 0, low: 0, high: 0 });

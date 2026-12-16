@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { assetEntry, CATALOG, lodFor, type AssetEntry } from "../assets/catalog";
+import { assetEntry, CATALOG, type AssetEntry } from "../assets/catalog";
 import { REALISTIC } from "../assets/crowd";
-import { bestLoaded, onAssetLoaded, release, retain } from "../assets/loader";
+import { bestLoaded, onAssetLoaded } from "../assets/loader";
+import { useAssetLod, useAssetScene } from "../assets/useAsset";
 import { VEHICLES, type VehicleId } from "../sim/vehicle";
 import { SEATED_HIP } from "./human";
 
@@ -45,31 +45,6 @@ export function trafficModel(kind: "car" | "truck" | "police", n: number): CarEn
   const pool = kind === "car" ? TRAFFIC_MODELS.filter((e) => !e.tags.includes("pickup")) : tagged(kind === "truck" ? "pickup" : "police");
   const list = pool.length ? pool : TRAFFIC_MODELS;
   return list.length ? list[n % list.length] : undefined;
-}
-
-/**
- * The best loaded LOD of `id` (the wanted one once it's in): state, set when a
- * download finishes, so a re-render picks it up.
- */
-function useModel(id: string | undefined, lod: number, priority: number) {
-  const [got, setGot] = useState<{ id: string; scene: THREE.Object3D; lod: number } | null>(null);
-  useEffect(() => {
-    const entry = id ? assetEntry(id) : undefined;
-    if (!id || !entry) return;
-    const check = () => {
-      const b = bestLoaded(entry, lod, priority);
-      if (b) setGot((g) => (g && g.id === id && g.scene === b.gltf.scene ? g : { id, scene: b.gltf.scene, lod: b.lod }));
-    };
-    check();
-    return onAssetLoaded(check);
-  }, [id, lod, priority]);
-  const mine = got && got.id === id ? got : null;
-  useEffect(() => {
-    if (!mine) return;
-    retain(mine.id, mine.lod);
-    return () => release(mine.id, mine.lod);
-  }, [mine]);
-  return mine?.scene ?? null;
 }
 
 /**
@@ -119,14 +94,14 @@ function copyOf(scene: THREE.Object3D, color?: string) {
 
 /** A car's body. `priority`: download order (the player's own car comes first). */
 export function CarModelBody({ entry, color, lod = 0, priority = 5 }: { entry: CarEntry; color?: string; lod?: number; priority?: number }) {
-  const scene = useModel(entry.id, lod, priority);
+  const scene = useAssetScene(entry.id, lod, priority);
   const object = useMemo(() => (scene ? copyOf(scene, color) : null), [scene, color]);
   return object ? <primitive object={object} /> : null;
 }
 
 /** One of a car's wheels, centred on its hub; `side` −1 mirrors it for the car's left. */
 export function CarModelWheel({ entry, side, lod = 0, priority = 5 }: { entry: CarEntry; side: 1 | -1; lod?: number; priority?: number }) {
-  const scene = useModel(entry.wheel, lod, priority);
+  const scene = useAssetScene(entry.wheel, lod, priority);
   const object = useMemo(() => (scene ? scene.clone(true) : null), [scene]);
   return object ? <primitive object={object} scale={[1, 1, side]} /> : null;
 }
@@ -165,20 +140,8 @@ export function RealCar({ entry, color, lod = 0, priority = 5, wheels }: { entry
   );
 }
 
-const at = new THREE.Vector3();
 /** The LOD for a car at `ref`'s distance from the camera (starts at the far LOD; re-renders only on a change). */
-export function useCarLod(entry: CarEntry | undefined, ref: RefObject<THREE.Object3D | null>) {
-  const camera = useThree((st) => st.camera);
-  const [lod, setLod] = useState(() => (entry ? entry.lods.length - 1 : 0));
-  useFrame(() => {
-    const o = ref.current;
-    if (!entry || !o || !o.visible) return;
-    o.getWorldPosition(at);
-    const want = lodFor(entry, at.distanceTo(camera.position));
-    if (want !== lod) setLod(want);
-  });
-  return lod;
-}
+export const useCarLod: (entry: CarEntry | undefined, ref: RefObject<THREE.Object3D | null>) => number = useAssetLod;
 
 /** A parked car standing on y = 0, front toward +x (dealer displays, car parks). */
 export function StillCar({ entry, color }: { entry: CarEntry; color?: string }) {

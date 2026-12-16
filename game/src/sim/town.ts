@@ -2,13 +2,15 @@ import type { RigidBody, World } from "@dimforge/rapier3d-compat";
 import { groups, LAYER, type Rapier } from "./rapier";
 import { mayGo, signalAt } from "../world/signals";
 import { angleDelta, approach, damp, quatFromHeading } from "./math";
+import { newReaction, react, type Reaction, type Threat } from "./people";
 
 /**
  * Town life: cars driving loops through the streets and people walking the
  * sidewalks. Cars are kinematic bodies (you bump into them, they don't get
  * pushed around), keep to the right lane, slow for corners, queue behind each
  * other and stop for you. Pedestrians stroll their block, pause when you're in
- * their way and hop aside from anything driving at them.
+ * their way, stumble and grumble when you walk into them, and dive aside from
+ * anything driving at them (sim/people.ts).
  */
 
 type P = [number, number];
@@ -108,8 +110,8 @@ export interface Walker {
   x: number;
   z: number;
   heading: number;
-  /** Sideways step (m) when dodging traffic. */
-  aside: number;
+  /** Bumped into, or diving out of the way: where that has put them and how (sim/people.ts). */
+  react: Reaction;
   moving: number;
   outfit: number;
 }
@@ -123,7 +125,12 @@ export interface Obstacle {
   radius: number;
   /** Speed, so pedestrians dodge fast things. */
   speed: number;
+  /** How it reaches a pedestrian (heading, size, on foot or not), for bumps and dodges. */
+  threat?: Threat;
 }
+
+/** How far a bump can push a walker off their line along the sidewalk (m). */
+const WALKER_PUSH = 1.5;
 
 export class Town {
   readonly cars: TrafficCar[] = [];
@@ -163,7 +170,7 @@ export class Town {
       for (let k = 0; k < opts.walkersPerLoop; k++) {
         const s = (path.length / opts.walkersPerLoop) * (k + 0.37 * li);
         const p = path.at(s);
-        this.walkers.push({ id: id++, path, s, dir: (k + li) % 2 ? 1 : -1, speed: 1.1 + ((id * 7) % 5) * 0.08, x: p.x, z: p.z, heading: p.heading, aside: 0, moving: 1, outfit: id % 9 });
+        this.walkers.push({ id: id++, path, s, dir: (k + li) % 2 ? 1 : -1, speed: 1.1 + ((id * 7) % 5) * 0.08, x: p.x, z: p.z, heading: p.heading, react: newReaction(), moving: 1, outfit: id % 9 });
       }
     });
   }
@@ -290,29 +297,29 @@ export class Town {
       c.body.setNextKinematicRotation(quatFromHeading(c.heading));
     }
     // Pedestrians
+    const threats = obstacles.flatMap((o) => (o.threat ? [o.threat] : []));
     for (const w of this.walkers) {
       const fx = Math.cos(w.heading);
       const fz = Math.sin(w.heading);
       let blocked = false;
-      let dodge = 0;
+      // Wait for you (or anything slow) standing in the way, rather than walk into you.
       for (const o of obstacles) {
         const dx = o.x - w.x;
         const dz = o.z - w.z;
-        const d = Math.hypot(dx, dz);
-        if (o.speed > 3 && d < 7) dodge = 1;
-        else if (d < 1.4 + o.radius * 0.3 && dx * fx + dz * fz > 0) blocked = true;
+        if (o.speed <= 3 && Math.hypot(dx, dz) < 1.4 + o.radius * 0.3 && dx * fx + dz * fz > 0) blocked = true;
       }
-      w.aside = approach(w.aside, dodge ? 2.2 : 0, (dodge ? 8 : 1.5) * dt);
-      w.moving = approach(w.moving, blocked || dodge ? 0 : 1, 4 * dt);
+      const r = w.react;
+      const caught = r.phase !== "none" && r.phase !== "return";
+      w.moving = approach(w.moving, blocked || caught ? 0 : 1, (caught ? 12 : 4) * dt);
       w.s += w.dir * w.speed * w.moving * dt;
       const p = w.path.at(w.s);
-      const h = w.dir > 0 ? p.heading : p.heading + Math.PI;
-      // Step to the inside of the block (left of a clockwise loop).
-      const sx = Math.sin(p.heading) * w.aside;
-      const sz = -Math.cos(p.heading) * w.aside;
-      w.x = p.x + sx;
-      w.z = p.z + sz;
-      w.heading += angleDelta(w.heading, h) * damp(5, dt);
+      react(r, p.x, this.y, p.z, threats, dt, WALKER_PUSH);
+      w.x = p.x + r.dx;
+      w.z = p.z + r.dz;
+      // Facing whoever it was while they stumble, dive and grumble; then on along the sidewalk.
+      const along = w.dir > 0 ? p.heading : p.heading + Math.PI;
+      const h = r.phase === "none" || r.phase === "return" || r.face === null ? along : r.face;
+      w.heading += angleDelta(w.heading, h) * damp(r.phase === "none" || r.phase === "return" ? 5 : 12, dt);
     }
   }
 }

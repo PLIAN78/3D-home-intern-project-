@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { audioBuses, masterGain, musicGain } from "../core/audio";
 import { AUDIO, audioUrl, type Track } from "./catalog";
+import { captionText } from "../core/captions";
 
 /**
  * The calm soundtrack: the tracks in a shuffled order (all of them before any
@@ -118,6 +119,7 @@ class MusicPlayer {
     this.fadingOut = false;
     el.src = audioUrl(track.file);
     useMusic.setState({ track });
+    captionText(`Music: ${track.title}`);
     this.fadeTo(0, 0.01);
     this.start(el);
   }

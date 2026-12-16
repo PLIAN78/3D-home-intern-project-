@@ -52,10 +52,22 @@ export const JETPACK = {
 
 /** Swimming: water deeper than this over your feet (m) floats you; speeds in m/s. */
 export const SWIM_DEPTH = 0.9;
+/** ...and you stand up again once it's shallower than this (the gap stops the two flickering at the edge). */
+export const SWIM_OUT = 0.7;
 export const SWIM = { speed: 2.4, fast: 3.8, accel: 6, turnRate: 5 };
+/** Wading: walking and running slow down as the water gets deeper, to this share of full pace at swimming depth. */
+export const WADE_PACE = 0.55;
+
+/** Your pace on foot in water this deep over your feet (m): 1 on dry land, WADE_PACE at swimming depth. */
+export function wadePace(depth: number) {
+  const k = clamp(depth / SWIM_DEPTH, 0, 1);
+  return 1 - (1 - WADE_PACE) * k * (2 - k);
+}
 
 /** Centre of the capsule above the feet. */
 const CENTRE = FOOT.halfHeight + FOOT.radius;
+/** A contact whose normal points up more than this is ground you can walk on (the 50° climb limit). */
+const WALKABLE_NY = Math.cos((50 * Math.PI) / 180);
 
 /**
  * The player on foot: a kinematic capsule moved by Rapier's character controller
@@ -83,6 +95,8 @@ export class CharacterController {
   thrusting = false;
   /** In deep water (set by the simulation each step): slower, no jumping, the swim stroke. */
   swimming = false;
+  /** How deep the water is over your feet (m), set by the simulation each step; 0 on dry land. */
+  waterDepth = 0;
   /** Body lean for rendering (radians): forward pitch and sideways roll while flying or running. */
   pitch = 0;
   roll = 0;
@@ -166,7 +180,7 @@ export class CharacterController {
       this.vel.x = nx;
       this.vel.z = nz;
     } else {
-      const top = this.swimming ? (intent.sprint ? SWIM.fast : SWIM.speed) : (intent.sprint ? FOOT.run : FOOT.walk) * this.runBoost;
+      const top = this.swimming ? (intent.sprint ? SWIM.fast : SWIM.speed) : (intent.sprint ? FOOT.run : FOOT.walk) * this.runBoost * wadePace(this.waterDepth);
       const accel = (this.swimming ? SWIM.accel : this.grounded ? FOOT.groundAccel : FOOT.airAccel) * dt;
       const tx = dirX * top * mag;
       const tz = dirZ * top * mag;
@@ -224,9 +238,16 @@ export class CharacterController {
       const c = this.kcc.computedCollision(i);
       if (c?.collider) this.hits.push({ collider: c.collider, speed: Math.hypot(this.vel.x, this.vel.y, this.vel.z) });
     }
-    // Blocked: lose the velocity that went into the wall (or ceiling, or floor).
-    if (Math.abs(moved.x - desired.x) > 1e-4) this.vel.x = moved.x / dt;
-    if (Math.abs(moved.z - desired.z) > 1e-4) this.vel.z = moved.z / dt;
+    // Blocked: lose the velocity that went into the wall (or ceiling, or floor). A swimmer only
+    // touching the lake bed keeps theirs: the bed turns a little of every stroke upward, and the
+    // gentle swim stroke can't win that back, so it would drain their pace to a crawl at the shore.
+    let wall = !this.swimming;
+    for (let i = 0; i < this.kcc.numComputedCollisions() && !wall; i++) {
+      const n = this.kcc.computedCollision(i)?.normal1;
+      if (!n || n.y < WALKABLE_NY) wall = true;
+    }
+    if (wall && Math.abs(moved.x - desired.x) > 1e-4) this.vel.x = moved.x / dt;
+    if (wall && Math.abs(moved.z - desired.z) > 1e-4) this.vel.z = moved.z / dt;
     if (this.vel.y > 0 && moved.y < desired.y - 1e-4) this.vel.y = 0;
     if (this.grounded && !wasGrounded) {
       if (fallSpeed > JETPACK.hardLanding) this.landedHard = fallSpeed;

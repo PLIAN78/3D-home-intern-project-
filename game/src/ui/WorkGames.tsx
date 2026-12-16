@@ -5,6 +5,7 @@ import { money } from "../story/economy";
 import { useGame, type Job } from "../story/store";
 import { CRANE_PAY, ELIAS_REWARD, FISH_PAY, INGREDIENTS, KITCHEN_NAMES, makeOrder, mathRound, PAY, RANKS, rng, SCHEDULE, schedulePay, triviaRound, type Kitchen, type Question } from "../story/work";
 import { CheckIcon, CloseIcon } from "./icons";
+import { isKey } from "../core/settings";
 
 /**
  * The jobs: estimating math and the trivia lunch-and-learn (one quiz engine),
@@ -48,7 +49,7 @@ function Summary({ title, lines, pay, why }: { title: string; lines: string[]; p
   useEffect(() => {
     sfx(pay > 0 ? "fanfare" : "bad");
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Enter" || e.code === "Space" || e.code === "KeyE") {
+      if (e.code === "Enter" || e.code === "Space" || isKey("use", e.code)) {
         e.preventDefault();
         finishJob(pay, why, pay > 0);
       }

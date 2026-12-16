@@ -10,6 +10,8 @@ import { Human, OUTFITS, type Outfit } from "../models/human";
 import { mat } from "../render/materials";
 import { angleDelta } from "../sim/math";
 import { PEN, TOWER } from "../world/map";
+import { FloatingSign } from "../world/Greeters";
+import { Bumpable } from "../world/Bumpable";
 
 /** An NPC that turns to face you and waves when you come close. */
 function Npc({ id, people }: { id: NpcId; people: { outfit: Outfit; offset: [number, number] }[] }) {
@@ -32,7 +34,9 @@ function Npc({ id, people }: { id: NpcId; people: { outfit: Outfit; offset: [num
       <group ref={ref} rotation={[0, -spot.facing, 0]}>
         {people.map((p, i) => (
           <group key={i} position={[p.offset[0], 0, p.offset[1]]}>
-            <Human outfit={p.outfit} pose={i === 0 && id !== "gail" ? () => (near.current ? "wave" : "auto") : "auto"} />
+            <Bumpable maxPush={1.2}>
+              <Human outfit={p.outfit} pose={i === 0 && id !== "gail" ? () => (near.current ? "wave" : "auto") : "auto"} />
+            </Bumpable>
           </group>
         ))}
       </group>
@@ -42,6 +46,8 @@ function Npc({ id, people }: { id: NpcId; people: { outfit: Outfit; offset: [num
 
 export function Npcs() {
   const heroRevealed = useGame((s) => s.heroRevealed);
+  const delivering = useGame((s) => !!s.delivery);
+  const goatsHome = useGame((s) => s.goatsHome.length);
   return (
     <group name="Npcs">
       <Npc id="maya" people={[{ outfit: OUTFITS.maya, offset: [0, 0] }]} />
@@ -54,6 +60,9 @@ export function Npcs() {
       />
       <Npc id="raj" people={[{ outfit: OUTFITS.raj, offset: [0, 0] }]} />
       <Npc id="gail" people={[{ outfit: OUTFITS.gail, offset: [0, 0] }]} />
+      {/* Side jobs on offer: Raj's deliveries (when you're not on one), Gail's goats (until they're all home). */}
+      <FloatingSign kind="job" at={[NPC_SPOTS.raj.position[0], 2.5, NPC_SPOTS.raj.position[1]]} show={!delivering} />
+      <FloatingSign kind="job" at={[NPC_SPOTS.gail.position[0], 2.5, NPC_SPOTS.gail.position[1]]} show={goatsHome < runtime.goats.length} />
       {heroRevealed && (
         <Npc
           id="nguyens"

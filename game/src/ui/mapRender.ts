@@ -1,4 +1,5 @@
 import { NORTH_BEACH,riverZ,riverWidth,ISLANDS,ISLAND_WALKS,NORTH_ROADS,RAIL_PATH,STATION_ACCESS,STATION_PATH_WIDTH,STATION_PLATFORM,PORTS,BRIDGES } from "../world/v6";
+import { useSettings } from "../core/settings";
 import { MEADOW_PAVING, MEADOW_STREET_NAMES, HERON_FIELDS_X, MEADOW_X, MEADOW_Z } from "../world/meadows";
 import { CAMPUS_BUILDINGS, CAMPUS_WALKWAYS, COLUMBIA_Z, CREEK_WIDTH, LAUREL_CREEK, PLAZA_POLYGON, PONDS, RING_POINTS } from "../world/campus";
 import { CITY_STREET_NAMES } from "../world/owawaCity";
@@ -8,7 +9,7 @@ import { isPaved } from "../world/paving";
 import { CAMP_HOST, CAMP_TRAIL, CAMPGROUND, CREEKS, CREEK_WIDTH as WILD_CREEK_WIDTH, MOUNTAIN } from "../world/wilds";
 
 /** Only four campus buildings are named on the map (all of them was too crowded): the ones you visit. */
-const CAMPUS_NAMED: Record<string, string> = { principal: "Needles Hall", cafeteria: "Student Centre", porter: "Library", engineering: "Engineering" };
+const CAMPUS_NAMED: Record<string, string> = { principal: "Northgate Hall", cafeteria: "Student Centre", porter: "Library", engineering: "Engineering" };
 const CAMPUS_LABELS = CAMPUS_BUILDINGS.filter((b) => CAMPUS_NAMED[b.id]).map((b) => ({ text: CAMPUS_NAMED[b.id], at: [b.at[0], b.at[1]] as V2 }));
 const RING_WEST = RING_POINTS.reduce((a, p) => (p[0] < a[0] ? p : a));
 const RING_SOUTH = RING_POINTS.reduce((a, p) => (p[1] > a[1] ? p : a));
@@ -63,6 +64,18 @@ export const PALETTE = {
   goat: "#ffffff",
   label: "#3c3a35",
 };
+
+const STANDARD_MARKERS = { you: PALETTE.you, objective: PALETTE.objective, side: PALETTE.side, pin: PALETTE.pin };
+/** Okabe–Ito orange, blue and reddish purple: distinct for every common kind of colour blindness. */
+const SAFE_MARKERS = { you: "#e69f00", objective: "#e69f00", side: "#0072b2", pin: "#cc79a7" };
+
+/** Switch the live map markers (you, the objective, side jobs, your pin) to colour-blind-safe colours, or back. */
+export function setSafeMarkerColours(on: boolean) {
+  Object.assign(PALETTE, on ? SAFE_MARKERS : STANDARD_MARKERS);
+}
+// Follow the setting (Settings → Accessibility).
+setSafeMarkerColours(useSettings.getState().safeColours);
+useSettings.subscribe((s) => setSafeMarkerColours(s.safeColours));
 
 const WATER_RGB = [164, 207, 232];
 /** The paved north shore on the map. */
@@ -237,6 +250,8 @@ function paintBase(stages: Record<string, string>) {
 
   // Buildings: homes, frames under construction, landmarks.
   for (const b of collisionBoxes(stages as never)) {
+    // Walk-in homes are walls and a ceiling to the physics: draw their floor, which is the footprint.
+    if (b.id === "home" && (b.y || b.h > 0.5)) continue;
     if (b.id === "parked" || b.id === "sign" || b.id === "rock" || b.id === "porch" || b.id === "office" || b.id === "river-bridge" || b.id === "bridge-rail" || b.id?.startsWith("station-") || b.id === "rail-post" || b.id === "mall-counter" || b.id === "mall-shelf") continue;
     ctx.fillStyle = b.kind === "frame" ? PALETTE.construction : b.kind === "landmark" || b.kind === "post" ? PALETTE.landmark : PALETTE.building;
     ctx.strokeStyle = PALETTE.buildingEdge;
@@ -547,6 +562,7 @@ const STREET_LABELS: { text: string; at: V2; vertical?: boolean }[] = [
   { text: CITY_STREETS.lyon.name, at: [CITY_STREETS.lyon.x, -620], vertical: true },
   { text: CITY_STREETS.elgin.name, at: [CITY_STREETS.elgin.x, -540], vertical: true },
   { text: CITY_STREETS.kent.name, at: [CITY_STREETS.kent.x, -700], vertical: true },
+  { text: CITY_STREETS.bank.name, at: [CITY_STREETS.bank.x, -800], vertical: true },
   // Owawa's avenues (west of Downtown)
   ...Object.entries(CITY_STREET_NAMES).map(([z, text]) => ({ text, at: [Number(z) === -920 ? -300 : -330, Number(z)] as V2 })),
   // University of Vataloo

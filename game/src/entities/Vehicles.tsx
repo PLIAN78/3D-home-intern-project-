@@ -239,7 +239,7 @@ function PlaneEntity({id}:{id:PlaneId}){
   const pose=sim.pose("plane:"+id,host.alpha);root.current.position.set(pose.x,pose.y,pose.z);root.current.quaternion.set(pose.q.x,pose.q.y,pose.q.z,pose.q.w);
   if(tilt.current)tilt.current.rotation.set(p.roll,0,p.pitch);
  });
- return <group ref={root} name={id}><group ref={tilt}><LightPlaneModel color={PLANE_SPOTS[id].color} speed={()=>host.sim?.planes[id].speed??0}/></group></group>;
+ return <group ref={root} name={id}><group ref={tilt}><LightPlaneModel color={PLANE_SPOTS[id].color} paint={PLANE_SPOTS[id].paint} speed={()=>host.sim?.planes[id].speed??0}/></group></group>;
 }
 
 /** Saddle height for the rider on each animal. */
@@ -328,7 +328,7 @@ function ParkedHeliEntity({ id }: { id: string }) {
   return (
     <group ref={root} name={"heli " + id}>
       <group ref={tilt}>
-        <HeliModel rotor={rotor} color="#c2463a" label="OWAWA AIR" />
+        <HeliModel rotor={rotor} color="#c2463a" label="OWAWA AIR" paint="owawa" />
         <group ref={pilot} position={[0.55, 0.62, -0.32]} visible={false}>
           <Human outfit={outfit} pose="drive" seat="heli" />
         </group>

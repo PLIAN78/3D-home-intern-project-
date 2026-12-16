@@ -19,8 +19,10 @@ import type { Motion, Outfit, Pose } from "./human";
  * (`fallback`) until the model has loaded.
  */
 interface Tint {
-  uniforms: { uTint: { value: THREE.Color[] }; uBase: { value: number[] }; uOn: { value: number[] }; uHide: { value: number[] } };
+  uniforms: { uTint: { value: THREE.Color[] }; uBase: { value: number[] }; uOn: { value: number[] }; uHide: { value: number[] }; uWaist: { value: number }; uPants: { value: number }; uShirt: { value: number } };
   outfit: Outfit | null;
+  /** The face's "Skin details" layer (the stubble), tinted to the hair colour. */
+  stubble: THREE.MeshStandardMaterial[];
 }
 interface Inst {
   key: string;
@@ -49,7 +51,7 @@ function acquire(id: string, lod: number, g: GLTF, library: GLTF): Inst {
   });
   const hips = root.getObjectByName("Hips") ?? null;
   const lib = assetEntry(LIB)!, me = assetEntry(id)!;
-  return { key, root, tint: me.regions ? makeTintable(root) : null, mixer: new THREE.AnimationMixer(root), clips: clipsFor(library.animations, lib.rig?.hipsY ?? 1, me.rig?.hipsY ?? 1), actions: new Map(), hips, hipsRest: hips?.quaternion.clone() ?? new THREE.Quaternion(), current: null };
+  return { key, root, tint: me.regions ? makeTintable(root, me.regions) : null, mixer: new THREE.AnimationMixer(root), clips: clipsFor(library.animations, lib.rig?.hipsY ?? 1, me.rig?.hipsY ?? 1), actions: new Map(), hips, hipsRest: hips?.quaternion.clone() ?? new THREE.Quaternion(), current: null };
 }
 
 /**
@@ -57,23 +59,51 @@ function acquire(id: string, lod: number, g: GLTF, library: GLTF): Inst {
  * (skin, shirt, trousers, shoes, hair, hat, vest) is recoloured in the shader
  * to the picked colour, keeping the texture's shading (luminance), so fabric
  * folds and seams stay. The vest and its tape vanish when it's off.
+ *
+ * The base model's work clothes are one coverall (its "trousers" run up to the
+ * shoulders, over the shirt), so above the belt they take the shirt's colour:
+ * a top and trousers, like the creator offers.
  */
 const REGIONS = ["skin", "shirt", "pants", "shoes", "hair", "hat", "vest", "tape"] as const;
-function makeTintable(root: THREE.Object3D): Tint {
-  const uniforms = { uTint: { value: Array.from({ length: 9 }, () => new THREE.Color(1, 1, 1)) }, uBase: { value: new Array(9).fill(1) }, uOn: { value: new Array(9).fill(0) }, uHide: { value: new Array(9).fill(0) } };
+/** The belt, as a fraction of the coverall's height from its cuffs to its shoulders (in the bind pose). */
+const BELT = 0.675;
+function makeTintable(root: THREE.Object3D, regions: NonNullable<ReturnType<typeof assetEntry>>["regions"]): Tint {
+  const pantsId = regions?.pants?.id ?? -1, shirtId = regions?.shirt?.id ?? -1;
+  // Where the belt is, in the meshes' own (bind pose) heights.
+  let lo = Infinity, hi = -Infinity;
+  root.traverse((o) => {
+    const g = (o as THREE.Mesh).geometry, r = g?.getAttribute("_region"), p = g?.getAttribute("position");
+    if (!r || !p) return;
+    for (let i = 0; i < r.count; i++)
+      if (Math.round(r.getX(i)) === pantsId) {
+        lo = Math.min(lo, p.getY(i));
+        hi = Math.max(hi, p.getY(i));
+      }
+  });
+  const waist = pantsId >= 0 && shirtId >= 0 && hi > lo ? lo + (hi - lo) * BELT : -1e9;
+  const uniforms = { uTint: { value: Array.from({ length: 9 }, () => new THREE.Color(1, 1, 1)) }, uBase: { value: new Array(9).fill(1) }, uOn: { value: new Array(9).fill(0) }, uHide: { value: new Array(9).fill(0) }, uWaist: { value: waist }, uPants: { value: pantsId }, uShirt: { value: shirtId } };
+  const stubble: THREE.MeshStandardMaterial[] = [];
   root.traverse((o) => {
     const m = o as THREE.SkinnedMesh;
+    if (m.isMesh && (m.material as THREE.Material).name === "Skin details") {
+      // Its stubble is drawn light grey (to be tinted): give each copy its own material.
+      const mat = (m.material as THREE.MeshStandardMaterial).clone();
+      m.material = mat;
+      stubble.push(mat);
+      return;
+    }
     if (!m.isMesh || !m.geometry.getAttribute("_region")) return;
     const mat = (m.material as THREE.MeshStandardMaterial).clone();
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
-      sh.vertexShader = "attribute float _region;\nvarying float vRegion;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvRegion = _region;");
+      sh.vertexShader = "attribute float _region;\nvarying float vRegion;\nvarying float vBindY;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvRegion = _region;\nvBindY = position.y;");
       sh.fragmentShader =
-        "varying float vRegion;\nuniform vec3 uTint[9];\nuniform float uBase[9];\nuniform float uOn[9];\nuniform float uHide[9];\n" +
+        "varying float vRegion;\nvarying float vBindY;\nuniform vec3 uTint[9];\nuniform float uBase[9];\nuniform float uOn[9];\nuniform float uHide[9];\nuniform float uWaist;\nuniform float uPants;\nuniform float uShirt;\n" +
         sh.fragmentShader.replace(
           "#include <map_fragment>",
           `#include <map_fragment>
           int region = int(vRegion + 0.5);
+          if (region == int(uPants + 0.5) && vBindY > uWaist) region = int(uShirt + 0.5);
           if (uHide[region] > 0.5) discard;
           float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
           diffuseColor.rgb = mix(diffuseColor.rgb, uTint[region] * min(lum / max(uBase[region], 0.02), 2.2), uOn[region]);`,
@@ -82,13 +112,20 @@ function makeTintable(root: THREE.Object3D): Tint {
     mat.customProgramCacheKey = () => "caivan-tint";
     m.material = mat;
   });
-  return { uniforms, outfit: null };
+  return { uniforms, outfit: null, stubble };
 }
+
+/** The stubble's own grey (sRGB #d0d0d0) in linear light: the hair colour is divided by it. */
+const STUBBLE_BASE = 0.63;
 
 const lin = new THREE.Color();
 function applyTint(t: Tint, entry: NonNullable<ReturnType<typeof assetEntry>>, o: Outfit) {
   if (t.outfit === o) return;
   t.outfit = o;
+  for (const m of t.stubble) {
+    if (o.hair) m.color.set(o.hair).multiplyScalar(1 / STUBBLE_BASE);
+    else m.color.setRGB(1, 1, 1);
+  }
   const want: Record<string, string | undefined> = { skin: o.skin, shirt: o.shirt, pants: o.pants, shoes: o.shoes, hair: o.hair, hat: o.hat?.color, vest: o.vest };
   for (const r of REGIONS) {
     const info = entry.regions?.[r];
@@ -127,6 +164,7 @@ const nextStagger = () => (stagger = (stagger + 3) % 8);
 
 const SEAT: Partial<Record<ClipKey, number>> = { sit: 0.5, drive: 0.5, horse: 0.95, moto: 0.62, boat: 0.5, heli: 0.5 };
 const v = new THREE.Vector3();
+const pinTo = new THREE.Vector3();
 
 export function PersonModel({ outfit, motion, pose = "auto", fallback, seat }: { outfit: Outfit; motion?: Motion; pose?: Pose | (() => Pose); fallback: ReactNode; seat?: ClipKey }) {
   const id = isPlayerOutfit(outfit) && assetEntry(playerId(outfit)) ? playerId(outfit) : characterFor(outfit);
@@ -141,6 +179,9 @@ export function PersonModel({ outfit, motion, pose = "auto", fallback, seat }: {
   const want = useRef(1);
   const hidden = useRef(false);
   const acc = useRef(0);
+  /** Where the hips are pinned (seats, swimming), and how long ago the body left the water (s). */
+  const pin = useRef(new THREE.Vector3());
+  const wetFor = useRef(0);
 
   // Start the light LOD and the clips straight away; the detailed one loads when the camera comes near.
   useEffect(() => {
@@ -214,6 +255,7 @@ export function PersonModel({ outfit, motion, pose = "auto", fallback, seat }: {
     else if (p === "ride") key = seat ?? "horse";
     else if (p === "fly") key = "air";
     else if (p === "wave") key = "wave";
+    else if (p === "talk") key = "talk";
     else if (p === "swim") {
       // The parent lays the body flat for swimming, so even floating still is a slow, easy crawl.
       key = "swim";
@@ -227,9 +269,11 @@ export function PersonModel({ outfit, motion, pose = "auto", fallback, seat }: {
       key = "run";
       scale = THREE.MathUtils.clamp(speed / (CLIP_SPEED.run * ratio), 0.7, 2);
     }
-    play(cur.i, key, 0.22);
+    // Into or out of the water the body also turns between flat and upright (Player.tsx): blend slower.
+    play(cur.i, key, cur.i.current === "swim" || key === "swim" ? 0.5 : 0.22);
     const a = cur.i.actions.get(key);
-    if (a) a.timeScale = scale;
+    // Stepping backwards (stumbling back from a bump): the gait runs in reverse.
+    if (a) a.timeScale = (key === "walk" || key === "run") && motion?.backward?.() ? -scale : scale;
 
     // Far people share a small budget of animation updates per frame, and update every other frame.
     const dt = Math.min(rawDt, 0.1);
@@ -237,21 +281,29 @@ export function PersonModel({ outfit, motion, pose = "auto", fallback, seat }: {
     const far = cur.lod > 0;
     if (far && (crowd.animated >= tune.crowd || tick.current % 2)) return;
     crowd.animated++;
-    cur.i.mixer.update(acc.current);
+    const spent = acc.current;
+    cur.i.mixer.update(spent);
     acc.current = 0;
 
     // Seated poses: put the hips where the seat is (like the jointed figure); swimming and flying: the
     // body is laid flat / leaned by the parent, so keep the hips upright here.
     const seatY = SEAT[key];
     const hips = cur.i.hips;
-    if (hips && (key === "swim" || key === "tread")) hips.quaternion.copy(cur.i.hipsRest);
+    const wet = key === "swim" || key === "tread";
+    if (hips && wet) hips.quaternion.copy(cur.i.hipsRest);
     t.position.set(0, 0, 0);
-    if (hips && (seatY !== undefined || key === "swim" || key === "tread")) {
+    pinTo.set(0, 0, 0);
+    if (hips && (seatY !== undefined || wet)) {
       t.updateMatrixWorld(true);
       hips.getWorldPosition(v);
       o.worldToLocal(v);
-      t.position.set(-v.x, (seatY ?? 0.95) - v.y, -v.z);
+      pinTo.set(-v.x, (seatY ?? 0.95) - v.y, -v.z);
     }
+    // Into and out of the water the hips glide to their new place instead of jumping; seats still snap.
+    wetFor.current = wet ? 0.6 : Math.max(0, wetFor.current - spent);
+    if (wetFor.current > 0) pin.current.lerp(pinTo, 1 - Math.exp(-10 * spent));
+    else pin.current.copy(pinTo);
+    t.position.copy(pin.current);
   });
 
   return (

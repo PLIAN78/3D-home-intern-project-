@@ -44,8 +44,8 @@ export interface AssetEntry {
   dimensions: [number, number, number] | null;
   collision: AssetCollision;
   lods: AssetLod[];
-  /** Named material variants (e.g. paint colours). */
-  variants: { name: string; color?: string; material?: string }[];
+  /** Named material variants (e.g. paint colours; texture: a whole colour texture to swap in, under the base URL). */
+  variants: { name: string; color?: string; material?: string; texture?: string }[];
   animations: { name: string; seconds: number }[] | null;
   /** Skeleton facts used to share animations: the hips' rest height above the feet. */
   rig: { hipsY: number } | null;

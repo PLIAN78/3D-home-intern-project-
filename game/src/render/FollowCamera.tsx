@@ -1,6 +1,14 @@
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { cameraKeys, mouse } from "../core/input";
+import { useSettings } from "../core/settings";
+import { useDesigner } from "../houses/designer";
+import { lotById } from "../world/map";
+import { lotToWorld } from "@/lib/viewer/placement";
+
+/** Seconds the home designer's camera has been drifting, and whether it has shifted the view. */
+let showcase = 0;
+let offsetOn = false;
 import { runtime } from "../core/runtime";
 import { host } from "../core/simHost";
 import { angleDelta } from "../sim/math";
@@ -49,8 +57,9 @@ export function FollowCamera() {
     const kind = c.kind === "vehicle" || c.kind === "animal" ? c.id : c.kind === "heli" ? "heli" : c.kind==="plane"?"plane":c.kind==="boat"?"boat":sim.player.jetpack ? "jetpack" : "foot";
     const rig = RIG[kind];
 
-    runtime.cameraYaw += mouse.dx * 0.005 + keys.yaw * 2.2 * dt;
-    runtime.cameraPitch = THREE.MathUtils.clamp(runtime.cameraPitch + mouse.dy * 0.004 + keys.pitch * 1.2 * dt, -0.15, 1.3);
+    const { lookSpeed, invertY, reducedMotion } = useSettings.getState();
+    runtime.cameraYaw += mouse.dx * 0.005 * lookSpeed + keys.yaw * 2.2 * dt;
+    runtime.cameraPitch = THREE.MathUtils.clamp(runtime.cameraPitch + mouse.dy * 0.004 * lookSpeed * (invertY ? -1 : 1) + keys.pitch * 1.2 * dt, -0.15, 1.3);
     runtime.cameraDistance = THREE.MathUtils.clamp(runtime.cameraDistance * (1 + mouse.wheel * 0.1), 0.5, 2.6);
 
     // Interpolated pose of whatever we follow.
@@ -84,7 +93,8 @@ export function FollowCamera() {
     camera.position.lerp(desired, transferred||want < len ? 1 : follow);
     if(transferred)smoothLook.copy(target);
 
-    // Shake from impacts.
+    // Shake from impacts (none with reduced motion).
+    if (reducedMotion) runtime.shake = 0;
     if (runtime.shake > 0.001) {
       const k = runtime.shake * 0.35;
       camera.position.x += (Math.random() - 0.5) * k;
@@ -95,6 +105,40 @@ export function FollowCamera() {
     lookAt.set(target.x + Math.cos(f.heading) * speedK * 2.5, target.y, target.z + Math.sin(f.heading) * speedK * 2.5);
     smoothLook.lerp(lookAt, smoothLook.lengthSq() === 0 ? 1 : 1 - Math.exp(-dt * 14));
     camera.lookAt(smoothLook);
+
+    // The home designer: look at the house being designed from across the street, drifting slowly.
+    const designing = useDesigner.getState();
+    if (designing.open && designing.lot) {
+      const lot = lotById(designing.lot);
+      showcase += dt;
+      const z = lot.depth / 2 - lot.frontSetback - 6.5;
+      const eye = lotToWorld(lot, [Math.sin(showcase * 0.12) * 7, 8.5, lot.depth / 2 + 15]);
+      const at = lotToWorld(lot, [0, 3, z]);
+      camera.position.set(eye[0], eye[1], eye[2]);
+      camera.lookAt(at[0], at[1], at[2]);
+      // Centre the picture in the space left of the panel (as the character creator does).
+      const { width: w, height: h } = state.size;
+      if (w > 760) {
+        camera.setViewOffset(w, h, Math.min(420 * useSettings.getState().textSize, w) / 2, 0, w, h);
+        offsetOn = true;
+      }
+    } else {
+      showcase = 0;
+      if (offsetOn) {
+        camera.clearViewOffset();
+        offsetOn = false;
+      }
+    }
+
+    // Development only: looking straight down (runtime.aerial), north up the screen.
+    const air = runtime.aerial;
+    if (air) {
+      if (air.look) camera.up.set(0, 1, 0);
+      else camera.up.set(0, 0, -1);
+      camera.position.set(air.x, air.h, air.z);
+      if (air.look) camera.lookAt(air.look[0], air.look[1], air.look[2]);
+      else camera.lookAt(air.x, 0, air.z);
+    } else if (camera.up.y !== 1) camera.up.set(0, 1, 0);
 
     const fov = rig.fov + speedK * 12;
     if (Math.abs(camera.fov - fov) > 0.05) {

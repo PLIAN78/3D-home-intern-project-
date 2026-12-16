@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useDesigner } from "../houses/designer";
 import { releaseAll } from "../core/input";
 import { host } from "../core/simHost";
 import { runtime } from "../core/runtime";
@@ -9,6 +10,7 @@ import { BANK, creditLeft } from "../story/bank";
 import { canBuy, DEALER_ORDER, GEAR, money } from "../story/economy";
 import { PLACES, type PlaceId } from "../story/places";
 import { useGame, type PanelId } from "../story/store";
+import { HAIR, HATS, PANTS, SHIRTS, SHOES, SKIN } from "../story/looks";
 import { earnedRank, LAND_STAGES, MEALS, PARCEL_PRICES, RANKS, RENT, RENT_SECONDS, RESUMES, type Kitchen } from "../story/work";
 import { lotById, PARCELS, STREETS } from "../world/map";
 import { CheckIcon, CloseIcon, GearIcon } from "./icons";
@@ -241,18 +243,6 @@ function Bank() {
 
 // ── Northline Outfitters ────────────────────────────────────────────────
 
-const SKIN = ["#f3d2b8", "#e8b796", "#d9a77f", "#c68863", "#a8714d", "#8d5a3b", "#6e4630", "#4f3222"];
-const HAIR = ["#121010", "#2b1d14", "#5a3a22", "#8a5a2b", "#c9a15a", "#b9b2a6", "#8c2f2a"];
-const SHIRTS = ["#2f4f75", "#e9e4da", "#7a2e2e", "#56705a", "#2b2f36", "#b88a3a", "#5d4a7a", "#3c6e6e"];
-const PANTS = ["#3a3f4a", "#1f3a5f", "#2c2f36", "#6b5a46", "#8c8578", "#3d4a3a"];
-const SHOES = ["#4a3424", "#1f1f22", "#f2f2f2", "#7a4a2a"];
-const HATS: { label: string; hat: Outfit["hat"] }[] = [
-  { label: "None", hat: undefined },
-  { label: "Hard hat", hat: { kind: "hardhat", color: "#f5c400" } },
-  { label: "White hard hat", hat: { kind: "hardhat", color: "#ffffff" } },
-  { label: "Cap", hat: { kind: "cap", color: "#1f3a5f" } },
-  { label: "Straw hat", hat: { kind: "straw", color: "#d8b25a" } },
-];
 const PRICES = { shirt: 40, pants: 40, shoes: 30, hair: 25, hat: 30 };
 
 function costOf(a: Outfit, b: Outfit) {
@@ -576,7 +566,10 @@ function CityHall() {
                 <button
                   onClick={() => {
                     g().setPanel(null);
-                    g().openDialog("clerk_permit", false, () => g().filePermit(now()));
+                    g().openDialog("clerk_permit", false, () => {
+                      g().filePermit(now());
+                      useDesigner.getState().openFor("own");
+                    });
                   }}
                 >
                   Apply for permit

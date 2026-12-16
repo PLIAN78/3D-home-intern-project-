@@ -1,3 +1,4 @@
+import { DEFAULT_NAME, useProfile } from "../story/save";
 import { useEffect, useMemo, useState } from "react";
 import { host } from "../core/simHost";
 import { runtime } from "../core/runtime";
@@ -7,7 +8,9 @@ import { currentStep, stepTarget } from "../story/missions";
 import { DEPOT } from "../story/sidequests";
 import { activeQuests } from "../story/quests";
 import { objective, useGame } from "../story/store";
-import { CloseIcon, GearIcon, LockIcon, MapIcon, MusicIcon, NextIcon, SpeakerIcon } from "./icons";
+import { CloseIcon, CogIcon, GearIcon, LockIcon, MapIcon, MusicIcon, NextIcon, SpeakerIcon } from "./icons";
+import { actionKey, keyLabel, useSettings } from "../core/settings";
+import { expireCaptions, useCaptions } from "../core/captions";
 import { useAudio } from "../core/audio";
 import { music, useMusic } from "../audio/music";
 import { trackAuthor } from "../audio/catalog";
@@ -197,21 +200,39 @@ function Volume() {
   return (
     <div className="volume panel">
       <div className="volume-row">
-        <button type="button" onClick={(e) => { toggleMute(); e.currentTarget.blur(); }} title={muted ? "Sound on (V)" : "Mute (V)"} aria-label={muted ? "Sound on" : "Mute"}>
+        <button type="button" onClick={(e) => { toggleMute(); e.currentTarget.blur(); }} title={muted ? `Sound on (${actionKey("mute")})` : `Mute (${actionKey("mute")})`} aria-label={muted ? "Sound on" : "Mute"}>
           <SpeakerIcon size={15} off={shown === 0} />
         </button>
         <input type="range" min={0} max={100} step={5} value={shown} aria-label="Volume" onChange={(e) => setVolume(Number(e.target.value) / 100)} onPointerUp={(e) => e.currentTarget.blur()} />
         <span className="volume-value">{shown}</span>
       </div>
       <div className="volume-row" title={nowPlaying}>
-        <button type="button" onClick={(e) => { toggleMusic(); e.currentTarget.blur(); }} title={musicOn ? "Music off (B)" : "Music on (B)"} aria-label={musicOn ? "Music off" : "Music on"}>
+        <button type="button" onClick={(e) => { toggleMusic(); e.currentTarget.blur(); }} title={musicOn ? `Music off (${actionKey("music")})` : `Music on (${actionKey("music")})`} aria-label={musicOn ? "Music off" : "Music on"}>
           <MusicIcon size={15} off={!musicOn} />
         </button>
         <input type="range" min={0} max={100} step={5} value={musicShown} aria-label="Music volume" onChange={(e) => setMusicVolume(Number(e.target.value) / 100)} onPointerUp={(e) => e.currentTarget.blur()} />
-        <button type="button" disabled={!musicOn} onClick={(e) => { music.next(); e.currentTarget.blur(); }} title="Next track (N)" aria-label="Next track">
+        <button type="button" disabled={!musicOn} onClick={(e) => { music.next(); e.currentTarget.blur(); }} title={`Next track (${actionKey("nextTrack")})`} aria-label="Next track">
           <NextIcon size={13} />
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Sound captions (settings), just above the prompt. */
+function Captions() {
+  const list = useCaptions((s) => s.list);
+  useEffect(() => {
+    if (!list.length) return;
+    const t = setInterval(() => expireCaptions(), 250);
+    return () => clearInterval(t);
+  }, [list.length]);
+  if (!list.length) return null;
+  return (
+    <div className="captions" role="status" aria-live="polite">
+      {list.map((c) => (
+        <div key={c.id} className="caption">[{c.text}]</div>
+      ))}
     </div>
   );
 }
@@ -229,10 +250,14 @@ export function Hud() {
   const deliveries = useGame((s) => s.deliveries);
   const car = useGame((s) => s.car);
   const unlimited = useGame((s) => s.unlimited);
+  const name = useProfile((s) => s.name) ?? DEFAULT_NAME;
   const delivery = useGame((s) => s.delivery);
   const obj = objective(progress);
   const step = currentStep(progress);
-  const [key, label] = prompt?.includes("|") ? (prompt.split("|") as [string, string]) : ["E", prompt ?? ""];
+  const keys = useSettings((s) => s.keys);
+  const [rawKey, label] = prompt?.includes("|") ? (prompt.split("|") as [string, string]) : ["E", prompt ?? ""];
+  // Prompts name the default keys; show the ones the player has chosen.
+  const key = rawKey === "E" ? keyLabel(keys.use) : rawKey === "F" ? keyLabel(keys.enter) : rawKey;
 
   return (
     <div className="hud">
@@ -266,7 +291,10 @@ export function Hud() {
       </div>
 
       <div className="top-right">
-        <div className="cash panel">{unlimited ? "$ ∞" : money(cash)}</div>
+        <div className="cash panel">
+          <span className="who">{name}</span>
+          {unlimited ? "$ ∞" : money(cash)}
+        </div>
         <Minimap />
         <div className="counters panel">
           <span>
@@ -283,7 +311,10 @@ export function Hud() {
           </span>
         </div>
         <div className="map-hint">
-          <MapIcon size={14} /> <kbd>M</kbd> Map
+          <MapIcon size={14} /> <kbd>{keyLabel(keys.map)}</kbd> Map
+          <button type="button" className="settings-open" onClick={(e) => { useSettings.getState().set({ open: true }); e.currentTarget.blur(); }} title="Settings (Esc)" aria-label="Settings">
+            <CogIcon size={15} />
+          </button>
         </div>
         <Volume />
       </div>
@@ -297,6 +328,7 @@ export function Hud() {
       </div>
 
       <div className="bottom">
+        <Captions />
         {prompt && (
           <div className="prompt">
             {key !== "i" && <kbd>{key}</kbd>}
@@ -333,10 +365,10 @@ export function Hud() {
           <div className="eyebrow">Controls</div>
           <dl>
             <dt>
-              <kbd>W</kbd>
-              <kbd>A</kbd>
-              <kbd>S</kbd>
-              <kbd>D</kbd>
+              <kbd>{keyLabel(keys.forward)}</kbd>
+              <kbd>{keyLabel(keys.left)}</kbd>
+              <kbd>{keyLabel(keys.back)}</kbd>
+              <kbd>{keyLabel(keys.right)}</kbd>
             </dt>
             <dd>Move, drive, fly</dd>
             <dt>
@@ -344,15 +376,15 @@ export function Hud() {
             </dt>
             <dd>Look around, scroll to zoom</dd>
             <dt>
-              <kbd>Space</kbd>
+              <kbd>{keyLabel(keys.jump)}</kbd>
             </dt>
             <dd>Jump, jetpack thrust, handbrake, climb</dd>
             <dt>
-              <kbd>Shift</kbd>
+              <kbd>{keyLabel(keys.sprint)}</kbd>
             </dt>
             <dd>Sprint, gallop, descend</dd>
             <dt>
-              <kbd>E</kbd> <kbd>F</kbd>
+              <kbd>{keyLabel(keys.use)}</kbd> <kbd>{keyLabel(keys.enter)}</kbd>
             </dt>
             <dd>Talk or use, get in or out</dd>
             <dt>
@@ -360,17 +392,21 @@ export function Hud() {
             </dt>
             <dd>Your gear (2 again switches car)</dd>
             <dt>
-              <kbd>M</kbd> <kbd>G</kbd> <kbd>H</kbd>
+              <kbd>{keyLabel(keys.map)}</kbd> <kbd>{keyLabel(keys.graphics)}</kbd> <kbd>{keyLabel(keys.help)}</kbd>
             </dt>
             <dd>Map, graphics, hide this</dd>
             <dt>
-              <kbd>V</kbd>
+              <kbd>{keyLabel(keys.mute)}</kbd>
             </dt>
             <dd>Sound on or off (volume under the map)</dd>
             <dt>
-              <kbd>B</kbd> <kbd>N</kbd>
+              <kbd>{keyLabel(keys.music)}</kbd> <kbd>{keyLabel(keys.nextTrack)}</kbd>
             </dt>
             <dd>Music on or off, next track</dd>
+            <dt>
+              <kbd>Esc</kbd>
+            </dt>
+            <dd>Settings: keys, text size, captions and more</dd>
           </dl>
         </div>
       )}

@@ -1,4 +1,7 @@
 import { useFrame } from "@react-three/fiber";
+
+/** The walk-in home the player is standing in (for the toast as they step in). */
+let lastInside: string | null = null;
 import { useV6, v6Offer } from "./v6Store";
 import { BLUEPRINTS, inPen } from "./collectibles";
 import { GEAR } from "./economy";
@@ -6,17 +9,20 @@ import { alreadySatisfied, currentStep, GEAR_GARAGE, NPC_SPOTS } from "./mission
 import { runtime } from "../core/runtime";
 import { useGame } from "./store";
 import { sfx } from "../core/sfx";
-import { endFrame, wasPressed } from "../core/input";
+import { actionPressed, endFrame } from "../core/input";
 import { host } from "../core/simHost";
 import { VEHICLES } from "../sim/vehicle";
 import type { Ride } from "../sim/simulation";
 import { canRide, isBusy } from "../entities/Player";
+import { greet, nearGreeter } from "./greeters";
 import { PLACE_IDS, PLACES } from "./places";
 import { MY_SEAT, STAFF, type StaffId } from "../world/office";
 import type { DialogId } from "./dialogs";
 import { DEPOT, DROP_RADIUS, PICKUPS, ROSA } from "./sidequests";
 import { CRANE_REACH, CRANES, CREW, ELIAS, MARCO, SAM_WAIT, TACKLE_REACH, tackleAt, TRAN } from "./quests";
-import { lotFront } from "../world/map";
+import { lotById, lotFront, MODEL_HOME_LOT_ID } from "../world/map";
+import { frontDoorSpot, insideHome, MODEL_HOME_DESIGN, planFacts } from "../houses/design";
+import { useDesigner, walkInHomes } from "../houses/designer";
 
 /** The stage set last handed to the physics (so house colliders follow your land's progress). */
 let appliedStages = -1;
@@ -62,20 +68,26 @@ export function Director() {
     const b = runtime.body;
     const busy = isBusy(g);
     if (host.sim) {
+      // A continued game: back to where you were standing.
+      const r = runtime.resume;
+      if (r) {
+        runtime.resume = null;
+        host.sim.teleport(r.x, r.z, 0, r.heading);
+      }
       g.tickBank(host.sim.time);
       g.tickLand(host.sim.time);
       if (g.stagesVersion !== appliedStages) {
         appliedStages = g.stagesVersion;
-        host.sim.setStages(g.stages);
+        host.sim.setStages(g.stages, walkInHomes(g));
       }
     }
     const v6 = useV6.getState();
-    if (v6.ride !== null && !v6.panel) { const v=v6Offer(); g.setPrompt(v?.text ?? null); if(wasPressed("KeyE"))v?.run(); endFrame();return; }
+    if (v6.ride !== null && !v6.panel) { const v=v6Offer(); g.setPrompt(v?.text ?? null); if(actionPressed("use"))v?.run(); endFrame();return; }
     if (busy) {
       endFrame();
       return;
     }
-    const e = wasPressed("KeyE");
+    const e = actionPressed("use");
     let prompt: string | null = null;
     let action: (() => void) | null = null;
     const offer = (text: string, fn: () => void) => {
@@ -104,7 +116,7 @@ export function Director() {
     }
 
     // Shops and side quests (any time)
-    if (dist2d(b.x, b.z, GEAR_GARAGE) < REACH + 1.5) offer("Open the Gear Garage", () => g.setShop(true));
+    if (dist2d(b.x, b.z, GEAR_GARAGE) < REACH + 1.5 || nearGreeter("garage", b.x, b.z)) offer(greet("garage", "Open the Gear Garage"), () => g.setShop(true));
     if (dist2d(b.x, b.z, NPC_SPOTS.gail.position) < REACH + 1) {
       const allHome = g.goatsHome.length === runtime.goats.length;
       offer(allHome ? "Say hi to Gail" : "Talk to Gail", () => {
@@ -123,12 +135,31 @@ export function Director() {
       }
     }
 
+    // Homes: the model home on Maple Run (walk in, or try a design on it), and your own lot.
+    if (b.control.kind === "foot") {
+      const model = lotById(MODEL_HOME_LOT_ID);
+      const door = frontDoorSpot(model, MODEL_HOME_DESIGN.garage);
+      if (dist2d(b.x, b.z, door.at) < REACH + 1.5 && !insideHome(model, MODEL_HOME_DESIGN.garage, b.x, b.z)) offer("Design a home like this", () => useDesigner.getState().openFor("model"));
+      const own = g.land.lot && g.land.step !== "none" && g.land.step !== "bought" && g.land.step !== "surveyed" ? lotById(g.land.lot) : null;
+      if (own && dist2d(b.x, b.z, lotFront(own.id, 2)) < REACH + 2) offer(g.home ? "Change your home's design" : "Design your home", () => useDesigner.getState().openFor("own"));
+      // Stepping inside a walk-in home: what it is.
+      const homes = walkInHomes(g);
+      const inside = Object.entries(homes).find(([id, side]) => insideHome(lotById(id), side, b.x, b.z))?.[0] ?? null;
+      if (inside !== lastInside) {
+        lastInside = inside;
+        if (inside) {
+          const f = planFacts();
+          g.toast(`${inside === MODEL_HOME_LOT_ID ? "Model home" : "Your home"}: Plan 36. ${f.beds} bedrooms, ${f.baths} baths, about ${f.sqft.toLocaleString("en-CA")} sq ft.`);
+        }
+      }
+    }
+
     // Shops and services: walk up to the door.
     const onFoot0 = b.control.kind === "foot";
     if (onFoot0)
       for (const id of PLACE_IDS) {
         const p = PLACES[id];
-        if (dist2d(b.x, b.z, p.door) < REACH + 0.8) offer(p.verb, () => g.setPanel(id));
+        if (dist2d(b.x, b.z, p.door) < REACH + 0.8 || nearGreeter(`place:${id}`, b.x, b.z)) offer(greet(`place:${id}`, p.verb), () => g.setPanel(id));
       }
 
     // The Caivan office: your desk, and the people who work there.

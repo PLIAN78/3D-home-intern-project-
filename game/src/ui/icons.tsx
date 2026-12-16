@@ -192,6 +192,16 @@ export function CrosshairIcon({ size = 16 }: { size?: number }) {
   );
 }
 
+export function CogIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5" />
+      <circle cx="12" cy="12" r="6.4" />
+    </Svg>
+  );
+}
+
 export function CloseIcon({ size = 16 }: { size?: number }) {
   return (
     <Svg size={size}>
@@ -246,3 +256,57 @@ export function CheckIcon({ size = 16 }: { size?: number }) {
   );
 }
 
+
+export function ShuffleIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.8 0 3-1.5 4-3.3M14 9.3c1-1.4 2.1-2.3 3.5-2.3H21" />
+      <path d="m18 4 3 3-3 3M18 14l3 3-3 3" />
+    </Svg>
+  );
+}
+
+export function UndoIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="M8 5 4 9l4 4" />
+      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+    </Svg>
+  );
+}
+
+const CHEVRON = { right: "m9 5 7 7-7 7", left: "m15 5-7 7 7 7", up: "m5 15 7-7 7 7", down: "m5 9 7 7 7-7" };
+
+export function ChevronIcon({ size = 16, dir = "right" }: { size?: number; dir?: keyof typeof CHEVRON }) {
+  return (
+    <Svg size={size}>
+      <path d={CHEVRON[dir]} />
+    </Svg>
+  );
+}
+
+export function ArrowIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="M4 12h16M14 6l6 6-6 6" />
+    </Svg>
+  );
+}
+
+export function SearchIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </Svg>
+  );
+}
+
+export function PinIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </Svg>
+  );
+}

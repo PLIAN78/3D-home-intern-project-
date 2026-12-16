@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { runtime } from "../core/runtime";
 import { Human, type Outfit } from "../models/human";
+import { Bumpable } from "./Bumpable";
 import { lumber, mat } from "../render/materials";
 import { Decal } from "../render/decal";
 import { angleDelta } from "../sim/math";
@@ -59,12 +60,14 @@ function Standing({ at, facing, outfit, clipboard, plank }: { at: [number, numbe
   return (
     <group position={[at[0], 0, at[1]]}>
       <group ref={ref} rotation={[0, -facing, 0]}>
-        <Human outfit={outfit} pose={() => (near.current ? "wave" : "auto")} />
-        {clipboard && (
-          <mesh position={[0.28, 1.0, -0.22]} rotation={[0.3, 0, 0.2]} material={mat("#6b4a2e")}>
-            <boxGeometry args={[0.24, 0.32, 0.02]} />
-          </mesh>
-        )}
+        <Bumpable>
+          <Human outfit={outfit} pose={() => (near.current ? "wave" : "auto")} />
+          {clipboard && (
+            <mesh position={[0.28, 1.0, -0.22]} rotation={[0.3, 0, 0.2]} material={mat("#6b4a2e")}>
+              <boxGeometry args={[0.24, 0.32, 0.02]} />
+            </mesh>
+          )}
+        </Bumpable>
         {plank && (
           <mesh position={[0, 0.06, 0.6]} rotation={[0, 0.3, 0]} material={lumber()} castShadow>
             <boxGeometry args={[3.6, 0.09, 0.14]} />

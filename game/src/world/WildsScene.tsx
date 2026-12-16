@@ -6,6 +6,7 @@ import { useQuality } from "../render/quality";
 import { leafMaterial, WIND } from "./Vegetation";
 import { boulderGeometry, shrubGeometry } from "./natureGeometry";
 import { Human, TOWNSFOLK } from "../models/human";
+import { Bumpable } from "./Bumpable";
 import { host, FIRST_CAMP_TREE } from "../core/simHost";
 import { B, Sign } from "./props";
 import { Walkway } from "./Walkways";
@@ -193,7 +194,9 @@ function CampHost() {
   return (
     <>
       <group ref={ref} position={p} rotation={[0, Math.PI * 0.8, 0]} name="Camp host">
-        <Human outfit={TOWNSFOLK[3]} pose="wave" />
+        <Bumpable>
+          <Human outfit={TOWNSFOLK[3]} pose="wave" />
+        </Bumpable>
       </group>
       <FloatingSign kind="job" at={[p[0], p[1] + 2.5, p[2]]} show={work} />
     </>

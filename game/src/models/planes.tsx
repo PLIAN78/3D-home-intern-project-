@@ -3,8 +3,29 @@ import {useFrame} from "@react-three/fiber";
 import * as THREE from "three";
 import {B} from "../world/props";
 import {mat} from "../render/materials";
-export function LightPlaneModel({color="#ece8db",speed=()=>0}:{color?:string;speed?:()=>number}){
- const prop=useRef<THREE.Group>(null);useFrame((_,dt)=>{if(prop.current)prop.current.rotation.x+=dt*(8+speed()*2);});
+import {AIRCRAFT_FOR,useAircraft,useSpin,type AircraftEntry,type AircraftModel} from "./aircraftModels";
+
+/** Propeller speed (radians a second) at ground speed `v` (m/s). */
+const propRate=(v:number)=>8+v*2;
+
+/**
+ * A high-wing training plane facing +x, wheels on y = 0: the realistic model once
+ * it has loaded (scripts/assets/aircraft.mjs), the code-built one until then (and
+ * with ?classic). `paint`: the model's paint variant ("scout"); the code-built
+ * one uses `color`.
+ */
+export function LightPlaneModel({color="#ece8db",speed=()=>0,paint}:{color?:string;speed?:()=>number;paint?:string}){
+ const ref=useRef<THREE.Group>(null);
+ const entry=AIRCRAFT_FOR.trainer;
+ const model=useAircraft(entry,ref,paint,5);
+ return <group ref={ref}>{entry&&model?<RealPlane entry={entry} model={model} speed={speed}/>:<CodePlane color={color} speed={speed}/>}</group>;
+}
+function RealPlane({entry,model,speed}:{entry:AircraftEntry;model:AircraftModel;speed:()=>number}){
+ useSpin(entry,model,{prop:()=>propRate(speed())});
+ return <primitive object={model.object}/>;
+}
+function CodePlane({color,speed}:{color:string;speed:()=>number}){
+ const prop=useRef<THREE.Group>(null);useFrame((_,dt)=>{if(prop.current)prop.current.rotation.x+=dt*propRate(speed());});
  return <group name="High-wing trainer">
   <mesh position={[-.35,1.6,0]} rotation={[0,0,Math.PI/2]} scale={[1,1,1.1]} material={mat(color)} castShadow><capsuleGeometry args={[.7,4.7,8,16]}/></mesh>
   <mesh position={[.6,1.95,0]} scale={[1.45,.7,.67]} material={mat("#294b5c",{rough:.18})}><sphereGeometry args={[1,12,10]}/></mesh>
@@ -16,7 +37,19 @@ export function LightPlaneModel({color="#ece8db",speed=()=>0}:{color?:string;spe
   <mesh position={[3.4,1.6,0]} rotation={[0,0,-Math.PI/2]} material={mat("#b8bfc0")}><coneGeometry args={[.23,.45,12]}/></mesh>
  </group>;
 }
+/** Where the code-built airliner's nose ends (x), so the realistic one parks with its nose at the same jet bridge. */
+const CODE_NOSE=14;
+/**
+ * A parked airliner facing +x, its nose at x = 14 (against its jet bridge): the
+ * realistic model once it has loaded, the code-built one until then.
+ */
 export function AirlinerModel({color="#dbe0df"}:{color?:string}){
+ const ref=useRef<THREE.Group>(null);
+ const entry=AIRCRAFT_FOR.airliner;
+ const model=useAircraft(entry,ref,undefined,1);
+ return <group ref={ref}>{entry&&model?<primitive object={model.object} position={[CODE_NOSE-entry.fit.box[1][0],0,0]}/>:<CodeAirliner color={color}/>}</group>;
+}
+function CodeAirliner({color}:{color:string}){
  return <group name="Regional airliner">
   <mesh rotation={[0,0,Math.PI/2]} position={[0,3.4,0]} scale={[1,1,1.05]} material={mat(color)} castShadow><capsuleGeometry args={[1.65,23,8,16]}/></mesh>
   <B size={[8,.4,28]} position={[-1,2.7,0]} rotation={[0,0,-.035]} color="#b8c4c7"/>

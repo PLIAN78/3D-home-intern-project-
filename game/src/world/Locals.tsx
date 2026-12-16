@@ -10,6 +10,7 @@ import { LOCALS, type Local } from "../story/locals";
 import { useGame } from "../story/store";
 import { useV6 } from "../story/v6Store";
 import { groundAt } from "./terrain";
+import { Bumpable } from "./Bumpable";
 
 /** How far away the locals are drawn (m). */
 const SHOW = 180;
@@ -71,7 +72,9 @@ function LocalPerson({ local }: { local: Local }) {
   return (
     <group ref={root} position={[x, y, z]} name={local.name}>
       <group ref={body} rotation={[0, -local.facing, 0]}>
-        <Human outfit={local.outfit} pose={() => (near.current ? "wave" : "auto")} />
+        <Bumpable>
+          <Human outfit={local.outfit} pose={() => (near.current ? "wave" : "auto")} />
+        </Bumpable>
       </group>
       {!done && !mine && (
         <group ref={mark}>

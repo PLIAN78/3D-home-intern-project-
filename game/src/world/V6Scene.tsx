@@ -9,6 +9,8 @@ import type {Community} from "@/lib/models/community";
 import {runtime} from "../core/runtime";
 import {host} from "../core/simHost";
 import {Human,TOWNSFOLK} from "../models/human";
+import {Bumpable} from "./Bumpable";
+import {newReaction} from "../sim/people";
 import {Decal} from "../render/decal";
 import {concreteSurface,groundAsphalt,groundConcrete,mat} from "../render/materials";
 import {useV6} from "../story/v6Store";
@@ -132,7 +134,7 @@ function TowerLobby({w,d,bank}:{w:number;d:number;bank:boolean}){
   <B size={[14,4,.2]} position={[0,2.3,-d/2+.3]} color={bank?"#2b4a63":"#8a6a52"}/>
   <Decal text={bank?"RIVERBANK FINANCIAL":"NORTHSHORE RESIDENCES"} color="#f4e4b7" position={[0,3.9,-d/2+.45]} rotation={[0,0,0]} size={[10,.7]}/>
   <WallArt position={[w/2-.4,2.6,0]} rotation={-Math.PI/2} w={3} h={1.8} color={bank?"#2f6f86":"#c9744f"}/>
-  <group position={[-w/2+4.5,.25,-2]} rotation={[0,-Math.PI/2,0]}><Human outfit={TOWNSFOLK[bank?3:5]}/></group>
+  <group position={[-w/2+4.5,.25,-2]} rotation={[0,-Math.PI/2,0]}><Bumpable maxPush={.8}><Human outfit={TOWNSFOLK[bank?3:5]}/></Bumpable></group>
  </group>;
 }
 /** Riverbank Financial's client suite: reception, waiting area, the adviser's office and a meeting table. */
@@ -173,12 +175,12 @@ function CondoSuite({w,d}:{w:number;d:number}){
   <Bookshelf position={[w/2-.9,.12,2]} rotation={-Math.PI/2} w={2.4} h={2.2}/>
   {[[-w/2+1.4,d/2-1.6],[w/2-1.4,d/2-1.6],[3,-d/2+1.6]].map(([px,pz],i)=><Plant key={i} position={[px,.12,pz]} h={1.6}/>)}
   <WallArt position={[-w/2+.4,2.2,6]} rotation={Math.PI/2} w={2.2} h={1.3} color="#c9744f"/>
-  <group position={[2,.12,4]}><Human outfit={TOWNSFOLK[5]}/></group>
+  <group position={[2,.12,4]}><Bumpable maxPush={1}><Human outfit={TOWNSFOLK[5]}/></Bumpable></group>
  </group>;
 }
 function Campus(){
  return <VatalooCampus><Flowers/>{Array.from({length:36},(_,i)=><Student key={i} index={i}/>)}
- <group position={[PRINCIPAL_SPOT[0],0,PRINCIPAL_SPOT[1]]}><Human outfit={TOWNSFOLK[6]} pose="wave"/></group>
+ <group position={[PRINCIPAL_SPOT[0],0,PRINCIPAL_SPOT[1]]}><Bumpable><Human outfit={TOWNSFOLK[6]} pose="wave"/></Bumpable></group>
  {COOPS.map((c,i)=><Coop key={c.id} id={c.id} index={i}/>)}</VatalooCampus>;
 }
 function Flowers(){
@@ -186,15 +188,16 @@ function Flowers(){
  useEffect(()=>{if(!ref.current)return;const dummy=new THREE.Object3D(),col=new THREE.Color();for(let i=0;i<720;i++){const bed=FLOWER_BEDS[Math.floor(i/60)%FLOWER_BEDS.length],a=i*2.3999,r=.3+(i%13)*.12;dummy.position.set(bed[0]+Math.cos(a)*r,.25,bed[1]+Math.sin(a)*r);dummy.scale.setScalar(.18+(i%4)*.03);dummy.updateMatrix();ref.current.setMatrixAt(i,dummy.matrix);ref.current.setColorAt(i,col.set(["#d9b4ce","#e4c863","#9d87b1","#e6e4d2"][i%4]));}ref.current.instanceMatrix.needsUpdate=true;if(ref.current.instanceColor)ref.current.instanceColor.needsUpdate=true;},[]);
  return <instancedMesh ref={ref} args={[undefined,undefined,720]}><icosahedronGeometry args={[1,0]}/><meshStandardMaterial roughness={1}/></instancedMesh>;
 }
+/** A student walking a loop round campus. Bumped or dodging, they stop (their walk falls behind the clock) until they've recovered. */
 function Student({index}:{index:number}){
- const ref=useRef<THREE.Group>(null),camera=useThree(s=>s.camera);
- useFrame(()=>{if(!ref.current)return;const path=STUDENT_LOOPS[index%STUDENT_LOOPS.length],closed=[...path,path[0]],p=pathPoint(closed,useV6.getState().time*(1.1+(index%4)*.1)+index*27,true);ref.current.visible=Math.hypot(camera.position.x-p.x,camera.position.z-p.z)<150;ref.current.position.set(p.x,0,p.z);ref.current.rotation.y=-p.heading;});
- return <group ref={ref}><Human outfit={TOWNSFOLK[index%TOWNSFOLK.length]} motion={{speed:()=>1.3,airborne:()=>false}}/></group>;
+ const ref=useRef<THREE.Group>(null),camera=useThree(s=>s.camera),r=useMemo(()=>newReaction(),[]),lag=useRef(0);
+ useFrame((_,dt)=>{if(!ref.current)return;if(r.phase!=="none"&&r.phase!=="return")lag.current+=Math.min(dt,.1);const path=STUDENT_LOOPS[index%STUDENT_LOOPS.length],closed=[...path,path[0]],p=pathPoint(closed,(useV6.getState().time-lag.current)*(1.1+(index%4)*.1)+index*27,true);ref.current.visible=Math.hypot(camera.position.x-p.x,camera.position.z-p.z)<150;ref.current.position.set(p.x,0,p.z);ref.current.rotation.y=-p.heading;});
+ return <group ref={ref}><Bumpable reaction={r}><Human outfit={TOWNSFOLK[index%TOWNSFOLK.length]} motion={{speed:()=>1.3,airborne:()=>false}}/></Bumpable></group>;
 }
 function Coop({id,index}:{id:string;index:number}){
  const ref=useRef<THREE.Group>(null),mode=useV6(s=>s.coops[id]);
  useFrame((_,dt)=>{if(!ref.current)return;const b=runtime.body;let x=COOP_SPOT[0]+index*2,z=COOP_SPOT[1],y=0;if(mode==="following"){x=b.x-Math.cos(b.heading)*(3+index*1.4)+Math.sin(b.heading)*(index-1);z=b.z-Math.sin(b.heading)*(3+index*1.4)-Math.cos(b.heading)*(index-1);y=groundAt(x,z);}else if(mode==="office"){x=145+index*2;z=-25;}const g=ref.current;g.visible=Math.hypot(b.x-x,b.z-z)<170;g.position.lerp(new THREE.Vector3(x,y,z),Math.min(1,dt*3));g.rotation.y=-b.heading;});
- return <group ref={ref} position={[COOP_SPOT[0]+index*2,0,COOP_SPOT[1]]}><Human outfit={TOWNSFOLK[(index+2)%TOWNSFOLK.length]} motion={{speed:()=>mode==="following"?runtime.body.speed:0,airborne:()=>false}}/></group>;
+ return <group ref={ref} position={[COOP_SPOT[0]+index*2,0,COOP_SPOT[1]]}><Bumpable><Human outfit={TOWNSFOLK[(index+2)%TOWNSFOLK.length]} motion={{speed:()=>mode==="following"?runtime.body.speed:0,airborne:()=>false}}/></Bumpable></group>;
 }
 function Rail(){
  const structure=useMemo(()=>{const deck:THREE.BufferGeometry[]=[],rails:THREE.BufferGeometry[]=[],posts:THREE.BufferGeometry[]=[];

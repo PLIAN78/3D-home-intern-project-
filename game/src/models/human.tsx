@@ -1,10 +1,11 @@
-import { useMemo, useRef } from "react";
+import { createContext, useContext, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { fabric, mat, reflective, skin } from "../render/materials";
 import { REALISTIC } from "../assets/crowd";
 import { PersonModel } from "./PersonModel";
+import type { Reaction } from "../sim/people";
 
 /**
  * People: a jointed figure (hips, knees, ankles, shoulders, elbows, neck) built
@@ -126,7 +127,7 @@ export const TOWNSFOLK: Outfit[] = [
   { skin: "#dcae88", shirt: "#8a4a5c", pants: "#2c2f36", shoes: "#2d2d2d", hair: "#201812", longHair: true, scale: 0.7 },
 ];
 
-export type Pose = "auto" | "sit" | "drive" | "ride" | "fly" | "wave" | "swim";
+export type Pose = "auto" | "sit" | "drive" | "ride" | "fly" | "wave" | "swim" | "talk";
 
 /** Live values the figure reads every frame (so it never re-renders React). */
 export interface Motion {
@@ -136,6 +137,41 @@ export interface Motion {
   lean?: () => { pitch: number; roll: number };
   /** Airborne (legs relax, arms out). */
   airborne?: () => boolean;
+  /** Stepping backwards (the gait runs in reverse). */
+  backward?: () => boolean;
+}
+
+/**
+ * Someone bumped or diving out of the way (sim/people.ts, world/Bumpable.tsx):
+ * every Human inside takes its pose and footwork from the reaction while it
+ * lasts, then goes back to its own.
+ */
+export const ReactionContext = createContext<Reaction | null>(null);
+
+type HumanProps = { outfit: Outfit; motion?: Motion; pose?: Pose | (() => Pose) };
+
+function useReacting<T extends HumanProps>(props: T): T {
+  const r = useContext(ReactionContext);
+  const { pose, motion } = props;
+  return useMemo(() => {
+    if (!r) return props;
+    const base = pose ?? "auto";
+    return {
+      ...props,
+      // Grumbling: talking with their hands. Stumbling, diving or walking back: just their body (no waving).
+      pose: () => (r.phase === "grumble" ? "talk" : r.phase === "none" ? (typeof base === "function" ? base() : base) : "auto"),
+      motion: {
+        speed: () => {
+          const own = motion?.speed?.() ?? 0;
+          return r.phase === "stagger" || (r.phase === "return" && own < 0.2) ? r.walk : r.phase === "leap" || r.phase === "grumble" ? 0 : own;
+        },
+        airborne: () => r.phase === "leap" || (motion?.airborne?.() ?? false),
+        lean: motion?.lean,
+        backward: () => r.phase === "stagger" && r.backward,
+      },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r, pose, motion, props.outfit]);
 }
 
 // Shared geometry (one set for everyone).
@@ -211,7 +247,8 @@ interface Joints {
  * PersonModel.tsx) when realistic models are on, with this jointed figure as
  * the stand-in while it loads; "?classic" draws only the jointed figure.
  */
-export function Human({ seat, ...props }: { outfit: Outfit; motion?: Motion; pose?: Pose | (() => Pose); seat?: "moto" | "boat" | "heli" }) {
+export function Human({ seat, ...rest }: { outfit: Outfit; motion?: Motion; pose?: Pose | (() => Pose); seat?: "moto" | "boat" | "heli" }) {
+  const props = useReacting(rest);
   if (!REALISTIC) return <JointedHuman {...props} />;
   return <PersonModel {...props} seat={seat} fallback={<JointedHuman {...props} />} />;
 }
@@ -332,7 +369,7 @@ function JointedHuman({
     gaitBlend.current += (target - gaitBlend.current) * (1 - Math.exp(-dt * 8));
     const g = air ? 0 : gaitBlend.current;
     const run = Math.max(0, Math.min(1, (speed - 4.8) / 2.5));
-    phase.current += dt * (speed > 0.2 && !air ? 4.2 + speed * 1.05 : 0);
+    phase.current += dt * (speed > 0.2 && !air ? 4.2 + speed * 1.05 : 0) * (motion?.backward?.() ? -1 : 1);
     const p = phase.current;
     const A = (0.42 + run * 0.38) * g;
     const thighL = Math.sin(p) * A;

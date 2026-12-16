@@ -30,3 +30,44 @@ export const ASSET_TUNING: Record<QualityLevel | "minimum", AssetTuning> = {
 export const useAssetTuning = create<{ step: QualityLevel | "minimum"; set: (s: QualityLevel | "minimum") => void }>((set) => ({ step: "high", set: (step) => set({ step }) }));
 /** The tuning in force now (read every frame; no React re-render). */
 export const assetTuning = (): AssetTuning => ASSET_TUNING[useAssetTuning.getState().step === "minimum" ? "minimum" : useQuality.getState().level];
+
+/** What we can learn about the device before drawing anything. */
+export interface DeviceInfo {
+  /** The GPU's name, from WEBGL_debug_renderer_info ("" if hidden). */
+  gpu: string;
+  /** Logical CPU cores (navigator.hardwareConcurrency). */
+  cores?: number;
+  /** Approximate RAM in GB (navigator.deviceMemory, Chrome only). */
+  memory?: number;
+  /** A touch screen is the main pointer (phones and tablets). */
+  touch?: boolean;
+}
+
+/** Software renderers and phone or tablet GPUs, and older integrated graphics. */
+const WEAK_GPU = /swiftshader|llvmpipe|software|basic render|mali|adreno|powervr|apple gpu|intel\(r\) (hd|uhd) graphics( [2-6]\d\d)?\b|intel hd/i;
+
+/**
+ * The graphics a device starts on when graphics are automatic: "low" (fast)
+ * on phones, tablets, software rendering, weak or old graphics chips, or
+ * few cores or little memory; "high" otherwise. The frame-rate monitor still
+ * steps down from there if it can't keep up.
+ */
+export function startingQuality(d: DeviceInfo): QualityLevel {
+  if (WEAK_GPU.test(d.gpu)) return "low";
+  if (d.touch) return "low";
+  if (d.cores !== undefined && d.cores <= 4) return "low";
+  if (d.memory !== undefined && d.memory <= 4) return "low";
+  return "high";
+}
+
+/** The device as the browser describes it, with the GPU name read from a WebGL context. */
+export function readDevice(gl: WebGLRenderingContext | WebGL2RenderingContext): DeviceInfo {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }) : undefined;
+  return {
+    gpu: info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "",
+    cores: nav?.hardwareConcurrency || undefined,
+    memory: nav?.deviceMemory,
+    touch: typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches && !window.matchMedia?.("(pointer: fine)").matches,
+  };
+}
